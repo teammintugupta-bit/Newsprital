@@ -26,6 +26,7 @@
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
     "@vercel/blob": "^2.9.0",
+    "@vercel/speed-insights": "^2.1.1",
     "bcryptjs": "^3.0.3",
     "bullmq": "^6.7.14",
     "clsx": "^2.1.1",
