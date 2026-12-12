@@ -34,9 +34,11 @@ export default async function AboutPage() {
       <section className="rounded-2xl border border-ink-100 dark:border-ink-800 bg-ink-50/60 dark:bg-ink-900/40 p-6 sm:p-8">
         <h2 className="font-display font-bold text-xl text-ink-900 dark:text-white mb-5">लेखक एवं स्वामित्व के बारे में</h2>
         <div className="flex flex-col sm:flex-row gap-6 items-start">
-          <div className="w-20 h-20 rounded-full bg-brand-600 text-white flex items-center justify-center font-display font-extrabold text-2xl shrink-0">
-            {authorName.trim().charAt(0)}
-          </div>
+          <img
+            src="/branding/author-ramkumar-gupta.jpg"
+            alt={authorName}
+            className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover object-top shrink-0 ring-4 ring-white dark:ring-ink-800 shadow-md"
+          />
           <div className="flex-1">
             <h3 className="font-display font-bold text-lg text-ink-900 dark:text-white">{authorName}</h3>
             <p className="text-sm text-brand-600 font-medium mt-0.5">संस्थापक एवं स्वामी, हिंदी समाचार</p>
