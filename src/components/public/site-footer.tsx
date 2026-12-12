@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FacebookIcon, TwitterIcon, YoutubeIcon, LinkedinIcon } from "./social-icons";
+import { VisitorCount } from "./visitor-count";
 
 export function SiteFooter({
   categories,
@@ -66,8 +67,10 @@ export function SiteFooter({
           </ul>
         </div>
       </div>
-      <div className="border-t border-ink-900 py-4 text-center text-xs text-ink-500">
-        © {new Date().getFullYear()} हिंदी समाचार। सर्वाधिकार सुरक्षित।
+      <div className="border-t border-ink-900 py-4 text-center text-xs text-ink-500 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3">
+        <span>© {new Date().getFullYear()} हिंदी समाचार। सर्वाधिकार सुरक्षित।</span>
+        <span className="hidden sm:inline text-ink-700">•</span>
+        <VisitorCount />
       </div>
     </footer>
   );

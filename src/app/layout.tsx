@@ -20,7 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s | हिंदी समाचार",
     },
     description: DEFAULT_DESCRIPTION,
-    icons: { icon: "/favicon.ico" },
+    // favicon.ico / icon.png / apple-icon.png in src/app/ are picked up
+    // automatically by Next's file-convention icons — no explicit `icons`
+    // entry needed (and one would just duplicate/compete with them).
     openGraph: {
       title: DEFAULT_TITLE,
       description: DEFAULT_DESCRIPTION,

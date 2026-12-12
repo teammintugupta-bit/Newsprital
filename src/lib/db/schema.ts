@@ -420,6 +420,32 @@ export const articleViewEvents = mysqlTable(
 );
 
 /* -------------------------------------------------------------------------- */
+/* Site-wide metrics — a public visitor counter, and click stats for the     */
+/* syndicated external-feed items (which have no row of their own in        */
+/* `articles`, so they need their own lightweight click-tracking table).    */
+/* -------------------------------------------------------------------------- */
+
+export const siteCounters = mysqlTable("site_counters", {
+  key: varchar("key", { length: 100 }).primaryKey(),
+  value: bigint("value", { mode: "number" }).notNull().default(0),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow(),
+});
+
+export const externalArticleStats = mysqlTable(
+  "external_article_stats",
+  {
+    id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
+    link: varchar("link", { length: 600 }).notNull(),
+    title: varchar("title", { length: 500 }).notNull(),
+    sourceName: varchar("source_name", { length: 100 }),
+    imageUrl: varchar("image_url", { length: 600 }),
+    clickCount: bigint("click_count", { mode: "number" }).notNull().default(0),
+    lastClickedAt: timestamp("last_clicked_at").defaultNow().onUpdateNow(),
+  },
+  (t) => ({ linkIdx: uniqueIndex("external_article_stats_link_idx").on(t.link) })
+);
+
+/* -------------------------------------------------------------------------- */
 /* Relations                                                                 */
 /* -------------------------------------------------------------------------- */
 

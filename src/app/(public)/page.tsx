@@ -6,6 +6,7 @@ import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { NewsletterCta } from "@/components/public/newsletter-cta";
+import { TrackedExternalLink } from "@/components/public/tracked-link";
 import { getExternalHindiNews } from "@/lib/external-news";
 import {
   getBreakingNews,
@@ -16,20 +17,36 @@ import {
   getArticlesByCategorySlug,
 } from "@/lib/data/articles";
 import { getHomepageSections } from "@/lib/data/site";
+import { getMostVisitedExternal, getMostViralExternal } from "@/lib/data/metrics";
 import { Flame } from "lucide-react";
 
 export const revalidate = 60;
 
+function statsToFeedItems(stats: Awaited<ReturnType<typeof getMostVisitedExternal>>) {
+  return stats.map((s) => ({
+    id: s.link,
+    title: s.title,
+    description: null,
+    link: s.link,
+    imageUrl: s.imageUrl,
+    sourceName: s.sourceName ?? "",
+    pubDate: null,
+  }));
+}
+
 export default async function HomePage() {
-  const [sections, breaking, featured, latest, trending, editorials, externalNews] = await Promise.all([
-    getHomepageSections(),
-    getBreakingNews(10),
-    getFeaturedArticles(5),
-    getLatestArticles(8),
-    getTrendingArticles(6),
-    getEditorials(3),
-    getExternalHindiNews(24),
-  ]);
+  const [sections, breaking, featured, latest, trending, editorials, externalNews, mostVisited, mostViral] =
+    await Promise.all([
+      getHomepageSections(),
+      getBreakingNews(10),
+      getFeaturedArticles(5),
+      getLatestArticles(8),
+      getTrendingArticles(6),
+      getEditorials(3),
+      getExternalHindiNews(24),
+      getMostVisitedExternal(8).catch(() => []),
+      getMostViralExternal(8).catch(() => []),
+    ]);
 
   const categoryBlocks = await Promise.all(
     sections
@@ -119,14 +136,15 @@ export default async function HomePage() {
                     <li key={useExternalFeed ? (item as (typeof externalNews)[number]).id : (item as (typeof trending)[number]).slug} className="flex gap-2">
                       <span className="text-brand-500 font-display font-bold">{i + 1}</span>
                       {useExternalFeed ? (
-                        <a
+                        <TrackedExternalLink
                           href={(item as (typeof externalNews)[number]).link}
-                          target="_blank"
-                          rel="noopener noreferrer nofollow"
+                          title={(item as (typeof externalNews)[number]).title}
+                          sourceName={(item as (typeof externalNews)[number]).sourceName}
+                          imageUrl={(item as (typeof externalNews)[number]).imageUrl}
                           className="hover:underline line-clamp-2"
                         >
                           {item.title}
-                        </a>
+                        </TrackedExternalLink>
                       ) : (
                         <a href={`/article/${(item as (typeof trending)[number]).slug}`} className="hover:underline line-clamp-2">
                           {item.title}
@@ -139,6 +157,22 @@ export default async function HomePage() {
             </div>
           </div>
         </ScrollReveal>
+
+        {/* Most visited / most viral — ranked from real reader click-throughs
+            on the external feed (see src/lib/data/metrics.ts), not a guess.
+            Naturally empty until readers start clicking, so nothing shows
+            until there's real data behind it. */}
+        {mostVisited.length > 0 && (
+          <ScrollReveal>
+            <ExternalNewsSection items={statsToFeedItems(mostVisited)} title="सबसे ज्यादा देखी गई" accent="#1D4ED8" />
+          </ScrollReveal>
+        )}
+
+        {mostViral.length > 0 && (
+          <ScrollReveal>
+            <ExternalNewsSection items={statsToFeedItems(mostViral)} title="सबसे वायरल" accent="#9333EA" />
+          </ScrollReveal>
+        )}
 
         {/* Category blocks + Editorials — only our own editorial content, so
             these stay hidden while the site is running on the external feed. */}

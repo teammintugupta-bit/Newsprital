@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import Link from "next/link";
+import { TrackedExternalLink } from "@/components/public/tracked-link";
 
 type Item = { href: string; title: string };
 
@@ -51,15 +52,14 @@ export function BreakingTicker({ items }: { items: Item[] }) {
           <div ref={trackRef} className="ticker-track gap-10 px-6">
             {[...items, ...items].map((item, i) =>
               isExternal(item.href) ? (
-                <a
+                <TrackedExternalLink
                   key={`${item.href}-${i}`}
                   href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
+                  title={item.title}
                   className="text-sm font-medium hover:underline whitespace-nowrap"
                 >
                   {item.title}
-                </a>
+                </TrackedExternalLink>
               ) : (
                 <Link
                   key={`${item.href}-${i}`}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { cn } from "@/lib/utils/cn";
 import { formatRelativeHindi } from "@/lib/utils/format";
+import { TrackedExternalLink } from "@/components/public/tracked-link";
 import type { ExternalNewsItem } from "@/lib/external-news";
 
 // Same visual treatment as HeroSlider, but for real syndicated articles:
@@ -77,11 +78,16 @@ export function ExternalHeroSlider({ items }: { items: ExternalNewsItem[] }) {
           <span className="inline-block mb-3 text-xs font-bold tracking-wide uppercase px-3 py-1 rounded-full text-white bg-brand-600">
             {current.sourceName}
           </span>
-          <a href={current.link} target="_blank" rel="noopener noreferrer nofollow">
+          <TrackedExternalLink
+            href={current.link}
+            title={current.title}
+            sourceName={current.sourceName}
+            imageUrl={current.imageUrl}
+          >
             <h2 className="font-display font-bold text-white text-2xl md:text-4xl leading-tight max-w-3xl hover:underline decoration-brand-400">
               {current.title}
             </h2>
-          </a>
+          </TrackedExternalLink>
           {current.description && (
             <p className="mt-3 text-ink-200 max-w-2xl hidden md:block line-clamp-2">
               {current.description}

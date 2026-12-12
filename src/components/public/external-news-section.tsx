@@ -2,6 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { SectionHeading } from "@/components/public/section-heading";
+import { TrackedExternalLink } from "@/components/public/tracked-link";
 import type { ExternalNewsItem } from "@/lib/external-news";
 
 function timeAgo(pubDate: string | null) {
@@ -36,11 +37,12 @@ export function ExternalNewsSection({
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {items.map((item) => (
-          <a
+          <TrackedExternalLink
             key={item.id}
             href={item.link}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
+            title={item.title}
+            sourceName={item.sourceName}
+            imageUrl={item.imageUrl}
             className="group block rounded-xl overflow-hidden border border-ink-100 dark:border-ink-800 bg-white dark:bg-ink-900 hover:shadow-lg transition-shadow"
           >
             <div className="relative aspect-video bg-ink-100 dark:bg-ink-800 overflow-hidden">
@@ -74,7 +76,7 @@ export function ExternalNewsSection({
                 <div className="text-xs text-ink-400 mt-2">{timeAgo(item.pubDate)}</div>
               )}
             </div>
-          </a>
+          </TrackedExternalLink>
         ))}
       </div>
     </section>
