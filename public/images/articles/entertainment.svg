@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="g_entertainment" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A21CAF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="rgb(73,13,79)"/>
+    </linearGradient>
+    <linearGradient id="g_entertainment_fade" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#g_entertainment)"/>
+  <circle cx="330" cy="120" r="260" fill="#ffffff" opacity="0.05"/>
+  <circle cx="1040" cy="580" r="340" fill="#000000" opacity="0.12"/>
+  <g transform="translate(760,110) scale(2.6)" fill="#ffffff" opacity="0.16">
+    <rect x="25" y="70" width="150" height="90" rx="8"/><path d="M25 70 L55 40 H85 L65 70 Z" opacity="0.7"/><path d="M85 70 L115 40 H145 L125 70 Z" opacity="0.7"/><path d="M145 70 L165 50 H175 V70 Z" opacity="0.7"/>
+  </g>
+  <rect width="1200" height="675" fill="url(#g_entertainment_fade)"/>
+</svg>

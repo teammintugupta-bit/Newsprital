@@ -99,6 +99,14 @@ export default async function ArticlePage({ params }: Props) {
         </button>
       </div>
 
+      {data.featuredImageUrl && (
+        <img
+          src={data.featuredImageUrl}
+          alt={data.featuredImageAlt ?? article.title}
+          className="w-full aspect-[16/9] object-cover rounded-xl mb-8"
+        />
+      )}
+
       <div
         className="prose prose-lg max-w-none font-serif-hi text-ink-800 dark:text-ink-200 dark:prose-invert leading-loose [&>p]:mb-5"
         style={{ fontFamily: "var(--font-serif-hi)" }}

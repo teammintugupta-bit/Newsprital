@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="g_health" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BE123C" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="rgb(85,8,27)"/>
+    </linearGradient>
+    <linearGradient id="g_health_fade" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#g_health)"/>
+  <circle cx="210" cy="120" r="260" fill="#ffffff" opacity="0.05"/>
+  <circle cx="1010" cy="520" r="340" fill="#000000" opacity="0.12"/>
+  <g transform="translate(760,110) scale(2.6)" fill="#ffffff" opacity="0.16">
+    <path d="M20 95 H65 L80 60 L100 125 L115 95 H180" fill="none" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect width="1200" height="675" fill="url(#g_health_fade)"/>
+</svg>

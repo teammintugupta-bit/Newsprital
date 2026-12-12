@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="g_lifestyle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9333EA" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="rgb(66,23,105)"/>
+    </linearGradient>
+    <linearGradient id="g_lifestyle_fade" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#g_lifestyle)"/>
+  <circle cx="270" cy="160" r="260" fill="#ffffff" opacity="0.05"/>
+  <circle cx="1040" cy="540" r="340" fill="#000000" opacity="0.12"/>
+  <g transform="translate(760,110) scale(2.6)" fill="#ffffff" opacity="0.16">
+    <path d="M100 20 L112 75 L168 75 L120 108 L138 162 L100 128 L62 162 L80 108 L32 75 L88 75 Z"/>
+  </g>
+  <rect width="1200" height="675" fill="url(#g_lifestyle_fade)"/>
+</svg>

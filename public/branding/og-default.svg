@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="ogbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B91C1C"/>
+      <stop offset="100%" stop-color="#121215"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ogbg)"/>
+  <circle cx="1020" cy="120" r="260" fill="#ffffff" opacity="0.06"/>
+  <circle cx="120" cy="560" r="220" fill="#000000" opacity="0.15"/>
+  <text x="80" y="330" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="110" font-weight="700" fill="#ffffff">हिंदी</text>
+  <text x="80" y="430" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="110" font-weight="700" fill="#FCA5A5">समाचार</text>
+  <text x="82" y="480" font-family="Arial, sans-serif" font-size="28" fill="#E5E7EB">सच्ची खबर, सही समय पर</text>
+</svg>

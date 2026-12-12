@@ -22,6 +22,7 @@ export const articleCardSelect = {
   categoryColor: categories.color,
   authorName: users.name,
   authorId: users.id,
+  featuredImageUrl: media.url,
 };
 
 function baseQuery() {
@@ -29,7 +30,8 @@ function baseQuery() {
     .select(articleCardSelect)
     .from(articles)
     .innerJoin(categories, eq(articles.categoryId, categories.id))
-    .innerJoin(users, eq(articles.authorId, users.id));
+    .innerJoin(users, eq(articles.authorId, users.id))
+    .leftJoin(media, eq(articles.featuredImageId, media.id));
 }
 
 export async function getBreakingNews(limit = 8) {

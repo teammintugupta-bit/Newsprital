@@ -15,6 +15,7 @@ export type ArticleCardData = {
   categoryColor?: string | null;
   isBreaking?: boolean | null;
   isTrending?: boolean | null;
+  featuredImageUrl?: string | null;
 };
 
 export function ArticleCard({
@@ -42,14 +43,23 @@ export function ArticleCard({
             size === "lg" ? "aspect-[16/9]" : size === "sm" ? "aspect-[4/3]" : "aspect-[16/10]"
           )}
         >
-          <div
-            className="absolute inset-0 flex items-center justify-center text-4xl font-display font-bold text-ink-300 dark:text-ink-700 transition-transform duration-500 group-hover:scale-110"
-            style={{
-              background: `linear-gradient(135deg, ${article.categoryColor ?? "#B91C1C"}22, transparent)`,
-            }}
-          >
-            {article.categoryNameHi?.[0] ?? "स"}
-          </div>
+          {article.featuredImageUrl ? (
+            <img
+              src={article.featuredImageUrl}
+              alt={article.title}
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            />
+          ) : (
+            <div
+              className="absolute inset-0 flex items-center justify-center text-4xl font-display font-bold text-ink-300 dark:text-ink-700 transition-transform duration-500 group-hover:scale-110"
+              style={{
+                background: `linear-gradient(135deg, ${article.categoryColor ?? "#B91C1C"}22, transparent)`,
+              }}
+            >
+              {article.categoryNameHi?.[0] ?? "स"}
+            </div>
+          )}
           {article.isBreaking && (
             <span className="absolute top-2 right-2 bg-brand-600 text-white text-xs font-bold px-2 py-0.5 rounded">
               ब्रेकिंग

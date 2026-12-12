@@ -57,12 +57,20 @@ export function HeroSlider({ articles }: { articles: (ArticleCardData & { slug: 
           className="absolute inset-0"
           style={{ opacity: i === active ? 1 : 0 }}
         >
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `linear-gradient(135deg, ${a.categoryColor ?? "#B91C1C"}aa, #121215)`,
-            }}
-          />
+          {a.featuredImageUrl ? (
+            <img
+              src={a.featuredImageUrl}
+              alt={a.title}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+          ) : (
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(135deg, ${a.categoryColor ?? "#B91C1C"}aa, #121215)`,
+              }}
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
         </div>
       ))}
