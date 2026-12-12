@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ArticleForm } from "@/components/admin/article-form";
 import { getAllCategoriesForAdmin, getAllTagsForAdmin, getArticleForEdit } from "@/lib/data/admin";
+import { getIntegrationStatuses } from "@/lib/integrations-status";
 
 export const metadata = { title: "Edit Article" };
 
@@ -17,6 +18,7 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
 
   if (!data) notFound();
   const { article, tagIds } = data;
+  const aiConfigured = Boolean(getIntegrationStatuses().find((s) => s.key === "ai")?.configured);
 
   return (
     <div className="space-y-5">
@@ -29,6 +31,7 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
         articleId={articleId}
         categories={categories}
         tags={tags}
+        aiConfigured={aiConfigured}
         initial={{
           title: article.title,
           excerpt: article.excerpt ?? "",

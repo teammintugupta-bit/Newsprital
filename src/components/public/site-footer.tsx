@@ -64,6 +64,7 @@ export function SiteFooter({
             <li><Link href="/privacy" className="hover:text-white">गोपनीयता नीति</Link></li>
             <li><Link href="/terms" className="hover:text-white">नियम व शर्तें</Link></li>
             <li><Link href="/corrections" className="hover:text-white">सुधार नीति</Link></li>
+            <li><Link href="/trust" className="hover:text-white">विश्वसनीयता व मानक</Link></li>
           </ul>
         </div>
       </div>

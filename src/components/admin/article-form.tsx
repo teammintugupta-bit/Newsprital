@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RichTextEditor } from "./rich-text-editor";
+import { AiStyleRewriter } from "./ai-style-rewriter";
 import { createArticle, updateArticle, type ArticleInput } from "@/lib/actions/articles";
 import { cn } from "@/lib/utils/cn";
 
@@ -14,12 +15,14 @@ export function ArticleForm({
   categories,
   tags,
   initial,
+  aiConfigured = false,
 }: {
   mode: "create" | "edit";
   articleId?: number;
   categories: Category[];
   tags: Tag[];
   initial?: Partial<ArticleInput> & { title?: string };
+  aiConfigured?: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -95,6 +98,9 @@ export function ArticleForm({
               className="w-full mt-1 px-4 py-2.5 rounded-lg border border-ink-200 focus:outline-none focus:ring-2 focus:ring-brand-500 font-medium"
               style={{ fontFamily: "var(--font-body)" }}
             />
+            <div className="mt-2">
+              <AiStyleRewriter value={title} onApply={setTitle} aiConfigured={aiConfigured} label="Title" />
+            </div>
           </div>
           <div>
             <label className="text-sm font-medium text-ink-700">Excerpt / Summary</label>
@@ -105,11 +111,17 @@ export function ArticleForm({
               className="w-full mt-1 px-4 py-2.5 rounded-lg border border-ink-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
               style={{ fontFamily: "var(--font-body)" }}
             />
+            <div className="mt-2">
+              <AiStyleRewriter value={excerpt} onApply={setExcerpt} aiConfigured={aiConfigured} label="Excerpt" />
+            </div>
           </div>
           <div>
             <label className="text-sm font-medium text-ink-700 mb-1 block">Content</label>
             <div style={{ fontFamily: "var(--font-body)" }}>
               <RichTextEditor value={contentHtml} onChange={setContentHtml} />
+            </div>
+            <div className="mt-2">
+              <AiStyleRewriter value={contentHtml} onApply={setContentHtml} isHtml aiConfigured={aiConfigured} label="Content" />
             </div>
           </div>
         </div>
