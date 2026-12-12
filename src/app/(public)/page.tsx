@@ -4,6 +4,8 @@ import { ArticleCard } from "@/components/public/article-card";
 import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { NewsletterCta } from "@/components/public/newsletter-cta";
+import { ExternalNewsSection } from "@/components/public/external-news-section";
+import { getExternalHindiNews } from "@/lib/external-news";
 import {
   getBreakingNews,
   getFeaturedArticles,
@@ -18,13 +20,14 @@ import { Flame } from "lucide-react";
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [sections, breaking, featured, latest, trending, editorials] = await Promise.all([
+  const [sections, breaking, featured, latest, trending, editorials, externalNews] = await Promise.all([
     getHomepageSections(),
     getBreakingNews(10),
     getFeaturedArticles(5),
     getLatestArticles(8),
     getTrendingArticles(6),
     getEditorials(3),
+    getExternalHindiNews(8),
   ]);
 
   const categoryBlocks = await Promise.all(
@@ -56,6 +59,11 @@ export default async function HomePage() {
               <ArticleCard key={a.slug} article={a} />
             ))}
           </div>
+        </ScrollReveal>
+
+        {/* External Hindi news feed — shown until the editorial team publishes its own content */}
+        <ScrollReveal>
+          <ExternalNewsSection items={externalNews} />
         </ScrollReveal>
 
         {/* Trending + Ad sidebar layout */}
