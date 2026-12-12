@@ -1,55 +1,18 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { users, roles } from "@/lib/db/schema";
+import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
-import { z } from "zod";
-import { sendMail, verificationEmailHtml, resetPasswordEmailHtml } from "@/lib/mail";
-
-const registerSchema = z.object({
-  name: z.string().min(2, "नाम कम से कम 2 अक्षर का होना चाहिए"),
-  email: z.string().email("मान्य ईमेल दर्ज करें"),
-  password: z.string().min(8, "पासवर्ड कम से कम 8 अक्षर का होना चाहिए"),
-});
+import { sendMail, resetPasswordEmailHtml } from "@/lib/mail";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
-export async function registerUser(input: unknown): Promise<ActionResult> {
-  const parsed = registerSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "अमान्य इनपुट" };
-  }
-  const { name, email, password } = parsed.data;
-  const normalizedEmail = email.toLowerCase().trim();
-
-  const [existing] = await db.select().from(users).where(eq(users.email, normalizedEmail)).limit(1);
-  if (existing) {
-    return { ok: false, error: "इस ईमेल से पहले से एक खाता मौजूद है" };
-  }
-
-  const [userRole] = await db.select().from(roles).where(eq(roles.slug, "user")).limit(1);
-  const hashed = await bcrypt.hash(password, 10);
-  const token = nanoid(48);
-
-  await db.insert(users).values({
-    name,
-    email: normalizedEmail,
-    password: hashed,
-    roleId: userRole?.id ?? 2,
-    emailVerificationToken: token,
-  });
-
-  const link = `${process.env.APP_URL}/verify-email?token=${token}&email=${encodeURIComponent(normalizedEmail)}`;
-  await sendMail({
-    to: normalizedEmail,
-    subject: "अपना ईमेल सत्यापित करें — हिंदी समाचार",
-    html: verificationEmailHtml(name, link),
-  });
-
-  return { ok: true, message: "पंजीकरण सफल! कृपया अपना ईमेल जांचें।" };
-}
+// Public self-registration (registerUser) has been removed on purpose —
+// the site owner now grants access directly (Admin → Users & Roles →
+// "नया उपयोगकर्ता जोड़ें", see src/lib/actions/users.ts#adminCreateUser)
+// rather than letting anyone sign themselves up.
 
 export async function verifyEmail(email: string, token: string): Promise<ActionResult> {
   const [user] = await db.select().from(users).where(eq(users.email, email.toLowerCase())).limit(1);

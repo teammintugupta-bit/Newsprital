@@ -1,6 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
-import { changeUserRole, toggleUserActive } from "@/lib/actions/users";
+import { useRouter } from "next/navigation";
+import { UserPlus, X } from "lucide-react";
+import { changeUserRole, toggleUserActive, adminCreateUser } from "@/lib/actions/users";
 
 type UserRow = {
   id: number;
@@ -17,6 +19,29 @@ type Role = { id: number; name: string; slug: string };
 export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[] }) {
   const [items, setItems] = useState(initial);
   const [, startTransition] = useTransition();
+  const router = useRouter();
+
+  // router.refresh() (called after adding a user below) re-runs the server
+  // component and gives this client component a fresh `initial` prop, but a
+  // plain useState(initial) only reads that prop once on mount — so without
+  // this, a newly created user wouldn't show up until a full page reload.
+  // Adjusting state during render (rather than in an effect) is React's
+  // recommended way to pick up a changed prop like this.
+  const [prevInitial, setPrevInitial] = useState(initial);
+  if (initial !== prevInitial) {
+    setPrevInitial(initial);
+    setItems(initial);
+  }
+
+  // Roles are ordered by level ascending, so roles[0] is "Guest" — not a
+  // sensible default for a brand-new account. Default to the plain "user"
+  // role instead (falling back to whatever sorts first if it's missing).
+  const defaultRoleId = roles.find((r) => r.slug === "user")?.id ?? roles[0]?.id ?? 0;
+
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", password: "", roleId: defaultRoleId });
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   function handleRoleChange(userId: number, roleId: number) {
     setItems((prev) => prev.map((u) => (u.id === userId ? { ...u, roleId } : u)));
@@ -28,8 +53,81 @@ export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[
     startTransition(() => { void toggleUserActive(userId, isActive); });
   }
 
+  async function handleAddUser(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    const res = await adminCreateUser(form);
+    setSaving(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setForm({ name: "", email: "", password: "", roleId: defaultRoleId });
+    setShowAddForm(false);
+    router.refresh();
+  }
+
   return (
     <div className="bg-white rounded-xl border border-ink-100 overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-ink-100">
+        <p className="text-xs text-ink-500">
+          केवल आप (एडमिन) नए उपयोगकर्ता बना सकते हैं — सार्वजनिक पंजीकरण बंद है।
+        </p>
+        <button
+          onClick={() => setShowAddForm((v) => !v)}
+          className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors"
+        >
+          {showAddForm ? <X className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+          नया उपयोगकर्ता जोड़ें
+        </button>
+      </div>
+
+      {showAddForm && (
+        <form onSubmit={handleAddUser} className="px-4 py-4 border-b border-ink-100 bg-ink-50 grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-start">
+          <input
+            required
+            placeholder="पूरा नाम"
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            className="px-3 py-2 rounded-lg border border-ink-200 text-sm sm:col-span-1"
+          />
+          <input
+            required
+            type="email"
+            placeholder="ईमेल"
+            value={form.email}
+            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+            className="px-3 py-2 rounded-lg border border-ink-200 text-sm sm:col-span-1"
+          />
+          <input
+            required
+            type="text"
+            minLength={8}
+            placeholder="पासवर्ड (कम से कम 8 अक्षर)"
+            value={form.password}
+            onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+            className="px-3 py-2 rounded-lg border border-ink-200 text-sm sm:col-span-1 font-mono"
+          />
+          <select
+            value={form.roleId}
+            onChange={(e) => setForm((f) => ({ ...f, roleId: Number(e.target.value) }))}
+            className="px-3 py-2 rounded-lg border border-ink-200 text-sm sm:col-span-1"
+          >
+            {roles.map((r) => (
+              <option key={r.id} value={r.id}>{r.name}</option>
+            ))}
+          </select>
+          <button
+            disabled={saving}
+            className="px-4 py-2 rounded-lg bg-ink-900 hover:bg-ink-800 text-white text-sm font-semibold transition-colors disabled:opacity-60 sm:col-span-1"
+          >
+            {saving ? "बन रहा है..." : "खाता बनाएं"}
+          </button>
+          {error && <p className="sm:col-span-5 text-xs text-brand-600">{error}</p>}
+        </form>
+      )}
+
       <table className="w-full text-sm">
         <thead className="bg-ink-50">
           <tr className="text-left text-ink-500">

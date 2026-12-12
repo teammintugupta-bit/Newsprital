@@ -65,10 +65,6 @@ function LoginForm() {
           {loading ? "लॉगिन हो रहा है..." : "लॉगिन करें"}
         </button>
       </form>
-      <p className="text-center text-sm text-ink-500 mt-6">
-        खाता नहीं है?{" "}
-        <Link href="/register" className="text-brand-600 font-medium hover:underline">पंजीकरण करें</Link>
-      </p>
     </AuthShell>
   );
 }

@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import bcrypt from "bcryptjs";
+import { z } from "zod";
 import { auth } from "@/lib/auth/config";
 import type { RoleSlug } from "@/lib/auth/permissions";
 
@@ -12,6 +14,51 @@ async function requireAdmin() {
   if (!role || !["administrator", "super-administrator"].includes(role)) {
     throw new Error("UNAUTHORIZED");
   }
+}
+
+const createUserSchema = z.object({
+  name: z.string().trim().min(2, "नाम कम से कम 2 अक्षर का होना चाहिए"),
+  email: z.string().trim().email("मान्य ईमेल दर्ज करें"),
+  password: z.string().min(8, "पासवर्ड कम से कम 8 अक्षर का होना चाहिए"),
+  roleId: z.number().int().positive(),
+});
+
+// Replaces the old public self-registration flow: now only an
+// administrator (or super-administrator) can create a login, directly
+// setting the person's email and password rather than letting anyone
+// sign themselves up. The account is created already active and
+// email-verified, since the admin is vouching for it personally.
+export async function adminCreateUser(input: unknown) {
+  try {
+    await requireAdmin();
+  } catch {
+    return { ok: false as const, error: "अनुमति नहीं है" };
+  }
+
+  const parsed = createUserSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "अमान्य इनपुट" };
+  }
+  const { name, email, password, roleId } = parsed.data;
+  const normalizedEmail = email.toLowerCase();
+
+  const [existing] = await db.select().from(users).where(eq(users.email, normalizedEmail)).limit(1);
+  if (existing) {
+    return { ok: false as const, error: "इस ईमेल से पहले से एक खाता मौजूद है" };
+  }
+
+  const hashed = await bcrypt.hash(password, 10);
+  await db.insert(users).values({
+    name,
+    email: normalizedEmail,
+    password: hashed,
+    roleId,
+    isActive: true,
+    emailVerifiedAt: new Date(),
+  });
+
+  revalidatePath("/admin/users");
+  return { ok: true as const };
 }
 
 export async function changeUserRole(userId: number, roleId: number) {
