@@ -1,7 +1,13 @@
-// Breaking-news push notifications service worker.
+// Breaking-news push notifications + PWA-installability service worker.
 // Scope is the site root (served from /sw.js), so it can receive pushes for
-// the whole site. Kept deliberately tiny — no caching/offline logic here,
-// that's a separate concern from push.
+// the whole site and qualify the site for "Add to Home Screen" alongside
+// manifest.json. Kept deliberately tiny — no caching/offline logic here,
+// every request still just goes to the network. A real offline cache is a
+// separate, bigger feature than installability and isn't attempted here.
+
+self.addEventListener("fetch", (event) => {
+  event.respondWith(fetch(event.request));
+});
 
 self.addEventListener("push", (event) => {
   let data = {};

@@ -1,11 +1,22 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppSessionProvider } from "@/components/providers/session-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { getSiteSettings } from "@/lib/data/site";
+import { ServiceWorkerRegistrar } from "@/components/public/service-worker-registrar";
 
 const DEFAULT_TITLE = "हिंदी समाचार — सच्ची खबर, सही समय पर";
 const DEFAULT_DESCRIPTION = "ताज़ा और विश्वसनीय हिंदी समाचार — राजनीति, व्यापार, खेल, मनोरंजन, तकनीक और अधिक।";
+
+// Static (doesn't need request/DB data), so a plain `viewport` export is
+// enough — matches the site's dark-by-default theme (see THEME_INIT_SCRIPT
+// below) while still telling light-mode visitors' browser chrome to match.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#b91c1c" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   // Falls back to the static defaults if the DB is unreachable, so the site
@@ -23,6 +34,12 @@ export async function generateMetadata(): Promise<Metadata> {
     // favicon.ico / icon.png / apple-icon.png in src/app/ are picked up
     // automatically by Next's file-convention icons — no explicit `icons`
     // entry needed (and one would just duplicate/compete with them).
+    manifest: "/manifest.json",
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent",
+      title: "हिंदी समाचार",
+    },
     openGraph: {
       title: DEFAULT_TITLE,
       description: DEFAULT_DESCRIPTION,
@@ -65,6 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppSessionProvider>
           <ThemeProvider>{children}</ThemeProvider>
         </AppSessionProvider>
+        <ServiceWorkerRegistrar />
       </body>
     </html>
   );

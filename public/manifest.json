@@ -1,0 +1,47 @@
+{
+  "name": "हिंदी समाचार — सच्ची खबर, सही समय पर",
+  "short_name": "हिंदी समाचार",
+  "description": "ताज़ा और विश्वसनीय हिंदी समाचार — राजनीति, व्यापार, खेल, मनोरंजन, तकनीक और अधिक।",
+  "start_url": "/?source=pwa",
+  "id": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09090b",
+  "theme_color": "#b91c1c",
+  "lang": "hi",
+  "dir": "ltr",
+  "categories": ["news"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "आज का राशिफल",
+      "url": "/horoscope",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "फोटो गैलरी",
+      "url": "/gallery",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

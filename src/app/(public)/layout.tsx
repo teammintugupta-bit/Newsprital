@@ -2,6 +2,7 @@ import { SiteHeader } from "@/components/public/site-header";
 import { SiteFooter } from "@/components/public/site-footer";
 import { VisitTracker } from "@/components/public/visit-tracker";
 import { PushPrompt } from "@/components/public/push-prompt";
+import { InstallPrompt } from "@/components/public/install-prompt";
 import { AdSlot } from "@/components/public/ad-slot";
 import { getNavCategories, getSiteSettings } from "@/lib/data/site";
 
@@ -19,6 +20,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <main className="flex-1">{children}</main>
       <SiteFooter categories={navCategories} settings={settings} adSlot={<AdSlot slot="footer" />} />
       <PushPrompt />
+      <InstallPrompt />
     </>
   );
 }
