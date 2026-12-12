@@ -105,6 +105,17 @@ html.dark {
 
 html {
   overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Horizontal scroll strips (e.g. the author photo gallery) that use their
+   own prev/next buttons for navigation, so the native scrollbar is hidden. */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
 body {

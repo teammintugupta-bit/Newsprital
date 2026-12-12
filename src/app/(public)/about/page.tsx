@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Images } from "lucide-react";
 import { getSiteSettings } from "@/lib/data/site";
 import { FacebookIcon, TwitterIcon, YoutubeIcon, LinkedinIcon } from "@/components/public/social-icons";
+import { AuthorPhotoGallery } from "@/components/public/author-photo-gallery";
 
 export const metadata: Metadata = {
   title: "हमारे बारे में",
@@ -63,8 +65,19 @@ export default async function AboutPage() {
                 ))}
               </div>
             )}
+            <a
+              href="#author-gallery"
+              className="inline-flex items-center gap-2 mt-5 sm:mt-0 sm:ml-3 px-4 py-2 rounded-full border border-brand-200 dark:border-brand-800 text-brand-600 dark:text-brand-400 text-sm font-semibold hover:bg-brand-50 dark:hover:bg-brand-900/30 transition-colors"
+            >
+              <Images className="w-4 h-4" />
+              फोटो गैलरी देखें
+            </a>
           </div>
         </div>
+      </section>
+
+      <section className="mt-14">
+        <AuthorPhotoGallery />
       </section>
 
       <section className="mt-14 text-sm text-ink-500 dark:text-ink-400">
