@@ -24,6 +24,7 @@ export type ExternalNewsItem = {
 const FEEDS: { url: string; sourceName: string }[] = [
   { url: "https://feeds.bbci.co.uk/hindi/rss.xml", sourceName: "BBC हिंदी" },
   { url: "https://www.amarujala.com/rss/breaking-news.xml", sourceName: "अमर उजाला" },
+  { url: "https://feeds.feedburner.com/ndtvkhabar-latest", sourceName: "NDTV खबर" },
 ];
 
 const parser = new XMLParser({
@@ -67,7 +68,7 @@ async function fetchFeed(feed: { url: string; sourceName: string }): Promise<Ext
       headers: { "User-Agent": "Mozilla/5.0 (compatible; HindiSamacharBot/1.0)" },
       // Short cache so the homepage keeps picking up new headlines on
       // refresh, while still not hammering the source on every single request.
-      next: { revalidate: 300 },
+      next: { revalidate: 60 },
     });
     if (!res.ok) {
       console.error("[external-news] Feed request failed:", feed.url, res.status);

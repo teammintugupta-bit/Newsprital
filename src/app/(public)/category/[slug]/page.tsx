@@ -7,7 +7,7 @@ import { decodeSlug } from "@/lib/utils/slug";
 import { getExternalHindiNewsByKeywords } from "@/lib/external-news";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 type Props = { params: Promise<{ slug: string }> };
 
