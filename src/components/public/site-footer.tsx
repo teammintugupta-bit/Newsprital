@@ -1,7 +1,20 @@
 import Link from "next/link";
-import { FacebookIcon, TwitterIcon, YoutubeIcon, InstagramIcon } from "./social-icons";
+import { FacebookIcon, TwitterIcon, YoutubeIcon, LinkedinIcon } from "./social-icons";
 
-export function SiteFooter({ categories }: { categories: { nameHi: string; slug: string }[] }) {
+export function SiteFooter({
+  categories,
+  settings = {},
+}: {
+  categories: { nameHi: string; slug: string }[];
+  settings?: Record<string, string>;
+}) {
+  const social = [
+    { key: "social_facebook", label: "Facebook", Icon: FacebookIcon },
+    { key: "social_twitter", label: "Twitter", Icon: TwitterIcon },
+    { key: "social_youtube", label: "YouTube", Icon: YoutubeIcon },
+    { key: "social_linkedin", label: "LinkedIn", Icon: LinkedinIcon },
+  ].filter((s) => settings[s.key]);
+
   return (
     <footer className="mt-16 bg-ink-950 text-ink-300">
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-2 md:grid-cols-5 gap-8">
@@ -10,12 +23,22 @@ export function SiteFooter({ categories }: { categories: { nameHi: string; slug:
             हिंदी<span className="text-brand-500">समाचार</span>
           </div>
           <p className="text-sm text-ink-400 max-w-xs">सच्ची खबर, सही समय पर। विश्वसनीय पत्रकारिता के साथ भारत और दुनिया की हर बड़ी खबर।</p>
-          <div className="flex gap-3 mt-4">
-            <a href="#" aria-label="Facebook" className="p-2 rounded-full bg-ink-900 hover:bg-brand-600 transition-colors"><FacebookIcon /></a>
-            <a href="#" aria-label="Twitter" className="p-2 rounded-full bg-ink-900 hover:bg-brand-600 transition-colors"><TwitterIcon /></a>
-            <a href="#" aria-label="YouTube" className="p-2 rounded-full bg-ink-900 hover:bg-brand-600 transition-colors"><YoutubeIcon /></a>
-            <a href="#" aria-label="Instagram" className="p-2 rounded-full bg-ink-900 hover:bg-brand-600 transition-colors"><InstagramIcon /></a>
-          </div>
+          {social.length > 0 && (
+            <div className="flex gap-3 mt-4">
+              {social.map(({ key, label, Icon }) => (
+                <a
+                  key={key}
+                  href={settings[key]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="p-2 rounded-full bg-ink-900 hover:bg-brand-600 transition-colors"
+                >
+                  <Icon />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
         <div>
           <h4 className="font-semibold text-white mb-3 text-sm">श्रेणियां</h4>

@@ -6,13 +6,17 @@ import {
   getArticleTags,
   getRelatedArticles,
   incrementViewCount,
+  isArticleBookmarked,
 } from "@/lib/data/articles";
+import { auth } from "@/lib/auth/config";
 import { ArticleCard } from "@/components/public/article-card";
 import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
+import { BookmarkButton } from "@/components/public/bookmark-button";
+import { ShareButton } from "@/components/public/share-button";
 import { formatHindiDate, readingTimeLabel, formatViews } from "@/lib/utils/format";
 import { decodeSlug } from "@/lib/utils/slug";
-import { Clock, Eye, Share2 } from "lucide-react";
+import { Clock, Eye } from "lucide-react";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -44,9 +48,15 @@ export default async function ArticlePage({ params }: Props) {
   const { article } = data;
   incrementViewCount(article.id).catch(() => {});
 
-  const [tags, related] = await Promise.all([
+  const session = await auth();
+  const userId = (session?.user as { id?: string } | undefined)?.id;
+  const articlePath = `/article/${article.slug}`;
+  const articleUrl = new URL(articlePath, process.env.APP_URL ?? "http://localhost:3000").toString();
+
+  const [tags, related, bookmarked] = await Promise.all([
     getArticleTags(article.id),
     getRelatedArticles(article.categoryId, article.id, 4),
+    userId ? isArticleBookmarked(Number(userId), article.id) : Promise.resolve(false),
   ]);
 
   const jsonLd = {
@@ -94,9 +104,10 @@ export default async function ArticlePage({ params }: Props) {
         <span>{formatHindiDate(article.publishedAt)}</span>
         <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {readingTimeLabel(article.readingTimeMinutes)}</span>
         <span className="flex items-center gap-1"><Eye className="w-4 h-4" /> {formatViews(article.viewsCount)}</span>
-        <button className="ml-auto flex items-center gap-1 text-brand-600 hover:underline">
-          <Share2 className="w-4 h-4" /> साझा करें
-        </button>
+        <div className="ml-auto flex items-center gap-4 text-brand-600">
+          <BookmarkButton articleId={article.id} articlePath={articlePath} initialBookmarked={bookmarked} />
+          <ShareButton title={article.title} url={articleUrl} />
+        </div>
       </div>
 
       {data.featuredImageUrl && (

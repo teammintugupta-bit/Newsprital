@@ -30,8 +30,8 @@ export function ExternalNewsSection({
 
   return (
     <section>
-      <SectionHeading title={title} accent={accent} href={href} />
-      <p className="text-xs text-ink-400 dark:text-ink-500 -mt-3 mb-5">
+      {title && <SectionHeading title={title} accent={accent} href={href} />}
+      <p className={`text-xs text-ink-400 dark:text-ink-500 mb-5 ${title ? "-mt-3" : ""}`}>
         यह अनुभाग विभिन्न बाहरी समाचार स्रोतों से स्वतः लिया गया है — पूरी खबर के लिए स्रोत पर जाएँ।
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

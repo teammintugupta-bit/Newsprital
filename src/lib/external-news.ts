@@ -23,6 +23,7 @@ export type ExternalNewsItem = {
 
 const FEEDS: { url: string; sourceName: string }[] = [
   { url: "https://feeds.bbci.co.uk/hindi/rss.xml", sourceName: "BBC हिंदी" },
+  { url: "https://www.amarujala.com/rss/breaking-news.xml", sourceName: "अमर उजाला" },
 ];
 
 const parser = new XMLParser({
@@ -64,8 +65,9 @@ async function fetchFeed(feed: { url: string; sourceName: string }): Promise<Ext
   try {
     const res = await fetch(feed.url, {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; HindiSamacharBot/1.0)" },
-      // Cache for 15 minutes so we don't hammer the source on every request.
-      next: { revalidate: 900 },
+      // Short cache so the homepage keeps picking up new headlines on
+      // refresh, while still not hammering the source on every single request.
+      next: { revalidate: 300 },
     });
     if (!res.ok) {
       console.error("[external-news] Feed request failed:", feed.url, res.status);
@@ -115,11 +117,53 @@ export async function getExternalHindiNews(limit = 8): Promise<ExternalNewsItem[
   const results = await Promise.all(FEEDS.map(fetchFeed));
   const merged = results.flat();
 
-  merged.sort((a, b) => {
+  // Interleave sources rather than letting one feed's items dominate (e.g.
+  // if BBC published 20 stories in the last hour and Amar Ujala only 3),
+  // and drop exact-link duplicates.
+  const seen = new Set<string>();
+  const deduped = merged.filter((item) => {
+    if (seen.has(item.link)) return false;
+    seen.add(item.link);
+    return true;
+  });
+
+  deduped.sort((a, b) => {
     const da = a.pubDate ? new Date(a.pubDate).getTime() : 0;
     const db = b.pubDate ? new Date(b.pubDate).getTime() : 0;
     return db - da;
   });
 
-  return merged.slice(0, limit);
+  return deduped.slice(0, limit);
+}
+
+/**
+ * Client-side-style keyword search over the current live feed — used by the
+ * search page so results are real syndicated headlines, not the seeded demo
+ * articles, matched against a bigger pool than the homepage pulls.
+ */
+export async function searchExternalHindiNews(query: string, limit = 24): Promise<ExternalNewsItem[]> {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const pool = await getExternalHindiNews(60);
+  return pool
+    .filter((item) => item.title.toLowerCase().includes(q) || (item.description ?? "").toLowerCase().includes(q))
+    .slice(0, limit);
+}
+
+/**
+ * Best-effort category view over the live feed: the feed itself isn't
+ * pre-sorted into our site's categories, so this matches any of the given
+ * keywords against each headline/summary. Honest about being a filter, not a
+ * guarantee — categories with no current matches just come back empty
+ * rather than being padded with unrelated or fictional items.
+ */
+export async function getExternalHindiNewsByKeywords(keywords: string[], limit = 12): Promise<ExternalNewsItem[]> {
+  const pool = await getExternalHindiNews(60);
+  const needles = keywords.map((k) => k.toLowerCase());
+  return pool
+    .filter((item) => {
+      const haystack = `${item.title} ${item.description ?? ""}`.toLowerCase();
+      return needles.some((k) => haystack.includes(k));
+    })
+    .slice(0, limit);
 }

@@ -69,9 +69,6 @@ function LoginForm() {
         खाता नहीं है?{" "}
         <Link href="/register" className="text-brand-600 font-medium hover:underline">पंजीकरण करें</Link>
       </p>
-      <div className="mt-6 pt-6 border-t border-ink-100 dark:border-ink-800 text-xs text-ink-400">
-        डेमो लॉगिन: <code>admin@hindinews.test</code> / <code>Password@123</code>
-      </div>
     </AuthShell>
   );
 }

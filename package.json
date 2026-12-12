@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "node scripts/ensure-db-and-migrate.mjs && next build",
+    "vercel-build": "node scripts/ensure-db-and-migrate.mjs && npm run db:update-settings && next build",
     "start": "next start",
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
@@ -13,6 +13,7 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx src/lib/db/seed.ts",
     "db:attach-images": "tsx scripts/attach-seed-images.ts",
+    "db:update-settings": "tsx scripts/update-site-settings.ts",
     "test": "vitest run"
   },
   "dependencies": {

@@ -178,6 +178,20 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
               {c.nameHi}
             </Link>
           ))}
+          <Link
+            href="/videos"
+            onClick={() => setMenuOpen(false)}
+            className="px-3 py-2 text-sm font-medium rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
+          >
+            वीडियो
+          </Link>
+          <Link
+            href="/gallery"
+            onClick={() => setMenuOpen(false)}
+            className="px-3 py-2 text-sm font-medium rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
+          >
+            फोटो गैलरी
+          </Link>
         </div>
       )}
     </header>

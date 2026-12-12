@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { articles, categories, users, media, articleTags, tags } from "@/lib/db/schema";
+import { articles, categories, users, media, articleTags, tags, bookmarks } from "@/lib/db/schema";
 import { and, desc, eq, like, or, sql } from "drizzle-orm";
 
 export const articleCardSelect = {
@@ -98,6 +98,39 @@ export async function getArticleBySlug(slug: string) {
     .where(eq(articles.slug, slug))
     .limit(1);
   return row ?? null;
+}
+
+export async function getTagBySlug(slug: string) {
+  const [row] = await db.select().from(tags).where(eq(tags.slug, slug)).limit(1);
+  return row ?? null;
+}
+
+export async function getArticlesByTagSlug(slug: string, limit = 12, offset = 0) {
+  return baseQuery()
+    .innerJoin(articleTags, eq(articleTags.articleId, articles.id))
+    .innerJoin(tags, eq(articleTags.tagId, tags.id))
+    .where(and(eq(articles.status, "published"), eq(tags.slug, slug)))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function isArticleBookmarked(userId: number, articleId: number) {
+  const [row] = await db
+    .select({ articleId: bookmarks.articleId })
+    .from(bookmarks)
+    .where(and(eq(bookmarks.userId, userId), eq(bookmarks.articleId, articleId)))
+    .limit(1);
+  return !!row;
+}
+
+export async function getBookmarkedArticles(userId: number, limit = 24, offset = 0) {
+  return baseQuery()
+    .innerJoin(bookmarks, eq(bookmarks.articleId, articles.id))
+    .where(and(eq(articles.status, "published"), eq(bookmarks.userId, userId)))
+    .orderBy(desc(bookmarks.createdAt))
+    .limit(limit)
+    .offset(offset);
 }
 
 export async function getArticleTags(articleId: number) {

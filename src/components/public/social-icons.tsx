@@ -20,6 +20,13 @@ export function YoutubeIcon(props: React.SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+export function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" {...props}>
+      <path d="M6.94 5a2 2 0 1 1-4-.02 2 2 0 0 1 4 .02ZM3.3 8.5h3.3V21H3.3V8.5Zm6.2 0h3.17v1.71h.05c.44-.84 1.52-1.73 3.13-1.73 3.35 0 3.97 2.2 3.97 5.07V21h-3.3v-6.1c0-1.45-.03-3.33-2.03-3.33-2.03 0-2.34 1.59-2.34 3.22V21H9.5V8.5Z" />
+    </svg>
+  );
+}
 export function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" {...props}>

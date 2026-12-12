@@ -73,7 +73,7 @@ export default async function HomePage() {
             <ExternalNewsSection items={latestItems} title="ताज़ा खबरें" accent="#B91C1C" />
           ) : (
             <>
-              <SectionHeading title="ताज़ा खबरें" href="/category/latest" />
+              <SectionHeading title="ताज़ा खबरें" />
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {latest.map((a) => (
                   <ArticleCard key={a.slug} article={a} />

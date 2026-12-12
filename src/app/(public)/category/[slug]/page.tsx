@@ -3,12 +3,30 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { categories } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { getArticlesByCategorySlug } from "@/lib/data/articles";
-import { ArticleCard } from "@/components/public/article-card";
 import { decodeSlug } from "@/lib/utils/slug";
+import { getExternalHindiNewsByKeywords } from "@/lib/external-news";
+import { ExternalNewsSection } from "@/components/public/external-news-section";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> };
-const PER_PAGE = 12;
+export const revalidate = 300;
+
+type Props = { params: Promise<{ slug: string }> };
+
+// Best-effort keyword mapping from each category to the real, live external
+// feed (see src/lib/external-news.ts) — the feed is generic, not
+// pre-categorized by us, so this is a filter over real headlines rather than
+// a guarantee every category always has matches.
+const CATEGORY_KEYWORDS: Record<string, string[]> = {
+  politics: ["राजनीति", "सरकार", "चुनाव", "संसद", "मोदी", "नेता", "पार्टी", "मंत्री"],
+  business: ["व्यापार", "बाजार", "शेयर", "अर्थव्यवस्था", "कंपनी", "रुपया", "कारोबार", "बिजनेस"],
+  sports: ["क्रिकेट", "खेल", "फुटबॉल", "ओलंपिक", "मैच", "टीम इंडिया", "खिलाड़ी", "टूर्नामेंट"],
+  entertainment: ["बॉलीवुड", "फिल्म", "अभिनेता", "अभिनेत्री", "सिनेमा", "मनोरंजन", "गाना", "वेब सीरीज"],
+  technology: ["तकनीक", "स्मार्टफोन", "टेक", "ऐप", "गूगल", "एआई", "इंटरनेट", "गैजेट"],
+  education: ["शिक्षा", "परीक्षा", "स्कूल", "छात्र", "बोर्ड", "विश्वविद्यालय", "रिजल्ट", "एडमिशन"],
+  health: ["स्वास्थ्य", "बीमारी", "अस्पताल", "डॉक्टर", "वैक्सीन", "सेहत", "इलाज"],
+  lifestyle: ["जीवनशैली", "फैशन", "रेसिपी", "यात्रा", "ट्रेंड"],
+  world: ["विश्व", "अमेरिका", "चीन", "पाकिस्तान", "संयुक्त राष्ट्र", "दुनिया", "विदेश"],
+  national: ["भारत", "राष्ट्रीय", "दिल्ली", "राज्य", "देश"],
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug: rawSlug } = await params;
@@ -18,16 +36,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: cat.nameHi, description: cat.description ?? undefined };
 }
 
-export default async function CategoryPage({ params, searchParams }: Props) {
+export default async function CategoryPage({ params }: Props) {
   const { slug: rawSlug } = await params;
   const slug = decodeSlug(rawSlug);
-  const { page } = await searchParams;
-  const pageNum = Math.max(1, Number(page ?? 1));
 
   const [cat] = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
   if (!cat) notFound();
 
-  const articlesList = await getArticlesByCategorySlug(slug, PER_PAGE, (pageNum - 1) * PER_PAGE);
+  const keywords = CATEGORY_KEYWORDS[slug] ?? [cat.nameHi];
+  const items = await getExternalHindiNewsByKeywords(keywords, 12);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
@@ -39,28 +56,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      {articlesList.length === 0 ? (
-        <p className="text-ink-400 py-20 text-center">इस श्रेणी में अभी कोई लेख उपलब्ध नहीं है।</p>
+      {items.length === 0 ? (
+        <p className="text-ink-400 py-20 text-center">
+          इस श्रेणी से जुड़ी कोई ताज़ा खबर अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर देखें।
+        </p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {articlesList.map((a) => (
-            <ArticleCard key={a.slug} article={a} size="lg" />
-          ))}
-        </div>
+        <ExternalNewsSection items={items} title="" />
       )}
-
-      <div className="flex justify-center gap-3 mt-10">
-        {pageNum > 1 && (
-          <a href={`?page=${pageNum - 1}`} className="px-4 py-2 rounded-full border border-ink-200 dark:border-ink-700 text-sm font-medium hover:bg-ink-50 dark:hover:bg-ink-800">
-            पिछला
-          </a>
-        )}
-        {articlesList.length === PER_PAGE && (
-          <a href={`?page=${pageNum + 1}`} className="px-4 py-2 rounded-full border border-ink-200 dark:border-ink-700 text-sm font-medium hover:bg-ink-50 dark:hover:bg-ink-800">
-            अगला
-          </a>
-        )}
-      </div>
     </div>
   );
 }
