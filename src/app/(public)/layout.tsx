@@ -8,7 +8,7 @@ export default async function PublicLayout({ children }: { children: React.React
     getNavCategories(),
     getSiteSettings().catch(() => ({}) as Record<string, string>),
   ]);
-  const navCategories = categories.map((c) => ({ nameHi: c.nameHi, slug: c.slug }));
+  const navCategories = categories.map((c) => ({ nameHi: c.nameHi, nameEn: c.nameEn, slug: c.slug }));
 
   return (
     <>

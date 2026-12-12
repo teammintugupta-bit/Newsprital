@@ -14,6 +14,7 @@ import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { BookmarkButton } from "@/components/public/bookmark-button";
 import { ShareButton } from "@/components/public/share-button";
+import { ArticleTranslatedBody } from "@/components/public/article-translated-body";
 import { formatHindiDate, readingTimeLabel, formatViews } from "@/lib/utils/format";
 import { decodeSlug } from "@/lib/utils/slug";
 import { Clock, Eye } from "lucide-react";
@@ -91,37 +92,32 @@ export default async function ArticlePage({ params }: Props) {
         {data.categoryNameHi}
       </Link>
 
-      <h1 className="font-display font-extrabold text-3xl md:text-4xl leading-tight text-ink-900 dark:text-white mb-4">
-        {article.title}
-      </h1>
+      <ArticleTranslatedBody
+        title={article.title}
+        excerpt={article.excerpt ?? null}
+        contentHtml={article.contentHtml ?? ""}
+        middle={
+          <>
+            <div className="flex flex-wrap items-center gap-4 text-sm text-ink-500 border-y border-ink-100 dark:border-ink-800 py-3 mb-8">
+              <span className="font-semibold text-ink-800 dark:text-ink-200">{data.authorName}</span>
+              <span>{formatHindiDate(article.publishedAt)}</span>
+              <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {readingTimeLabel(article.readingTimeMinutes)}</span>
+              <span className="flex items-center gap-1"><Eye className="w-4 h-4" /> {formatViews(article.viewsCount)}</span>
+              <div className="ml-auto flex items-center gap-4 text-brand-600">
+                <BookmarkButton articleId={article.id} articlePath={articlePath} initialBookmarked={bookmarked} />
+                <ShareButton title={article.title} url={articleUrl} />
+              </div>
+            </div>
 
-      {article.excerpt && (
-        <p className="text-lg text-ink-600 dark:text-ink-300 mb-5 leading-relaxed">{article.excerpt}</p>
-      )}
-
-      <div className="flex flex-wrap items-center gap-4 text-sm text-ink-500 border-y border-ink-100 dark:border-ink-800 py-3 mb-8">
-        <span className="font-semibold text-ink-800 dark:text-ink-200">{data.authorName}</span>
-        <span>{formatHindiDate(article.publishedAt)}</span>
-        <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {readingTimeLabel(article.readingTimeMinutes)}</span>
-        <span className="flex items-center gap-1"><Eye className="w-4 h-4" /> {formatViews(article.viewsCount)}</span>
-        <div className="ml-auto flex items-center gap-4 text-brand-600">
-          <BookmarkButton articleId={article.id} articlePath={articlePath} initialBookmarked={bookmarked} />
-          <ShareButton title={article.title} url={articleUrl} />
-        </div>
-      </div>
-
-      {data.featuredImageUrl && (
-        <img
-          src={data.featuredImageUrl}
-          alt={data.featuredImageAlt ?? article.title}
-          className="w-full aspect-[16/9] object-cover rounded-xl mb-8"
-        />
-      )}
-
-      <div
-        className="prose prose-lg max-w-none font-serif-hi text-ink-800 dark:text-ink-200 dark:prose-invert leading-loose [&>p]:mb-5"
-        style={{ fontFamily: "var(--font-serif-hi)" }}
-        dangerouslySetInnerHTML={{ __html: article.contentHtml ?? "" }}
+            {data.featuredImageUrl && (
+              <img
+                src={data.featuredImageUrl}
+                alt={data.featuredImageAlt ?? article.title}
+                className="w-full aspect-[16/9] object-cover rounded-xl mb-8"
+              />
+            )}
+          </>
+        }
       />
 
       {tags.length > 0 && (
