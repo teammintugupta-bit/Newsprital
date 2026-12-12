@@ -50,49 +50,53 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
       )}
     >
       {/* Top bar */}
-      <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
-        <div className="flex items-center gap-3">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-4 flex items-center justify-between h-16 gap-1">
+        <div className="flex items-center gap-1 sm:gap-3 min-w-0 shrink-0">
           <button
-            className="lg:hidden p-2 -ml-2 text-ink-700 dark:text-ink-200"
+            className="lg:hidden shrink-0 p-2 -ml-1.5 text-ink-700 dark:text-ink-200"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={siteT(locale, "मेनू खोलें")}
           >
-            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {menuOpen ? <X className="w-6 h-6 shrink-0" /> : <Menu className="w-6 h-6 shrink-0" />}
           </button>
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2 shrink-0">
             <div
               ref={logoRef}
-              className="font-display font-extrabold text-2xl md:text-3xl text-brand-600 tracking-tight"
+              className="font-display font-extrabold text-xl sm:text-2xl md:text-3xl text-brand-600 tracking-tight whitespace-nowrap"
             >
               हिंदी<span className="text-ink-900 dark:text-white">समाचार</span>
             </div>
           </Link>
         </div>
 
-        <div className="flex items-center gap-1">
-          <LanguageToggle className="mr-1" />
+        {/* shrink-0 on every control below: a cramped header must never
+            silently squash these icons/buttons down to unreadable sizes —
+            better to let them keep their true size and, if truly out of
+            room, wrap than to render a near-invisible 3px icon. */}
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+          <LanguageToggle className="shrink-0 mr-0.5 sm:mr-1" compact />
           <button
             onClick={() => setSearchOpen((v) => !v)}
-            className="p-2 rounded-full hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
+            className="shrink-0 p-2 rounded-full hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
             aria-label={siteT(locale, "खोजें")}
           >
-            <Search className="w-5 h-5" />
+            <Search className="w-5 h-5 shrink-0" />
           </button>
           <button
             onClick={toggle}
-            className="p-2 rounded-full hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
+            className="hidden xs:inline-flex shrink-0 p-2 rounded-full hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
             aria-label="थीम बदलें"
           >
-            {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            {theme === "dark" ? <Sun className="w-5 h-5 shrink-0" /> : <Moon className="w-5 h-5 shrink-0" />}
           </button>
 
           {session?.user ? (
-            <div className="relative">
+            <div className="relative shrink-0">
               <button
                 onClick={() => setUserMenuOpen((v) => !v)}
-                className="flex items-center gap-2 p-1.5 pr-3 rounded-full hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
+                className="flex items-center gap-2 p-1 sm:p-1.5 sm:pr-3 rounded-full hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
               >
-                <span className="w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center text-sm font-bold">
+                <span className="w-7 h-7 shrink-0 rounded-full bg-brand-600 text-white flex items-center justify-center text-sm font-bold">
                   {session.user.name?.[0] ?? "U"}
                 </span>
                 <span className="hidden md:inline text-sm font-medium">{session.user.name}</span>
@@ -122,9 +126,9 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
           ) : (
             <Link
               href="/login"
-              className="flex items-center gap-1.5 ml-1 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2 rounded-full transition-colors"
+              className="shrink-0 flex items-center gap-1 sm:gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-2 rounded-full transition-colors whitespace-nowrap"
             >
-              <User className="w-4 h-4" /> {siteT(locale, "लॉगिन")}
+              <User className="w-4 h-4 shrink-0" /> {siteT(locale, "लॉगिन")}
             </Link>
           )}
         </div>
