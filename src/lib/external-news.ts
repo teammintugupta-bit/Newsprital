@@ -134,7 +134,14 @@ export async function getExternalHindiNews(limit = 8): Promise<ExternalNewsItem[
     return db - da;
   });
 
-  return deduped.slice(0, limit);
+  // Only show syndicated items that actually have a photo — a headline with
+  // no image reads as broken/half-loaded next to the ones that do, and
+  // every downstream consumer (hero slider, news sections, search, the
+  // keyword-based category view) goes through this one function, so
+  // filtering here is enough to cover all of them.
+  const withImage = deduped.filter((item) => item.imageUrl !== null);
+
+  return withImage.slice(0, limit);
 }
 
 /**
