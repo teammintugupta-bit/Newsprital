@@ -172,6 +172,12 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
           >
             {siteT(locale, "फोटो गैलरी")}
           </Link>
+          <Link
+            href="/horoscope"
+            className="px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:text-brand-600 whitespace-nowrap rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
+          >
+            {siteT(locale, "राशिफल")}
+          </Link>
         </div>
       </nav>
 
@@ -201,6 +207,13 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
             className="px-3 py-2 text-sm font-medium rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
           >
             {siteT(locale, "फोटो गैलरी")}
+          </Link>
+          <Link
+            href="/horoscope"
+            onClick={() => setMenuOpen(false)}
+            className="px-3 py-2 text-sm font-medium rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
+          >
+            {siteT(locale, "राशिफल")}
           </Link>
         </div>
       )}

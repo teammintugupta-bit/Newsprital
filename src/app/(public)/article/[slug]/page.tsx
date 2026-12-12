@@ -14,6 +14,8 @@ import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { BookmarkButton } from "@/components/public/bookmark-button";
 import { ShareButton } from "@/components/public/share-button";
+import { WhatsappShareButton } from "@/components/public/whatsapp-share-button";
+import { AdSlot } from "@/components/public/ad-slot";
 import { ArticleTranslatedBody } from "@/components/public/article-translated-body";
 import { formatHindiDate, readingTimeLabel, formatViews } from "@/lib/utils/format";
 import { decodeSlug } from "@/lib/utils/slug";
@@ -105,9 +107,12 @@ export default async function ArticlePage({ params }: Props) {
               <span className="flex items-center gap-1"><Eye className="w-4 h-4" /> {formatViews(article.viewsCount)}</span>
               <div className="ml-auto flex items-center gap-4 text-brand-600">
                 <BookmarkButton articleId={article.id} articlePath={articlePath} initialBookmarked={bookmarked} />
+                <WhatsappShareButton title={article.title} url={articleUrl} />
                 <ShareButton title={article.title} url={articleUrl} />
               </div>
             </div>
+
+            <AdSlot slot="article_inline" className="my-6" />
 
             {data.featuredImageUrl && (
               <img

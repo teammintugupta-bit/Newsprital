@@ -28,6 +28,10 @@ export async function toggleAd(id: number, isActive: boolean) {
     await requireRole(["administrator", "super-administrator"]);
     await db.update(advertisements).set({ isActive }).where(eq(advertisements.id, id));
     revalidatePath("/admin/ads");
+    // Ads render on the homepage, category pages, article pages and the
+    // footer (see AdSlot) — revalidating the root layout refreshes all of
+    // them immediately instead of waiting out each page's own ISR interval.
+    revalidatePath("/", "layout");
     return { ok: true as const };
   } catch {
     return { ok: false as const };
@@ -49,6 +53,7 @@ export async function createAd(input: {
       linkUrl: input.linkUrl,
     });
     revalidatePath("/admin/ads");
+    revalidatePath("/", "layout");
     return { ok: true as const };
   } catch {
     return { ok: false as const };

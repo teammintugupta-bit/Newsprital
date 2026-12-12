@@ -8,9 +8,15 @@ import { siteT } from "@/lib/i18n/site-dictionary";
 export function SiteFooter({
   categories,
   settings = {},
+  adSlot,
 }: {
   categories: { nameHi: string; nameEn?: string; slug: string }[];
   settings?: Record<string, string>;
+  /** Passed in as a rendered element (not imported here) because AdSlot is an
+   * async Server Component and this file is a client component — Server
+   * Components can be passed down as children/props but not imported and
+   * instantiated directly inside a "use client" file. */
+  adSlot?: React.ReactNode;
 }) {
   const [locale] = useSiteLocale();
   const isEn = locale === "en";
@@ -81,6 +87,7 @@ export function SiteFooter({
           </ul>
         </div>
       </div>
+      {adSlot && <div className="max-w-7xl mx-auto px-4 pb-6">{adSlot}</div>}
       <div className="border-t border-ink-900 py-4 text-center text-xs text-ink-500 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3">
         <span>
           © {new Date().getFullYear()} हिंदी समाचार। {t("सर्वाधिकार सुरक्षित।")}

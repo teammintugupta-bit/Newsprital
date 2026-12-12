@@ -6,6 +6,8 @@ import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { NewsletterCta } from "@/components/public/newsletter-cta";
+import { HoroscopeTeaser } from "@/components/public/horoscope-teaser";
+import { AdSlot } from "@/components/public/ad-slot";
 import { TrackedExternalLink } from "@/components/public/tracked-link";
 import { getExternalHindiNews } from "@/lib/external-news";
 import {
@@ -79,6 +81,8 @@ export default async function HomePage() {
       )}
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-14">
+        <AdSlot slot="homepage_top" />
+
         {/* Hero */}
         <ScrollReveal>
           {useExternalFeed ? <ExternalHeroSlider items={heroItems} /> : <HeroSlider articles={featured} />}
@@ -123,10 +127,7 @@ export default async function HomePage() {
               )}
             </div>
             <div className="flex flex-col gap-4">
-              <div className="rounded-xl border border-dashed border-ink-200 dark:border-ink-700 p-6 text-center text-ink-400 text-sm">
-                विज्ञापन स्थान
-                <div className="text-xs mt-1">(Homepage Sidebar Ad)</div>
-              </div>
+              <AdSlot slot="homepage_sidebar" />
               <div className="rounded-xl bg-ink-900 text-white p-5">
                 <div className="flex items-center gap-2 font-display font-bold mb-3">
                   <Flame className="w-5 h-5 text-brand-500" /> अभी चर्चा में
@@ -173,6 +174,10 @@ export default async function HomePage() {
             <ExternalNewsSection items={statsToFeedItems(mostViral)} title="सबसे वायरल" accent="#9333EA" />
           </ScrollReveal>
         )}
+
+        <ScrollReveal>
+          <HoroscopeTeaser />
+        </ScrollReveal>
 
         {/* Category blocks + Editorials — only our own editorial content, so
             these stay hidden while the site is running on the external feed. */}

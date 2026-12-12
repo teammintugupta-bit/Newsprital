@@ -11,6 +11,7 @@ export const SITE_DICTIONARY: Record<string, string> = {
   "होम": "Home",
   "वीडियो": "Videos",
   "फोटो गैलरी": "Photo Gallery",
+  "राशिफल": "Horoscope",
   "लॉगिन": "Log in",
   "खोजें": "Search",
   "बुकमार्क": "Bookmarks",

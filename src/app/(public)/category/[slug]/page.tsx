@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { decodeSlug } from "@/lib/utils/slug";
 import { getExternalHindiNewsByKeywords } from "@/lib/external-news";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
+import { AdSlot } from "@/components/public/ad-slot";
 
 export const revalidate = 60;
 
@@ -55,6 +56,8 @@ export default async function CategoryPage({ params }: Props) {
           {cat.description && <p className="text-ink-500 text-sm mt-1">{cat.description}</p>}
         </div>
       </div>
+
+      <AdSlot slot="category_top" className="mb-8" />
 
       {items.length === 0 ? (
         <p className="text-ink-400 py-20 text-center">
