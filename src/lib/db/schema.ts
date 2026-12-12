@@ -331,6 +331,24 @@ export const newsletterSubscribers = mysqlTable(
   (t) => ({ emailIdx: uniqueIndex("newsletter_email_idx").on(t.email) })
 );
 
+// Browser push subscriptions (breaking-news alerts). `endpoint` is a push
+// service URL that can run well past the ~767-byte limit MySQL/utf8mb4
+// allows on an indexed varchar, so it's stored as `text` and deduplicated
+// via a fixed-length sha256 hash instead of a unique index on the raw URL.
+export const pushSubscriptions = mysqlTable(
+  "push_subscriptions",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    endpoint: text("endpoint").notNull(),
+    endpointHash: varchar("endpoint_hash", { length: 64 }).notNull(),
+    p256dh: varchar("p256dh", { length: 255 }).notNull(),
+    auth: varchar("auth", { length: 255 }).notNull(),
+    userId: int("user_id"),
+    createdAt: timestamp("created_at").defaultNow(),
+  },
+  (t) => ({ endpointHashIdx: uniqueIndex("push_subscriptions_endpoint_hash_idx").on(t.endpointHash) })
+);
+
 export const advertisements = mysqlTable("advertisements", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 150 }).notNull(),

@@ -15,6 +15,13 @@
       "when": 1797092748288,
       "tag": "0001_mute_silver_surfer",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797098006049,
+      "tag": "0002_exotic_banshee",
+      "breakpoints": true
     }
   ]
 }

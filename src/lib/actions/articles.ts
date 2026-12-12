@@ -8,6 +8,27 @@ import { z } from "zod";
 import slugify from "slugify";
 import { nanoid } from "nanoid";
 import type { RoleSlug } from "@/lib/auth/permissions";
+import { sendBreakingNewsPush } from "@/lib/push";
+
+// Fires a push notification the moment a breaking article goes live for the
+// first time. Awaited (not fire-and-forget) at every call site below: on
+// Vercel the serverless function can be frozen right after a server action
+// returns, which would cut an un-awaited background send off mid-flight.
+// Errors are still swallowed here (sendBreakingNewsPush already handles
+// per-subscriber failures internally) so a push problem never fails the
+// actual publish.
+async function notifyIfBreaking(opts: { isBreaking: boolean; becamePublished: boolean; title: string; slug: string; excerpt?: string | null }) {
+  if (!opts.isBreaking || !opts.becamePublished) return;
+  try {
+    await sendBreakingNewsPush({
+      title: "ब्रेकिंग न्यूज़: " + opts.title,
+      body: opts.excerpt || "पूरी खबर पढ़ने के लिए टैप करें",
+      url: `${process.env.APP_URL ?? ""}/article/${opts.slug}`,
+    });
+  } catch (err) {
+    console.error("[push] breaking-news notify failed:", err);
+  }
+}
 
 const articleSchema = z.object({
   title: z.string().min(5),
@@ -98,6 +119,15 @@ export async function createArticle(input: ArticleInput): Promise<ActionResult> 
 
     revalidatePath("/admin/articles");
     revalidatePath("/");
+
+    await notifyIfBreaking({
+      isBreaking: data.isBreaking,
+      becamePublished: status === "published",
+      title: data.title,
+      slug,
+      excerpt: data.excerpt,
+    });
+
     return { ok: true, id: articleId };
   } catch (e) {
     if (e instanceof Error && e.message === "UNAUTHORIZED") return { ok: false, error: "Not authorized" };
@@ -170,6 +200,15 @@ export async function updateArticle(id: number, input: ArticleInput): Promise<Ac
     revalidatePath("/admin/articles");
     revalidatePath(`/admin/articles/${id}`);
     revalidatePath("/");
+
+    await notifyIfBreaking({
+      isBreaking: data.isBreaking,
+      becamePublished: status === "published" && !existing.publishedAt,
+      title: data.title,
+      slug: existing.slug,
+      excerpt: data.excerpt,
+    });
+
     return { ok: true, id };
   } catch (e) {
     if (e instanceof Error && e.message === "UNAUTHORIZED") return { ok: false, error: "Not authorized" };
@@ -206,6 +245,10 @@ export async function quickChangeStatus(id: number, status: ArticleInput["status
     if (!["editor", "administrator", "super-administrator"].includes(role)) {
       return { ok: false, error: "Not authorized" };
     }
+
+    const [existing] = await db.select().from(articles).where(eq(articles.id, id)).limit(1);
+    if (!existing) return { ok: false, error: "Article not found" };
+
     await db
       .update(articles)
       .set({ status, publishedAt: status === "published" ? new Date() : undefined })
@@ -219,6 +262,15 @@ export async function quickChangeStatus(id: number, status: ArticleInput["status
     });
     revalidatePath("/admin/articles");
     revalidatePath("/");
+
+    await notifyIfBreaking({
+      isBreaking: existing.isBreaking,
+      becamePublished: status === "published" && !existing.publishedAt,
+      title: existing.title,
+      slug: existing.slug,
+      excerpt: existing.excerpt,
+    });
+
     return { ok: true };
   } catch {
     return { ok: false, error: "Failed" };
