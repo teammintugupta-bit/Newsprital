@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { articles, categories, users, media, articleTags, tags } from "@/lib/db/schema";
-import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
+import { and, desc, eq, like, or, sql } from "drizzle-orm";
 
 export const articleCardSelect = {
   id: articles.id,

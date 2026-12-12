@@ -21,7 +21,7 @@ import {
   uniqueIndex,
   primaryKey,
 } from "drizzle-orm/mysql-core";
-import { relations, sql } from "drizzle-orm";
+import { relations } from "drizzle-orm";
 
 /* -------------------------------------------------------------------------- */
 /* Roles & Permissions                                                       */

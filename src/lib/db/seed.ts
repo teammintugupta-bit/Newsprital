@@ -10,7 +10,6 @@ import mysql from "mysql2/promise";
 import { drizzle } from "drizzle-orm/mysql2";
 import bcrypt from "bcryptjs";
 import * as schema from "./schema";
-import { eq } from "drizzle-orm";
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST ?? "127.0.0.1",

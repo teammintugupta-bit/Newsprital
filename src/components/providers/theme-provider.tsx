@@ -15,11 +15,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("theme") as Theme | null;
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initial = stored ?? (prefersDark ? "dark" : "light");
-    setTheme(initial);
-    document.documentElement.classList.toggle("dark", initial === "dark");
+    // React state has to start as "light" to match the server-rendered HTML
+    // (no access to localStorage/matchMedia during SSR), so syncing it to
+    // the real stored/system preference necessarily happens post-mount here
+    // — the inline script in layout.tsx already set the actual `dark` class
+    // on <html> before paint, so there's no visible flash; this just brings
+    // React's own state (e.g. the header's sun/moon icon) in line with it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
   }, []);
 
   function toggle() {

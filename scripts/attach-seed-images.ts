@@ -7,7 +7,7 @@
 import "dotenv/config";
 import mysql from "mysql2/promise";
 import { drizzle } from "drizzle-orm/mysql2";
-import { eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import * as schema from "../src/lib/db/schema";
 
 const pool = mysql.createPool({
