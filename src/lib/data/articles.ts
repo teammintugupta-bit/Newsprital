@@ -1,0 +1,204 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { articles, categories, users, media, articleTags, tags } from "@/lib/db/schema";
+import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
+
+export const articleCardSelect = {
+  id: articles.id,
+  title: articles.title,
+  slug: articles.slug,
+  excerpt: articles.excerpt,
+  publishedAt: articles.publishedAt,
+  readingTimeMinutes: articles.readingTimeMinutes,
+  viewsCount: articles.viewsCount,
+  isFeatured: articles.isFeatured,
+  isBreaking: articles.isBreaking,
+  isTrending: articles.isTrending,
+  isPremium: articles.isPremium,
+  articleType: articles.articleType,
+  categoryId: articles.categoryId,
+  categoryNameHi: categories.nameHi,
+  categorySlug: categories.slug,
+  categoryColor: categories.color,
+  authorName: users.name,
+  authorId: users.id,
+};
+
+function baseQuery() {
+  return db
+    .select(articleCardSelect)
+    .from(articles)
+    .innerJoin(categories, eq(articles.categoryId, categories.id))
+    .innerJoin(users, eq(articles.authorId, users.id));
+}
+
+export async function getBreakingNews(limit = 8) {
+  return baseQuery()
+    .where(and(eq(articles.status, "published"), eq(articles.isBreaking, true)))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+export async function getFeaturedArticles(limit = 5) {
+  return baseQuery()
+    .where(and(eq(articles.status, "published"), eq(articles.isFeatured, true)))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+export async function getLatestArticles(limit = 12, offset = 0) {
+  return baseQuery()
+    .where(eq(articles.status, "published"))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getTrendingArticles(limit = 6) {
+  return baseQuery()
+    .where(and(eq(articles.status, "published"), eq(articles.isTrending, true)))
+    .orderBy(desc(articles.viewsCount))
+    .limit(limit);
+}
+
+export async function getEditorials(limit = 3) {
+  return baseQuery()
+    .where(and(eq(articles.status, "published"), eq(articles.isEditorial, true)))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+export async function getArticlesByCategorySlug(slug: string, limit = 8, offset = 0) {
+  return baseQuery()
+    .where(and(eq(articles.status, "published"), eq(categories.slug, slug)))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getArticleBySlug(slug: string) {
+  const [row] = await db
+    .select({
+      article: articles,
+      categoryNameHi: categories.nameHi,
+      categorySlug: categories.slug,
+      categoryColor: categories.color,
+      authorName: users.name,
+      authorBio: users.bio,
+      authorAvatar: users.avatar,
+      featuredImageUrl: media.url,
+      featuredImageAlt: media.altText,
+    })
+    .from(articles)
+    .innerJoin(categories, eq(articles.categoryId, categories.id))
+    .innerJoin(users, eq(articles.authorId, users.id))
+    .leftJoin(media, eq(articles.featuredImageId, media.id))
+    .where(eq(articles.slug, slug))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function getArticleTags(articleId: number) {
+  return db
+    .select({ id: tags.id, name: tags.name, slug: tags.slug })
+    .from(articleTags)
+    .innerJoin(tags, eq(articleTags.tagId, tags.id))
+    .where(eq(articleTags.articleId, articleId));
+}
+
+export async function getRelatedArticles(categoryId: number, excludeId: number, limit = 4) {
+  return baseQuery()
+    .where(
+      and(
+        eq(articles.status, "published"),
+        eq(articles.categoryId, categoryId),
+        sql`${articles.id} != ${excludeId}`
+      )
+    )
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+export async function incrementViewCount(articleId: number) {
+  await db
+    .update(articles)
+    .set({ viewsCount: sql`${articles.viewsCount} + 1` })
+    .where(eq(articles.id, articleId));
+}
+
+export async function searchArticles(query: string, limit = 20) {
+  const like_ = `%${query}%`;
+  return baseQuery()
+    .where(
+      and(
+        eq(articles.status, "published"),
+        or(like(articles.title, like_), like(articles.excerpt, like_))
+      )
+    )
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+export async function getVideoArticles(limit = 8) {
+  return baseQuery()
+    .where(and(eq(articles.status, "published"), eq(articles.articleType, "video")))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+export async function getGalleryArticles(limit = 8) {
+  return baseQuery()
+    .where(and(eq(articles.status, "published"), eq(articles.articleType, "gallery")))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+/* ---------------------------- Admin queries ---------------------------- */
+
+export async function getArticlesForAdmin(opts: {
+  status?: string;
+  authorId?: number;
+  limit?: number;
+  offset?: number;
+  search?: string;
+}) {
+  const conditions = [];
+  if (opts.status) conditions.push(eq(articles.status, opts.status as "draft"));
+  if (opts.authorId) conditions.push(eq(articles.authorId, opts.authorId));
+  if (opts.search) conditions.push(like(articles.title, `%${opts.search}%`));
+
+  const q = db
+    .select({
+      id: articles.id,
+      title: articles.title,
+      slug: articles.slug,
+      status: articles.status,
+      publishedAt: articles.publishedAt,
+      scheduledAt: articles.scheduledAt,
+      createdAt: articles.createdAt,
+      viewsCount: articles.viewsCount,
+      isFeatured: articles.isFeatured,
+      isBreaking: articles.isBreaking,
+      categoryNameHi: categories.nameHi,
+      authorName: users.name,
+    })
+    .from(articles)
+    .innerJoin(categories, eq(articles.categoryId, categories.id))
+    .innerJoin(users, eq(articles.authorId, users.id))
+    .orderBy(desc(articles.updatedAt))
+    .limit(opts.limit ?? 50)
+    .offset(opts.offset ?? 0);
+
+  if (conditions.length) {
+    return q.where(and(...conditions));
+  }
+  return q;
+}
+
+export async function countArticlesByStatus() {
+  const rows = await db
+    .select({ status: articles.status, count: sql<number>`count(*)` })
+    .from(articles)
+    .groupBy(articles.status);
+  return rows;
+}

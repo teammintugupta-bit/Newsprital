@@ -1,26 +1,142 @@
 @import "tailwindcss";
 
+/* Self-hosted fonts (no external font CDN calls — works fully offline) */
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/500.css";
+@import "@fontsource/noto-sans-devanagari/600.css";
+@import "@fontsource/noto-sans-devanagari/700.css";
+@import "@fontsource/tiro-devanagari-hindi/400.css";
+@import "@fontsource/baloo-2/500.css";
+@import "@fontsource/baloo-2/600.css";
+@import "@fontsource/baloo-2/700.css";
+@import "@fontsource/baloo-2/800.css";
+@import "@fontsource-variable/inter";
+
 :root {
+  /* ---- Brand palette: "हिंदी समाचार" — premium editorial red/ink ---- */
+  --color-brand-50: #fef2f2;
+  --color-brand-100: #fde3e3;
+  --color-brand-200: #fac9c9;
+  --color-brand-300: #f5a3a3;
+  --color-brand-400: #ec6f6f;
+  --color-brand-500: #dc3f3f;
+  --color-brand-600: #b91c1c;
+  --color-brand-700: #991515;
+  --color-brand-800: #7f1414;
+  --color-brand-900: #6a1414;
+
+  --color-ink-50: #f7f7f8;
+  --color-ink-100: #eeeef0;
+  --color-ink-200: #d7d8db;
+  --color-ink-300: #b2b4ba;
+  --color-ink-400: #878a93;
+  --color-ink-500: #676b76;
+  --color-ink-600: #52555f;
+  --color-ink-700: #41434b;
+  --color-ink-800: #26272c;
+  --color-ink-900: #121215;
+  --color-ink-950: #09090b;
+
+  --color-gold-400: #e8b84b;
+  --color-gold-500: #d4a017;
+
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: var(--color-ink-900);
+
+  --font-display: "Baloo 2", "Noto Sans Devanagari", sans-serif;
+  --font-serif-hi: "Tiro Devanagari Hindi", "Noto Sans Devanagari", serif;
+  --font-body: "Noto Sans Devanagari", "Inter Variable", sans-serif;
+  --font-admin: "Inter Variable", -apple-system, sans-serif;
+}
+
+html.dark {
+  --background: var(--color-ink-950);
+  --foreground: var(--color-ink-100);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand-50: var(--color-brand-50);
+  --color-brand-100: var(--color-brand-100);
+  --color-brand-200: var(--color-brand-200);
+  --color-brand-300: var(--color-brand-300);
+  --color-brand-400: var(--color-brand-400);
+  --color-brand-500: var(--color-brand-500);
+  --color-brand-600: var(--color-brand-600);
+  --color-brand-700: var(--color-brand-700);
+  --color-brand-800: var(--color-brand-800);
+  --color-brand-900: var(--color-brand-900);
+  --color-ink-50: var(--color-ink-50);
+  --color-ink-100: var(--color-ink-100);
+  --color-ink-200: var(--color-ink-200);
+  --color-ink-300: var(--color-ink-300);
+  --color-ink-400: var(--color-ink-400);
+  --color-ink-500: var(--color-ink-500);
+  --color-ink-600: var(--color-ink-600);
+  --color-ink-700: var(--color-ink-700);
+  --color-ink-800: var(--color-ink-800);
+  --color-ink-900: var(--color-ink-900);
+  --color-ink-950: var(--color-ink-950);
+  --color-gold-400: var(--color-gold-400);
+  --color-gold-500: var(--color-gold-500);
+  --font-display: var(--font-display);
+  --font-serif-hi: var(--font-serif-hi);
+  --font-body: var(--font-body);
+  --font-admin: var(--font-admin);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-300) transparent;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+}
+
+/* ---- Reduced motion: disable all scroll/entrance animation ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Utility: line clamps for headline cards ---- */
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---- Skeleton shimmer ---- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--color-ink-100) 25%, var(--color-ink-50) 37%, var(--color-ink-100) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+html.dark .skeleton {
+  background: linear-gradient(90deg, var(--color-ink-800) 25%, var(--color-ink-700) 37%, var(--color-ink-800) 63%);
+  background-size: 400% 100%;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ---- Breaking news ticker marquee (JS-controlled via GSAP; CSS fallback) ---- */
+.ticker-track {
+  display: flex;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+/* ---- Smooth dark/light mode cross-fade ---- */
+html.theme-transition,
+html.theme-transition * {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease !important;
 }
