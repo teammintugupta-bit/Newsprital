@@ -1,12 +1,15 @@
-// Fetches real, currently-published Hindi news headlines from an external
-// syndication API (newsdata.io), so the site has genuine live content to show
-// before the editorial team starts publishing its own articles.
+// Fetches real, currently-published Hindi news headlines from public RSS
+// feeds (no API key, no account/signup needed anywhere), so the site has
+// genuine live content to show before the editorial team starts publishing
+// its own articles.
 //
 // Important: this is syndicated third-party content. Every item is rendered
 // with its original source name and a link back to the original article
 // (see external-news-section.tsx) — never presented as this site's own
-// reporting, and never the full article body, only the headline/snippet the
-// API provides.
+// reporting, and never the full article body, only the headline/summary the
+// feed itself provides. RSS feeds are published by their outlets precisely
+// for this kind of redistribution with attribution.
+import { XMLParser } from "fast-xml-parser";
 
 export type ExternalNewsItem = {
   id: string;
@@ -18,70 +21,93 @@ export type ExternalNewsItem = {
   pubDate: string | null;
 };
 
-type NewsDataArticle = {
-  article_id: string;
-  title: string;
-  description: string | null;
-  link: string;
-  image_url: string | null;
-  source_name?: string;
-  source_id?: string;
-  pubDate: string | null;
-  language?: string;
-};
+const FEEDS: { url: string; sourceName: string }[] = [
+  { url: "https://feeds.bbci.co.uk/hindi/rss.xml", sourceName: "BBC हिंदी" },
+];
 
-type NewsDataResponse = {
-  status: string;
-  results?: NewsDataArticle[];
-  message?: string;
-};
+const parser = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: "@_",
+});
 
-/**
- * Returns the latest Hindi-language news headlines, or an empty array if no
- * API key is configured or the request fails — callers should treat this as
- * an optional section, not a hard dependency.
- */
-export async function getExternalHindiNews(limit = 8): Promise<ExternalNewsItem[]> {
-  const apiKey = process.env.NEWSDATA_API_KEY;
-  if (!apiKey) return [];
+function stripHtml(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const text = input.replace(/<[^>]*>/g, "").trim();
+  return text.length > 0 ? text : null;
+}
 
-  const url = new URL("https://newsdata.io/api/1/latest");
-  url.searchParams.set("apikey", apiKey);
-  url.searchParams.set("language", "hi");
-  url.searchParams.set("country", "in");
+function extractImage(item: Record<string, unknown>): string | null {
+  const enclosure = item["enclosure"] as { "@_url"?: string; "@_type"?: string } | undefined;
+  if (enclosure?.["@_url"] && enclosure["@_type"]?.startsWith("image")) {
+    return enclosure["@_url"];
+  }
+  const mediaThumbnail = item["media:thumbnail"] as { "@_url"?: string } | undefined;
+  if (mediaThumbnail?.["@_url"]) return mediaThumbnail["@_url"];
+  const mediaContent = item["media:content"] as { "@_url"?: string } | undefined;
+  if (mediaContent?.["@_url"]) return mediaContent["@_url"];
+  return null;
+}
 
+async function fetchFeed(feed: { url: string; sourceName: string }): Promise<ExternalNewsItem[]> {
   try {
-    const res = await fetch(url.toString(), {
-      // Cache at the edge/server for 15 minutes so we don't burn through the
-      // free-tier request quota on every page view.
+    const res = await fetch(feed.url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; HindiSamacharBot/1.0)" },
+      // Cache for 15 minutes so we don't hammer the source on every request.
       next: { revalidate: 900 },
     });
-
     if (!res.ok) {
-      console.error("[external-news] newsdata.io request failed:", res.status, await res.text());
+      console.error("[external-news] Feed request failed:", feed.url, res.status);
       return [];
     }
+    const xml = await res.text();
+    const parsed = parser.parse(xml);
+    const rawItems = parsed?.rss?.channel?.item;
+    const items: Record<string, unknown>[] = Array.isArray(rawItems)
+      ? rawItems
+      : rawItems
+        ? [rawItems]
+        : [];
 
-    const data = (await res.json()) as NewsDataResponse;
-    if (data.status !== "success" || !data.results) {
-      console.error("[external-news] newsdata.io returned an error:", data.message);
-      return [];
-    }
-
-    return data.results
-      .filter((a) => a.title && a.link)
-      .slice(0, limit)
-      .map((a) => ({
-        id: a.article_id,
-        title: a.title,
-        description: a.description,
-        link: a.link,
-        imageUrl: a.image_url,
-        sourceName: a.source_name ?? a.source_id ?? "बाहरी स्रोत",
-        pubDate: a.pubDate,
-      }));
+    return items
+      .map((item): ExternalNewsItem | null => {
+        const title = typeof item.title === "string" ? item.title.trim() : null;
+        const link = typeof item.link === "string" ? item.link.trim() : null;
+        if (!title || !link) return null;
+        const guid =
+          typeof item.guid === "string"
+            ? item.guid
+            : (item.guid as { "#text"?: string } | undefined)?.["#text"];
+        return {
+          id: guid ?? link,
+          title,
+          description: stripHtml(item.description),
+          link,
+          imageUrl: extractImage(item),
+          sourceName: feed.sourceName,
+          pubDate: typeof item.pubDate === "string" ? item.pubDate : null,
+        };
+      })
+      .filter((x): x is ExternalNewsItem => x !== null);
   } catch (err) {
-    console.error("[external-news] Failed to fetch newsdata.io:", err);
+    console.error("[external-news] Failed to fetch/parse feed:", feed.url, err);
     return [];
   }
+}
+
+/**
+ * Returns the latest Hindi-language news headlines from public RSS feeds, or
+ * an empty array if every feed fails — callers should treat this as an
+ * optional section, not a hard dependency.
+ */
+export async function getExternalHindiNews(limit = 8): Promise<ExternalNewsItem[]> {
+  const results = await Promise.all(FEEDS.map(fetchFeed));
+  const merged = results.flat();
+
+  merged.sort((a, b) => {
+    const da = a.pubDate ? new Date(a.pubDate).getTime() : 0;
+    const db = b.pubDate ? new Date(b.pubDate).getTime() : 0;
+    return db - da;
+  });
+
+  return merged.slice(0, limit);
 }
