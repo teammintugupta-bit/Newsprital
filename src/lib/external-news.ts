@@ -36,15 +36,27 @@ function stripHtml(input: unknown): string | null {
   return text.length > 0 ? text : null;
 }
 
+// BBC's RSS feeds deliberately point at a tiny 240px-wide thumbnail, but
+// their own image CDN serves the same photo at any width via the size
+// segment in the path (e.g. /ace/standard/240/... -> /ace/standard/1024/...)
+// — this is BBC's own public resizing scheme, the same one their apps and
+// website use, not a workaround. Swapping it in gets a crisp, HD-ish image
+// instead of a blurry upscaled thumbnail.
+const BBC_IMAGE_SIZE_RE = /(ichef\.bbci\.co\.uk\/ace\/(?:standard|ws)\/)\d+(\/)/;
+
+function toHighRes(url: string): string {
+  return url.replace(BBC_IMAGE_SIZE_RE, "$11024$2");
+}
+
 function extractImage(item: Record<string, unknown>): string | null {
   const enclosure = item["enclosure"] as { "@_url"?: string; "@_type"?: string } | undefined;
   if (enclosure?.["@_url"] && enclosure["@_type"]?.startsWith("image")) {
-    return enclosure["@_url"];
+    return toHighRes(enclosure["@_url"]);
   }
   const mediaThumbnail = item["media:thumbnail"] as { "@_url"?: string } | undefined;
-  if (mediaThumbnail?.["@_url"]) return mediaThumbnail["@_url"];
+  if (mediaThumbnail?.["@_url"]) return toHighRes(mediaThumbnail["@_url"]);
   const mediaContent = item["media:content"] as { "@_url"?: string } | undefined;
-  if (mediaContent?.["@_url"]) return mediaContent["@_url"];
+  if (mediaContent?.["@_url"]) return toHighRes(mediaContent["@_url"]);
   return null;
 }
 
