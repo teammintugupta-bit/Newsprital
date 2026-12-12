@@ -3,7 +3,11 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import Link from "next/link";
 
-type Item = { slug: string; title: string };
+type Item = { href: string; title: string };
+
+function isExternal(href: string) {
+  return href.startsWith("http://") || href.startsWith("https://");
+}
 
 export function BreakingTicker({ items }: { items: Item[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -45,15 +49,27 @@ export function BreakingTicker({ items }: { items: Item[] }) {
         </div>
         <div className="flex-1 overflow-hidden py-2">
           <div ref={trackRef} className="ticker-track gap-10 px-6">
-            {[...items, ...items].map((item, i) => (
-              <Link
-                key={`${item.slug}-${i}`}
-                href={`/article/${item.slug}`}
-                className="text-sm font-medium hover:underline whitespace-nowrap"
-              >
-                {item.title}
-              </Link>
-            ))}
+            {[...items, ...items].map((item, i) =>
+              isExternal(item.href) ? (
+                <a
+                  key={`${item.href}-${i}`}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="text-sm font-medium hover:underline whitespace-nowrap"
+                >
+                  {item.title}
+                </a>
+              ) : (
+                <Link
+                  key={`${item.href}-${i}`}
+                  href={item.href}
+                  className="text-sm font-medium hover:underline whitespace-nowrap"
+                >
+                  {item.title}
+                </Link>
+              )
+            )}
           </div>
         </div>
       </div>

@@ -15,12 +15,22 @@ function timeAgo(pubDate: string | null) {
   return `${Math.floor(hours / 24)} दिन पहले`;
 }
 
-export function ExternalNewsSection({ items }: { items: ExternalNewsItem[] }) {
+export function ExternalNewsSection({
+  items,
+  title = "देश-दुनिया से ताज़ा अपडेट",
+  accent = "#0E7490",
+  href,
+}: {
+  items: ExternalNewsItem[];
+  title?: string;
+  accent?: string;
+  href?: string;
+}) {
   if (items.length === 0) return null;
 
   return (
     <section>
-      <SectionHeading title="देश-दुनिया से ताज़ा अपडेट" accent="#0E7490" />
+      <SectionHeading title={title} accent={accent} href={href} />
       <p className="text-xs text-ink-400 dark:text-ink-500 -mt-3 mb-5">
         यह अनुभाग विभिन्न बाहरी समाचार स्रोतों से स्वतः लिया गया है — पूरी खबर के लिए स्रोत पर जाएँ।
       </p>

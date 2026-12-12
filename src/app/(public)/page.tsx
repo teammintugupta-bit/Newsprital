@@ -1,10 +1,11 @@
 import { BreakingTicker } from "@/components/public/breaking-ticker";
 import { HeroSlider } from "@/components/public/hero-slider";
+import { ExternalHeroSlider } from "@/components/public/external-hero-slider";
 import { ArticleCard } from "@/components/public/article-card";
+import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { NewsletterCta } from "@/components/public/newsletter-cta";
-import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { getExternalHindiNews } from "@/lib/external-news";
 import {
   getBreakingNews,
@@ -27,7 +28,7 @@ export default async function HomePage() {
     getLatestArticles(8),
     getTrendingArticles(6),
     getEditorials(3),
-    getExternalHindiNews(8),
+    getExternalHindiNews(24),
   ]);
 
   const categoryBlocks = await Promise.all(
@@ -41,46 +42,68 @@ export default async function HomePage() {
       })
   );
 
+  // Until the editorial team publishes its own articles, the homepage runs
+  // entirely on real, live Hindi headlines pulled from public RSS feeds
+  // (see src/lib/external-news.ts) — every item is syndicated, credited to
+  // its real source, and links out to the original. The seeded demo
+  // articles only appear as a fallback if that feed is ever unreachable, so
+  // the site still has something to show.
+  const useExternalFeed = externalNews.length >= 5;
+  const heroItems = externalNews.slice(0, 5);
+  const latestItems = externalNews.slice(5, 13);
+  const sidebarItems = externalNews.slice(13, 19);
+
   return (
     <div>
-      <BreakingTicker items={breaking.map((b) => ({ slug: b.slug, title: b.title }))} />
+      {useExternalFeed ? (
+        <BreakingTicker items={externalNews.slice(0, 8).map((e) => ({ href: e.link, title: e.title }))} />
+      ) : (
+        <BreakingTicker items={breaking.map((b) => ({ href: `/article/${b.slug}`, title: b.title }))} />
+      )}
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-14">
         {/* Hero */}
         <ScrollReveal>
-          <HeroSlider articles={featured} />
+          {useExternalFeed ? <ExternalHeroSlider items={heroItems} /> : <HeroSlider articles={featured} />}
         </ScrollReveal>
 
         {/* Latest grid */}
         <ScrollReveal>
-          <SectionHeading title="ताज़ा खबरें" href="/category/latest" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {latest.map((a) => (
-              <ArticleCard key={a.slug} article={a} />
-            ))}
-          </div>
-        </ScrollReveal>
-
-        {/* External Hindi news feed — shown until the editorial team publishes its own content */}
-        <ScrollReveal>
-          <ExternalNewsSection items={externalNews} />
+          {useExternalFeed ? (
+            <ExternalNewsSection items={latestItems} title="ताज़ा खबरें" accent="#B91C1C" />
+          ) : (
+            <>
+              <SectionHeading title="ताज़ा खबरें" href="/category/latest" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {latest.map((a) => (
+                  <ArticleCard key={a.slug} article={a} />
+                ))}
+              </div>
+            </>
+          )}
         </ScrollReveal>
 
         {/* Trending + Ad sidebar layout */}
         <ScrollReveal>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
-              <SectionHeading title="ट्रेंडिंग" accent="#D4A017" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {trending.map((a, i) => (
-                  <div key={a.slug} className="relative">
-                    <span className="absolute -left-2 -top-2 z-10 w-8 h-8 rounded-full bg-ink-900 text-white font-display font-bold flex items-center justify-center text-sm shadow-lg">
-                      {i + 1}
-                    </span>
-                    <ArticleCard article={a} size="sm" />
+              {useExternalFeed ? (
+                <ExternalNewsSection items={sidebarItems} title="ट्रेंडिंग" accent="#D4A017" />
+              ) : (
+                <>
+                  <SectionHeading title="ट्रेंडिंग" accent="#D4A017" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    {trending.map((a, i) => (
+                      <div key={a.slug} className="relative">
+                        <span className="absolute -left-2 -top-2 z-10 w-8 h-8 rounded-full bg-ink-900 text-white font-display font-bold flex items-center justify-center text-sm shadow-lg">
+                          {i + 1}
+                        </span>
+                        <ArticleCard article={a} size="sm" />
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </>
+              )}
             </div>
             <div className="flex flex-col gap-4">
               <div className="rounded-xl border border-dashed border-ink-200 dark:border-ink-700 p-6 text-center text-ink-400 text-sm">
@@ -92,12 +115,23 @@ export default async function HomePage() {
                   <Flame className="w-5 h-5 text-brand-500" /> अभी चर्चा में
                 </div>
                 <ul className="space-y-3 text-sm">
-                  {trending.slice(0, 5).map((a, i) => (
-                    <li key={a.slug} className="flex gap-2">
+                  {(useExternalFeed ? externalNews.slice(0, 5) : trending.slice(0, 5)).map((item, i) => (
+                    <li key={useExternalFeed ? (item as (typeof externalNews)[number]).id : (item as (typeof trending)[number]).slug} className="flex gap-2">
                       <span className="text-brand-500 font-display font-bold">{i + 1}</span>
-                      <a href={`/article/${a.slug}`} className="hover:underline line-clamp-2">
-                        {a.title}
-                      </a>
+                      {useExternalFeed ? (
+                        <a
+                          href={(item as (typeof externalNews)[number]).link}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          className="hover:underline line-clamp-2"
+                        >
+                          {item.title}
+                        </a>
+                      ) : (
+                        <a href={`/article/${(item as (typeof trending)[number]).slug}`} className="hover:underline line-clamp-2">
+                          {item.title}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -106,25 +140,26 @@ export default async function HomePage() {
           </div>
         </ScrollReveal>
 
-        {/* Category blocks */}
-        {categoryBlocks.map((block) =>
-          block && block.items.length > 0 ? (
-            <ScrollReveal key={block.section.sectionKey}>
-              <SectionHeading
-                title={block.section.title}
-                href={`/category/${(block.section.config as { categorySlug?: string })?.categorySlug}`}
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {block.items.map((a) => (
-                  <ArticleCard key={a.slug} article={a} />
-                ))}
-              </div>
-            </ScrollReveal>
-          ) : null
-        )}
+        {/* Category blocks + Editorials — only our own editorial content, so
+            these stay hidden while the site is running on the external feed. */}
+        {!useExternalFeed &&
+          categoryBlocks.map((block) =>
+            block && block.items.length > 0 ? (
+              <ScrollReveal key={block.section.sectionKey}>
+                <SectionHeading
+                  title={block.section.title}
+                  href={`/category/${(block.section.config as { categorySlug?: string })?.categorySlug}`}
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {block.items.map((a) => (
+                    <ArticleCard key={a.slug} article={a} />
+                  ))}
+                </div>
+              </ScrollReveal>
+            ) : null
+          )}
 
-        {/* Editorials */}
-        {editorials.length > 0 && (
+        {!useExternalFeed && editorials.length > 0 && (
           <ScrollReveal>
             <SectionHeading title="संपादकीय" accent="#9333EA" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
