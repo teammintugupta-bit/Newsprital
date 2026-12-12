@@ -1,19 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
   <defs>
     <linearGradient id="g_national" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#15803D" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="rgb(9,58,27)"/>
+      <stop offset="0%" stop-color="rgb(66,173,106)"/>
+      <stop offset="55%" stop-color="#15803D"/>
+      <stop offset="100%" stop-color="rgb(0,58,0)"/>
     </linearGradient>
+    <radialGradient id="g_national_glow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="g_national_dots" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(19)">
+      <circle cx="4" cy="4" r="3" fill="#ffffff" opacity="0.10"/>
+    </pattern>
     <linearGradient id="g_national_fade" x1="0%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
-      <stop offset="45%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.65"/>
+      <stop offset="40%" stop-color="#000000" stop-opacity="0"/>
     </linearGradient>
   </defs>
+
   <rect width="1200" height="675" fill="url(#g_national)"/>
-  <circle cx="390" cy="120" r="260" fill="#ffffff" opacity="0.05"/>
-  <circle cx="980" cy="580" r="340" fill="#000000" opacity="0.12"/>
-  <g transform="translate(760,110) scale(2.6)" fill="#ffffff" opacity="0.16">
-    <rect x="40" y="25" width="10" height="150"/><path d="M50 30 H160 L140 55 L160 80 H50 Z"/>
+  <rect width="1200" height="675" fill="url(#g_national_dots)"/>
+
+  <!-- accent shapes -->
+  <circle cx="980" cy="150" r="260" fill="rgb(0,58,0)" opacity="0.35"/>
+  <circle cx="160" cy="560" r="230" fill="rgb(66,173,106)" opacity="0.22"/>
+
+  <!-- icon stage -->
+  <circle cx="860" cy="340" r="300" fill="url(#g_national_glow)"/>
+  <circle cx="860" cy="340" r="210" fill="#000000" opacity="0.14"/>
+  <g transform="translate(655,140) scale(2.05)" fill="#ffffff" color="#ffffff" opacity="0.92" stroke="#ffffff">
+    <rect x="34" y="18" width="14" height="164"/><path d="M48 24 H176 L150 56 L176 88 H48 Z"/><circle cx="110" cy="56" r="14" fill="#00000030"/>
   </g>
+
+  <!-- category watermark -->
+  <text x="64" y="590" font-family="'Noto Sans Devanagari','Arial',sans-serif" font-size="92" font-weight="800" fill="#ffffff" opacity="0.9">राष्ट्रीय</text>
+
   <rect width="1200" height="675" fill="url(#g_national_fade)"/>
 </svg>

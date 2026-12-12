@@ -1,19 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
   <defs>
     <linearGradient id="g_technology" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0E7490" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="rgb(6,52,65)"/>
+      <stop offset="0%" stop-color="rgb(59,161,189)"/>
+      <stop offset="55%" stop-color="#0E7490"/>
+      <stop offset="100%" stop-color="rgb(0,46,74)"/>
     </linearGradient>
+    <radialGradient id="g_technology_glow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="g_technology_dots" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(4)">
+      <circle cx="4" cy="4" r="3" fill="#ffffff" opacity="0.10"/>
+    </pattern>
     <linearGradient id="g_technology_fade" x1="0%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
-      <stop offset="45%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.65"/>
+      <stop offset="40%" stop-color="#000000" stop-opacity="0"/>
     </linearGradient>
   </defs>
+
   <rect width="1200" height="675" fill="url(#g_technology)"/>
-  <circle cx="390" cy="160" r="260" fill="#ffffff" opacity="0.05"/>
-  <circle cx="950" cy="600" r="340" fill="#000000" opacity="0.12"/>
-  <g transform="translate(760,110) scale(2.6)" fill="#ffffff" opacity="0.16">
-    <rect x="60" y="60" width="80" height="80" rx="6"/><rect x="85" y="85" width="30" height="30" fill="#121215"/><path d="M100 30 V60 M100 140 V170 M30 100 H60 M140 100 H170 M48 48 L68 68 M132 132 L152 152 M48 152 L68 132 M132 68 L152 48" stroke="white" stroke-width="7" stroke-linecap="round"/>
+  <rect width="1200" height="675" fill="url(#g_technology_dots)"/>
+
+  <!-- accent shapes -->
+  <circle cx="980" cy="150" r="260" fill="rgb(0,46,74)" opacity="0.35"/>
+  <circle cx="160" cy="560" r="230" fill="rgb(59,161,189)" opacity="0.22"/>
+
+  <!-- icon stage -->
+  <circle cx="860" cy="340" r="300" fill="url(#g_technology_glow)"/>
+  <circle cx="860" cy="340" r="210" fill="#000000" opacity="0.14"/>
+  <g transform="translate(655,140) scale(2.05)" fill="#ffffff" color="#ffffff" opacity="0.92" stroke="#ffffff">
+    <rect x="52" y="52" width="96" height="96" rx="10"/><rect x="80" y="80" width="40" height="40" fill="#0b0b0d"/><path d="M100 18 V52 M100 148 V182 M18 100 H52 M148 100 H182 M38 38 L62 62 M138 138 L162 162 M38 162 L62 138 M138 62 L162 38" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
   </g>
+
+  <!-- category watermark -->
+  <text x="64" y="590" font-family="'Noto Sans Devanagari','Arial',sans-serif" font-size="92" font-weight="800" fill="#ffffff" opacity="0.9">तकनीक</text>
+
   <rect width="1200" height="675" fill="url(#g_technology_fade)"/>
 </svg>

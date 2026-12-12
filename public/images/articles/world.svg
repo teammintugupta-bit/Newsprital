@@ -1,19 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
   <defs>
     <linearGradient id="g_world" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="rgb(13,26,62)"/>
+      <stop offset="0%" stop-color="rgb(75,103,183)"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="rgb(0,0,68)"/>
     </linearGradient>
+    <radialGradient id="g_world_glow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="g_world_dots" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">
+      <circle cx="4" cy="4" r="3" fill="#ffffff" opacity="0.10"/>
+    </pattern>
     <linearGradient id="g_world_fade" x1="0%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
-      <stop offset="45%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.65"/>
+      <stop offset="40%" stop-color="#000000" stop-opacity="0"/>
     </linearGradient>
   </defs>
+
   <rect width="1200" height="675" fill="url(#g_world)"/>
-  <circle cx="330" cy="200" r="260" fill="#ffffff" opacity="0.05"/>
-  <circle cx="950" cy="560" r="340" fill="#000000" opacity="0.12"/>
-  <g transform="translate(760,110) scale(2.6)" fill="#ffffff" opacity="0.16">
-    <circle cx="100" cy="100" r="78" fill="none" stroke="white" stroke-width="9"/><path d="M22 100 H178 M100 22 V178" stroke="white" stroke-width="7"/><path d="M45 55 C85 80 115 80 155 55 M45 145 C85 120 115 120 155 145" fill="none" stroke="white" stroke-width="7"/>
+  <rect width="1200" height="675" fill="url(#g_world_dots)"/>
+
+  <!-- accent shapes -->
+  <circle cx="980" cy="150" r="260" fill="rgb(0,0,68)" opacity="0.35"/>
+  <circle cx="160" cy="560" r="230" fill="rgb(75,103,183)" opacity="0.22"/>
+
+  <!-- icon stage -->
+  <circle cx="860" cy="340" r="300" fill="url(#g_world_glow)"/>
+  <circle cx="860" cy="340" r="210" fill="#000000" opacity="0.14"/>
+  <g transform="translate(655,140) scale(2.05)" fill="#ffffff" color="#ffffff" opacity="0.92" stroke="#ffffff">
+    <circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" stroke-width="12"/><path d="M14 100 H186 M100 14 V186" stroke="currentColor" stroke-width="8"/><path d="M38 55 C85 84 115 84 162 55 M38 145 C85 116 115 116 162 145" fill="none" stroke="currentColor" stroke-width="8"/><ellipse cx="100" cy="100" rx="40" ry="86" fill="none" stroke="currentColor" stroke-width="8"/>
   </g>
+
+  <!-- category watermark -->
+  <text x="64" y="590" font-family="'Noto Sans Devanagari','Arial',sans-serif" font-size="92" font-weight="800" fill="#ffffff" opacity="0.9">विश्व</text>
+
   <rect width="1200" height="675" fill="url(#g_world_fade)"/>
 </svg>
