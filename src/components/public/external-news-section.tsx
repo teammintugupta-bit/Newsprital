@@ -1,3 +1,5 @@
+"use client";
+
 import { ExternalLink } from "lucide-react";
 import { SectionHeading } from "@/components/public/section-heading";
 import type { ExternalNewsItem } from "@/lib/external-news";
