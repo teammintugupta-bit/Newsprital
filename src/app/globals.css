@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Make `dark:` utilities follow the app's own theme toggle (the `dark`
+   class on <html>, set by ThemeProvider) instead of Tailwind v4's default
+   of following the device's OS-level prefers-color-scheme. Without this,
+   dark: classes and the in-app light/dark switch can disagree and produce
+   invisible (e.g. white-on-white) text whenever they do. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Self-hosted fonts (no external font CDN calls — works fully offline) */
 @import "@fontsource/noto-sans-devanagari/400.css";
 @import "@fontsource/noto-sans-devanagari/500.css";
@@ -91,10 +98,22 @@ html.dark {
   scrollbar-color: var(--color-ink-300) transparent;
 }
 
+html {
+  overflow-x: hidden;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+}
+
+img, svg, video {
+  max-width: 100%;
+  height: auto;
 }
 
 /* ---- Reduced motion: disable all scroll/entrance animation ---- */
