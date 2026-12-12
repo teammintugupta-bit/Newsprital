@@ -18,6 +18,7 @@ const pool = mysql.createPool({
   user: process.env.DB_USER ?? "hindinews",
   password: process.env.DB_PASSWORD ?? "",
   database: process.env.DB_NAME ?? "hindi_news",
+  ...(process.env.DB_SSL === "true" ? { ssl: { minVersion: "TLSv1.2" as const } } : {}),
 });
 const db = drizzle(pool, { schema, mode: "default" });
 
