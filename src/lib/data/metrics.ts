@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { siteCounters, externalArticleStats } from "@/lib/db/schema";
-import { eq, desc, gt, sql } from "drizzle-orm";
+import { and, eq, desc, gt, isNotNull, sql } from "drizzle-orm";
 
 const TOTAL_VISITS_KEY = "total_visits";
 
@@ -70,6 +70,10 @@ export async function getMostVisitedExternal(limit = 8): Promise<ExternalStatIte
       clickCount: externalArticleStats.clickCount,
     })
     .from(externalArticleStats)
+    // Older rows recorded before the feed itself started excluding
+    // image-less items can still have a null/blank imageUrl — keep this
+    // leaderboard limited to items that actually have a photo to show.
+    .where(and(isNotNull(externalArticleStats.imageUrl), sql`${externalArticleStats.imageUrl} != ''`))
     .orderBy(desc(externalArticleStats.clickCount))
     .limit(limit);
 }
@@ -88,7 +92,13 @@ export async function getMostViralExternal(limit = 8, windowHours = 48): Promise
       clickCount: externalArticleStats.clickCount,
     })
     .from(externalArticleStats)
-    .where(gt(externalArticleStats.lastClickedAt, cutoff))
+    .where(
+      and(
+        gt(externalArticleStats.lastClickedAt, cutoff),
+        isNotNull(externalArticleStats.imageUrl),
+        sql`${externalArticleStats.imageUrl} != ''`
+      )
+    )
     .orderBy(desc(externalArticleStats.clickCount))
     .limit(limit);
 }
