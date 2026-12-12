@@ -45,8 +45,8 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
     <header
       ref={headerRef}
       className={cn(
-        "sticky top-0 z-50 transition-all duration-300 bg-background/90 backdrop-blur-md border-b",
-        scrolled ? "border-ink-200 dark:border-ink-800 shadow-sm" : "border-transparent"
+        "sticky top-0 z-50 transition-all duration-300 bg-background/95 backdrop-blur-md border-b-2 border-brand-600",
+        scrolled && "shadow-sm shadow-black/20"
       )}
     >
       {/* Top bar */}

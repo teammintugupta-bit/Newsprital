@@ -39,15 +39,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Sets the `dark` class before React hydrates, matching the same
-// stored-preference-or-system logic as ThemeProvider, so there's no flash
-// of the wrong theme and no mismatch between first paint and first render.
+// Sets the `dark` class before React hydrates, so there's no flash of the
+// wrong theme and no mismatch between first paint and first render. The
+// site's default look is now the dark/red editorial theme — a visitor's
+// own stored choice (from the header's sun/moon toggle) always wins, but a
+// first-time visitor gets dark regardless of their OS-level color-scheme
+// preference, rather than the old system-preference fallback.
 const THEME_INIT_SCRIPT = `
 (function () {
   try {
     var stored = localStorage.getItem("theme");
-    var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var theme = stored === "light" || stored === "dark" ? stored : (prefersDark ? "dark" : "light");
+    var theme = stored === "light" || stored === "dark" ? stored : "dark";
     document.documentElement.classList.toggle("dark", theme === "dark");
   } catch (e) {}
 })();
