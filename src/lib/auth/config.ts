@@ -56,6 +56,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    // Without this, sign-in/sign-out redirects (relative URLs like
+    // signOut({ callbackUrl: "/login" })) are resolved against Auth.js's
+    // own inferred base URL, which can end up as the Vercel-assigned
+    // *.vercel.app domain rather than the custom domain the person is
+    // actually browsing on — sending them to the wrong host after logout.
+    // Anchor every redirect to APP_URL instead, the same canonical-domain
+    // env var already used for metadataBase and password-reset links.
+    redirect({ url, baseUrl }) {
+      const appUrl = process.env.APP_URL || baseUrl;
+      if (url.startsWith("/")) return `${appUrl}${url}`;
+      try {
+        if (new URL(url).origin === new URL(appUrl).origin) return url;
+      } catch {
+        // fall through
+      }
+      return appUrl;
+    },
     jwt({ token, user }) {
       if (user) {
         token.role = (user as { role: RoleSlug }).role;
