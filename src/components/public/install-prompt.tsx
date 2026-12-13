@@ -1,17 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
+import { useInstallPrompt } from "@/lib/hooks/use-install-prompt";
 
 const DISMISSED_KEY = "install_prompt_dismissed";
 const PUSH_DISMISSED_KEY = "push_prompt_dismissed";
-
-// Chrome/Edge/Android fire this instead of showing their own mini-infobar
-// once we call preventDefault() on it; we stash it and trigger it later
-// from our own button so the install offer matches the site's own design.
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
 
 // A small, dismissible prompt offering to install the site as an app
 // (manifest.json + the service worker registered in
@@ -22,41 +15,40 @@ interface BeforeInstallPromptEvent extends Event {
 // fixed-position cards on top of each other. The visitor gets the install
 // offer on a later page view instead (once push is resolved/dismissed, or
 // immediately in a browser where push isn't a candidate at all).
+//
+// The header also offers an always-visible "ऐप पाएं" button via the same
+// useInstallPrompt() hook — this card and that button are independent and
+// may both be eligible at once; that's fine, they look and behave
+// differently enough (a dismissible toast vs. a persistent header button)
+// not to feel redundant.
 export function InstallPrompt() {
+  const { canInstall, promptInstall } = useInstallPrompt();
   const [visible, setVisible] = useState(false);
-  const [deferredEvent, setDeferredEvent] = useState<BeforeInstallPromptEvent | null>(null);
-
-  useEffect(() => {
-    if (localStorage.getItem(DISMISSED_KEY)) return;
-
-    // Already installed / running standalone — nothing to offer.
-    if (window.matchMedia("(display-mode: standalone)").matches) return;
+  // Computed once at mount (lazy initializer, not an effect) — whether this
+  // card is even allowed to show, independent of whether the browser has
+  // actually offered an install prompt yet (canInstall, checked separately
+  // below).
+  const [eligible] = useState(() => {
+    if (typeof window === "undefined") return false;
+    if (localStorage.getItem(DISMISSED_KEY)) return false;
 
     const pushPromptIsCandidate =
       !!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY &&
       "Notification" in window &&
       Notification.permission === "default" &&
       !localStorage.getItem(PUSH_DISMISSED_KEY);
-    if (pushPromptIsCandidate) return;
+    return !pushPromptIsCandidate;
+  });
 
-    function handleBeforeInstallPrompt(e: Event) {
-      e.preventDefault();
-      setDeferredEvent(e as BeforeInstallPromptEvent);
-      setTimeout(() => setVisible(true), 2500);
-    }
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-  }, []);
+  useEffect(() => {
+    if (!eligible || !canInstall) return;
+    const t = setTimeout(() => setVisible(true), 2500);
+    return () => clearTimeout(t);
+  }, [eligible, canInstall]);
 
   async function handleInstall() {
-    if (!deferredEvent) return;
-    try {
-      await deferredEvent.prompt();
-      await deferredEvent.userChoice;
-    } catch {
-      // Ignore — the native install UI handles its own failure states.
-    } finally {
+    const outcome = await promptInstall();
+    if (outcome !== "unavailable") {
       setVisible(false);
       localStorage.setItem(DISMISSED_KEY, "1");
     }

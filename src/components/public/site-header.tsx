@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
 import gsap from "gsap";
-import { Search, Menu, X, Sun, Moon, User, Bookmark, LogOut, LayoutDashboard } from "lucide-react";
+import { Search, Menu, X, Sun, Moon, User, Bookmark, LogOut, LayoutDashboard, Download, ArrowRight } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { cn } from "@/lib/utils/cn";
 import { useSiteLocale } from "@/lib/hooks/use-site-locale";
 import { siteT } from "@/lib/i18n/site-dictionary";
+import { useInstallPrompt } from "@/lib/hooks/use-install-prompt";
 import { LanguageToggle } from "./language-toggle";
 
 type NavCategory = { nameHi: string; nameEn?: string; slug: string };
@@ -22,7 +24,8 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-  const logoRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLSpanElement>(null);
+  const { canInstall, promptInstall } = useInstallPrompt();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -41,6 +44,13 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
     );
   }, []);
 
+  const navItems = [
+    ...categories.map((c) => ({ href: `/category/${c.slug}`, label: isEn && c.nameEn ? c.nameEn : c.nameHi })),
+    { href: "/videos", label: siteT(locale, "वीडियो") },
+    { href: "/gallery", label: siteT(locale, "फोटो गैलरी") },
+    { href: "/horoscope", label: siteT(locale, "राशिफल") },
+  ];
+
   return (
     <header
       ref={headerRef}
@@ -53,19 +63,22 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
       <div className="max-w-7xl mx-auto px-2.5 sm:px-4 flex items-center justify-between h-16 gap-1">
         <div className="flex items-center gap-1 sm:gap-3 min-w-0 shrink-0">
           <button
-            className="lg:hidden shrink-0 p-2 -ml-1.5 text-ink-700 dark:text-ink-200"
+            className="shrink-0 p-2 -ml-1.5 text-ink-700 dark:text-ink-200"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={siteT(locale, "मेनू खोलें")}
           >
             {menuOpen ? <X className="w-6 h-6 shrink-0" /> : <Menu className="w-6 h-6 shrink-0" />}
           </button>
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <div
+            <span className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full overflow-hidden ring-2 ring-brand-600/30">
+              <Image src="/icon.png" alt="हिंदी समाचार" fill sizes="40px" className="object-cover" priority />
+            </span>
+            <span
               ref={logoRef}
-              className="font-display font-extrabold text-xl sm:text-2xl md:text-3xl text-brand-600 tracking-tight whitespace-nowrap"
+              className="hidden sm:inline font-display font-extrabold text-xl md:text-2xl text-brand-600 tracking-tight whitespace-nowrap"
             >
               हिंदी<span className="text-ink-900 dark:text-white">समाचार</span>
-            </div>
+            </span>
           </Link>
         </div>
 
@@ -74,10 +87,10 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
             better to let them keep their true size and, if truly out of
             room, wrap than to render a near-invisible 3px icon. */}
         <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-          <LanguageToggle className="shrink-0 mr-0.5 sm:mr-1" compact />
+          <LanguageToggle className="hidden sm:flex shrink-0 mr-0.5 sm:mr-1" compact />
           <button
             onClick={() => setSearchOpen((v) => !v)}
-            className="shrink-0 p-2 rounded-full hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
+            className="hidden lg:inline-flex shrink-0 p-2 rounded-full hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
             aria-label={siteT(locale, "खोजें")}
           >
             <Search className="w-5 h-5 shrink-0" />
@@ -89,6 +102,17 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
           >
             {theme === "dark" ? <Sun className="w-5 h-5 shrink-0" /> : <Moon className="w-5 h-5 shrink-0" />}
           </button>
+
+          {canInstall && (
+            <button
+              onClick={() => promptInstall()}
+              className="shrink-0 flex items-center gap-1 sm:gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-2 rounded-full transition-colors whitespace-nowrap"
+              aria-label="ऐप इंस्टॉल करें"
+            >
+              <Download className="w-4 h-4 shrink-0" />
+              <span className="hidden xs:inline">{isEn ? "Get App" : "ऐप पाएं"}</span>
+            </button>
+          )}
 
           {session?.user ? (
             <div className="relative shrink-0">
@@ -126,16 +150,17 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
           ) : (
             <Link
               href="/login"
-              className="shrink-0 flex items-center gap-1 sm:gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-2 rounded-full transition-colors whitespace-nowrap"
+              className="shrink-0 flex items-center justify-center w-9 h-9 sm:w-auto sm:h-auto sm:gap-1.5 bg-ink-100 dark:bg-ink-800 sm:bg-brand-600 sm:hover:bg-brand-700 text-ink-700 dark:text-ink-200 sm:text-white text-xs sm:text-sm font-semibold sm:px-4 sm:py-2 rounded-full transition-colors whitespace-nowrap"
+              aria-label={siteT(locale, "लॉगिन")}
             >
-              <User className="w-4 h-4 shrink-0" /> {siteT(locale, "लॉगिन")}
+              <User className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">{siteT(locale, "लॉगिन")}</span>
             </Link>
           )}
         </div>
       </div>
 
       {searchOpen && (
-        <div className="border-t border-ink-100 dark:border-ink-800 bg-background">
+        <div className="hidden lg:block border-t border-ink-100 dark:border-ink-800 bg-background">
           <form action="/search" className="max-w-3xl mx-auto px-4 py-3 flex gap-2">
             <input
               name="q"
@@ -148,73 +173,93 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
         </div>
       )}
 
-      {/* Category nav */}
+      {/* Category nav — desktop */}
       <nav className="hidden lg:block border-t border-ink-100 dark:border-ink-800">
         <div className="max-w-7xl mx-auto px-4 flex items-center gap-1 h-11 overflow-x-auto">
-          {categories.map((c) => (
+          {navItems.map((item) => (
             <Link
-              key={c.slug}
-              href={`/category/${c.slug}`}
+              key={item.href}
+              href={item.href}
               className="px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:text-brand-600 dark:hover:text-brand-400 whitespace-nowrap rounded-md hover:bg-ink-50 dark:hover:bg-ink-800 transition-colors"
             >
-              {isEn && c.nameEn ? c.nameEn : c.nameHi}
+              {item.label}
             </Link>
           ))}
-          <Link
-            href="/videos"
-            className="px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:text-brand-600 whitespace-nowrap rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
-          >
-            {siteT(locale, "वीडियो")}
-          </Link>
-          <Link
-            href="/gallery"
-            className="px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:text-brand-600 whitespace-nowrap rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
-          >
-            {siteT(locale, "फोटो गैलरी")}
-          </Link>
-          <Link
-            href="/horoscope"
-            className="px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:text-brand-600 whitespace-nowrap rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
-          >
-            {siteT(locale, "राशिफल")}
-          </Link>
         </div>
       </nav>
 
-      {/* Mobile menu */}
+      {/* Category pill strip — mobile/tablet: always visible, no need to
+          open the hamburger drawer just to jump to a section. */}
+      <div className="lg:hidden border-t border-ink-100 dark:border-ink-800 bg-background">
+        <div className="flex items-center gap-2 px-3 py-2 overflow-x-auto scrollbar-hide">
+          <Link
+            href="/"
+            className="shrink-0 flex items-center gap-1.5 pl-2.5 pr-3 py-1.5 rounded-full bg-brand-600 text-white text-xs font-bold whitespace-nowrap"
+          >
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
+            </span>
+            {siteT(locale, "ताज़ा खबरें")}
+          </Link>
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="shrink-0 px-3.5 py-1.5 rounded-full bg-ink-100 dark:bg-ink-800 text-ink-700 dark:text-ink-200 text-xs font-semibold whitespace-nowrap hover:bg-ink-200 dark:hover:bg-ink-700 transition-colors"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+
+        {/* Quick search — routes to the same /search page as the desktop
+            search icon; not a conversational/AI assistant, just a styled
+            shortcut into existing site search. */}
+        <form action="/search" className="px-3 pb-2.5">
+          <div className="flex items-center gap-2 bg-ink-100 dark:bg-ink-800 rounded-full pl-4 pr-1.5 py-1.5">
+            <Search className="w-4 h-4 shrink-0 text-ink-400" />
+            <input
+              name="q"
+              placeholder={isEn ? "Search news..." : "समाचार खोजें..."}
+              className="flex-1 min-w-0 bg-transparent text-sm focus:outline-none placeholder:text-ink-400"
+            />
+            <button
+              type="submit"
+              aria-label={siteT(locale, "खोजें")}
+              className="shrink-0 w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Full mobile menu — opened from the hamburger; covers everything
+          the quick pill strip above doesn't (account actions, theme/
+          language, less-common links), rather than duplicating it. */}
       {menuOpen && (
         <div className="lg:hidden border-t border-ink-100 dark:border-ink-800 bg-background px-4 py-3 flex flex-col gap-1">
-          {categories.map((c) => (
+          {navItems.map((item) => (
             <Link
-              key={c.slug}
-              href={`/category/${c.slug}`}
+              key={item.href}
+              href={item.href}
               onClick={() => setMenuOpen(false)}
               className="px-3 py-2 text-sm font-medium rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
             >
-              {isEn && c.nameEn ? c.nameEn : c.nameHi}
+              {item.label}
             </Link>
           ))}
-          <Link
-            href="/videos"
-            onClick={() => setMenuOpen(false)}
-            className="px-3 py-2 text-sm font-medium rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
-          >
-            {siteT(locale, "वीडियो")}
-          </Link>
-          <Link
-            href="/gallery"
-            onClick={() => setMenuOpen(false)}
-            className="px-3 py-2 text-sm font-medium rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
-          >
-            {siteT(locale, "फोटो गैलरी")}
-          </Link>
-          <Link
-            href="/horoscope"
-            onClick={() => setMenuOpen(false)}
-            className="px-3 py-2 text-sm font-medium rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
-          >
-            {siteT(locale, "राशिफल")}
-          </Link>
+          <div className="flex items-center gap-2 px-3 py-2 mt-1 border-t border-ink-100 dark:border-ink-800 pt-3">
+            <LanguageToggle compact />
+            <button
+              onClick={toggle}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ink-100 dark:bg-ink-800 text-sm font-medium"
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {isEn ? "Theme" : "थीम"}
+            </button>
+          </div>
         </div>
       )}
     </header>
