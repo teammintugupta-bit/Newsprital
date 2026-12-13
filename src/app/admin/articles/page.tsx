@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getArticlesForAdmin } from "@/lib/data/articles";
 import { Plus, Eye } from "lucide-react";
+import { DeleteArticleButton } from "@/components/admin/delete-article-button";
 
 export const metadata = { title: "Articles" };
 
@@ -79,11 +80,14 @@ export default async function AdminArticlesPage({
                   </td>
                   <td className="px-4 py-3 text-ink-500">{a.viewsCount.toLocaleString("en-IN")}</td>
                   <td className="px-4 py-3 text-right">
-                    {a.status === "published" && (
-                      <Link href={`/article/${a.slug}`} target="_blank" className="text-ink-400 hover:text-brand-600 inline-flex">
-                        <Eye className="w-4 h-4" />
-                      </Link>
-                    )}
+                    <div className="flex items-center justify-end gap-3">
+                      {a.status === "published" && (
+                        <Link href={`/article/${a.slug}`} target="_blank" className="text-ink-400 hover:text-brand-600 inline-flex">
+                          <Eye className="w-4 h-4" />
+                        </Link>
+                      )}
+                      <DeleteArticleButton id={a.id} title={a.title} />
+                    </div>
                   </td>
                 </tr>
               ))}

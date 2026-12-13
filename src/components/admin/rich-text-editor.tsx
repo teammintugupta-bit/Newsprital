@@ -8,6 +8,7 @@ import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote, Link as LinkIcon, Image as ImageIcon, Undo, Redo, Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { compressImageForUpload } from "@/lib/utils/compress-image";
 
 export function RichTextEditor({
   value,
@@ -33,6 +34,7 @@ export function RichTextEditor({
   });
 
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!editor) return null;
@@ -43,16 +45,20 @@ export function RichTextEditor({
   async function handleImageFile(file: File | undefined) {
     if (!file) return;
     setUploading(true);
+    setUploadError("");
     try {
+      const compressed = await compressImageForUpload(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", compressed);
       const res = await fetch("/api/admin/media/upload", { method: "POST", body: fd });
       if (res.ok) {
         const data = await res.json();
         editor?.chain().focus().setImage({ src: data.url }).run();
+      } else {
+        setUploadError("अपलोड विफल — दोबारा कोशिश करें");
       }
     } catch {
-      // ignore — user can retry
+      setUploadError("अपलोड विफल — नेटवर्क जांचें और दोबारा कोशिश करें");
     } finally {
       setUploading(false);
     }
@@ -120,6 +126,7 @@ export function RichTextEditor({
           <Redo className="w-4 h-4" />
         </button>
       </div>
+      {uploadError && <p className="px-4 pt-2 text-xs text-brand-600">{uploadError}</p>}
       <EditorContent editor={editor} />
     </div>
   );

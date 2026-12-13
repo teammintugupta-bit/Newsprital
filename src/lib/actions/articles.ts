@@ -236,6 +236,7 @@ export async function deleteArticle(id: number): Promise<ActionResult> {
       description: `Deleted article #${id}`,
     });
     revalidatePath("/admin/articles");
+    revalidatePath("/");
     return { ok: true };
   } catch {
     return { ok: false, error: "Failed to delete article" };

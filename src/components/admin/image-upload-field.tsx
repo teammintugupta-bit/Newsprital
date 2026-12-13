@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { Upload, X, Loader2 } from "lucide-react";
+import { compressImageForUpload } from "@/lib/utils/compress-image";
 
 export function ImageUploadField({
   imageUrl,
@@ -20,15 +21,23 @@ export function ImageUploadField({
     setError("");
     setUploading(true);
     try {
+      const compressed = await compressImageForUpload(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", compressed);
       const res = await fetch("/api/admin/media/upload", { method: "POST", body: fd });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error || `HTTP ${res.status}`);
+      }
       const data = await res.json();
       setPreview(data.url);
       onChange(data.id, data.url);
-    } catch {
-      setError("अपलोड विफल — दोबारा कोशिश करें");
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? `अपलोड विफल: ${err.message}`
+          : "अपलोड विफल — दोबारा कोशिश करें"
+      );
     } finally {
       setUploading(false);
     }
