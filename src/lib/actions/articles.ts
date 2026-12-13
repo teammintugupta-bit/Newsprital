@@ -144,10 +144,18 @@ export async function updateArticle(id: number, input: ArticleInput): Promise<Ac
   try {
     const { userId, role } = await requireEditorSession();
     const data = articleSchema.parse(input);
-    const status = role === "reporter" && data.status === "published" ? "pending_review" : data.status;
 
     const [existing] = await db.select().from(articles).where(eq(articles.id, id)).limit(1);
     if (!existing) return { ok: false, error: "Article not found" };
+
+    // A reporter can't self-publish a new escalation to "published" — that
+    // still needs review. But if the article was already published (an
+    // editor approved it earlier), the reporter editing it afterwards
+    // (e.g. fixing a typo or its category) must not silently un-publish it.
+    const status =
+      role === "reporter" && data.status === "published" && existing.status !== "published"
+        ? "pending_review"
+        : data.status;
 
     // Reporters may only edit their own drafts/pending articles.
     if (role === "reporter" && existing.authorId !== userId) {
