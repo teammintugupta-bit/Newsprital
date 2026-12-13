@@ -43,6 +43,13 @@ export const SITE_DICTIONARY: Record<string, string> = {
   "टिप्पणियाँ": "Comments",
   "संबंधित खबरें": "Related News",
   "कुल पाठक": "Total Readers",
+  // Gold/silver ticker
+  "सोना": "Gold",
+  "चांदी": "Silver",
+  "ग्राम": "gram",
+  "किलो": "kg",
+  "अंतरराष्ट्रीय हाजिर भाव": "International spot rate",
+  "पिछला अपडेट": "last updated",
 };
 
 /** Looks up an exact Hindi chrome string; falls back to the original text
