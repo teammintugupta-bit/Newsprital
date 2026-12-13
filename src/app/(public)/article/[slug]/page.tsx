@@ -17,6 +17,7 @@ import { ShareButton } from "@/components/public/share-button";
 import { WhatsappShareButton } from "@/components/public/whatsapp-share-button";
 import { AdSlot } from "@/components/public/ad-slot";
 import { ArticleTranslatedBody } from "@/components/public/article-translated-body";
+import { ImageFallbackCover } from "@/components/public/image-fallback";
 import { formatHindiDate, readingTimeLabel, formatViews } from "@/lib/utils/format";
 import { decodeSlug } from "@/lib/utils/slug";
 import { Clock, Eye } from "lucide-react";
@@ -114,12 +115,20 @@ export default async function ArticlePage({ params }: Props) {
 
             <AdSlot slot="article_inline" className="my-6" />
 
-            {data.featuredImageUrl && (
+            {data.featuredImageUrl ? (
               <img
                 src={data.featuredImageUrl}
                 alt={data.featuredImageAlt ?? article.title}
                 className="w-full aspect-[16/9] object-cover rounded-xl mb-8"
               />
+            ) : (
+              <div className="relative w-full aspect-[16/9] rounded-xl mb-8 overflow-hidden">
+                <ImageFallbackCover
+                  iconName={data.categoryIcon}
+                  color={data.categoryColor}
+                  iconClassName="w-16 h-16"
+                />
+              </div>
             )}
           </>
         }

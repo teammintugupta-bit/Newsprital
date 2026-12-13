@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { cn } from "@/lib/utils/cn";
 import { formatRelativeHindi } from "@/lib/utils/format";
 import { TrackedExternalLink } from "@/components/public/tracked-link";
+import { ImageFallbackCover } from "@/components/public/image-fallback";
 import type { ExternalNewsItem } from "@/lib/external-news";
 
 // Same visual treatment as HeroSlider, but for real syndicated articles:
@@ -64,10 +65,7 @@ export function ExternalHeroSlider({ items }: { items: ExternalNewsItem[] }) {
               className="absolute inset-0 w-full h-full object-cover"
             />
           ) : (
-            <div
-              className="absolute inset-0"
-              style={{ background: "linear-gradient(135deg, #B91C1Caa, #121215)" }}
-            />
+            <ImageFallbackCover color="#0E7490" iconClassName="w-20 h-20" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
         </div>

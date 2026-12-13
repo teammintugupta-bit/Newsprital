@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { cn } from "@/lib/utils/cn";
 import { formatRelativeHindi } from "@/lib/utils/format";
 import type { ArticleCardData } from "./article-card";
+import { ImageFallbackCover } from "./image-fallback";
 
 export function HeroSlider({ articles }: { articles: (ArticleCardData & { slug: string })[] }) {
   const [active, setActive] = useState(0);
@@ -64,11 +65,10 @@ export function HeroSlider({ articles }: { articles: (ArticleCardData & { slug: 
               className="absolute inset-0 w-full h-full object-cover"
             />
           ) : (
-            <div
-              className="absolute inset-0"
-              style={{
-                background: `linear-gradient(135deg, ${a.categoryColor ?? "#B91C1C"}aa, #121215)`,
-              }}
+            <ImageFallbackCover
+              iconName={a.categoryIcon}
+              color={a.categoryColor}
+              iconClassName="w-20 h-20"
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
