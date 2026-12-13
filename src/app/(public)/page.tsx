@@ -61,24 +61,27 @@ export default async function HomePage() {
       })
   );
 
-  // Until the editorial team publishes its own articles, the homepage runs
-  // entirely on real, live Hindi headlines pulled from public RSS feeds
-  // (see src/lib/external-news.ts) — every item is syndicated, credited to
-  // its real source, and links out to the original. The seeded demo
-  // articles only appear as a fallback if that feed is ever unreachable, so
-  // the site still has something to show.
+  // The homepage blends our own published articles with real, live Hindi
+  // headlines pulled from public RSS feeds (see src/lib/external-news.ts).
+  // Native articles always get a guaranteed, visible slot (the "हमारी
+  // खबरें" section below, plus the ticker and category blocks) — they are
+  // never hidden just because the external feed also has content. The
+  // external feed fills out the rest of the page so it never looks thin
+  // while the team is still building up its own catalog.
+  const hasNativeContent = latest.length > 0 || featured.length > 0 || breaking.length > 0;
   const useExternalFeed = externalNews.length >= 5;
   const heroItems = externalNews.slice(0, 5);
   const latestItems = externalNews.slice(5, 13);
   const sidebarItems = externalNews.slice(13, 19);
 
+  const tickerItems = [
+    ...breaking.map((b) => ({ href: `/article/${b.slug}`, title: b.title })),
+    ...externalNews.slice(0, 8).map((e) => ({ href: e.link, title: e.title })),
+  ].slice(0, 10);
+
   return (
     <div>
-      {useExternalFeed ? (
-        <BreakingTicker items={externalNews.slice(0, 8).map((e) => ({ href: e.link, title: e.title }))} />
-      ) : (
-        <BreakingTicker items={breaking.map((b) => ({ href: `/article/${b.slug}`, title: b.title }))} />
-      )}
+      <BreakingTicker items={tickerItems} />
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-14">
         <AdSlot slot="homepage_top" />
@@ -88,21 +91,29 @@ export default async function HomePage() {
           {useExternalFeed ? <ExternalHeroSlider items={heroItems} /> : <HeroSlider articles={featured} />}
         </ScrollReveal>
 
-        {/* Latest grid */}
-        <ScrollReveal>
-          {useExternalFeed ? (
+        {/* Our own published articles — always shown when they exist, so
+            anything posted through the admin is guaranteed a visible slot
+            on the homepage regardless of whether the external feed is
+            also running. */}
+        {hasNativeContent && (
+          <ScrollReveal>
+            <SectionHeading title="हमारी खबरें" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {(latest.length > 0 ? latest : [...featured, ...breaking]).slice(0, 8).map((a) => (
+                <ArticleCard key={a.slug} article={a} />
+              ))}
+            </div>
+          </ScrollReveal>
+        )}
+
+        {/* External feed grid — supplements the native section above. When
+            the feed is unavailable and we already showed native articles
+            there, there's nothing additional to show here. */}
+        {(useExternalFeed || !hasNativeContent) && (
+          <ScrollReveal>
             <ExternalNewsSection items={latestItems} title="ताज़ा खबरें" accent="#B91C1C" />
-          ) : (
-            <>
-              <SectionHeading title="ताज़ा खबरें" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {latest.map((a) => (
-                  <ArticleCard key={a.slug} article={a} />
-                ))}
-              </div>
-            </>
-          )}
-        </ScrollReveal>
+          </ScrollReveal>
+        )}
 
         {/* Trending + Ad sidebar layout */}
         <ScrollReveal>
@@ -179,26 +190,26 @@ export default async function HomePage() {
           <HoroscopeTeaser />
         </ScrollReveal>
 
-        {/* Category blocks + Editorials — only our own editorial content, so
-            these stay hidden while the site is running on the external feed. */}
-        {!useExternalFeed &&
-          categoryBlocks.map((block) =>
-            block && block.items.length > 0 ? (
-              <ScrollReveal key={block.section.sectionKey}>
-                <SectionHeading
-                  title={block.section.title}
-                  href={`/category/${(block.section.config as { categorySlug?: string })?.categorySlug}`}
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {block.items.map((a) => (
-                    <ArticleCard key={a.slug} article={a} />
-                  ))}
-                </div>
-              </ScrollReveal>
-            ) : null
-          )}
+        {/* Category blocks + Editorials — our own curated/editorial content.
+            Always shown when they have articles, regardless of whether the
+            external feed is also running. */}
+        {categoryBlocks.map((block) =>
+          block && block.items.length > 0 ? (
+            <ScrollReveal key={block.section.sectionKey}>
+              <SectionHeading
+                title={block.section.title}
+                href={`/category/${(block.section.config as { categorySlug?: string })?.categorySlug}`}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {block.items.map((a) => (
+                  <ArticleCard key={a.slug} article={a} />
+                ))}
+              </div>
+            </ScrollReveal>
+          ) : null
+        )}
 
-        {!useExternalFeed && editorials.length > 0 && (
+        {editorials.length > 0 && (
           <ScrollReveal>
             <SectionHeading title="संपादकीय" accent="#9333EA" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

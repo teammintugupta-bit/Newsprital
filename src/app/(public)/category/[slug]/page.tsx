@@ -5,7 +5,10 @@ import { categories } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { decodeSlug } from "@/lib/utils/slug";
 import { getExternalHindiNewsByKeywords } from "@/lib/external-news";
+import { getArticlesByCategorySlug } from "@/lib/data/articles";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
+import { ArticleCard } from "@/components/public/article-card";
+import { SectionHeading } from "@/components/public/section-heading";
 import { AdSlot } from "@/components/public/ad-slot";
 
 export const revalidate = 60;
@@ -45,7 +48,10 @@ export default async function CategoryPage({ params }: Props) {
   if (!cat) notFound();
 
   const keywords = CATEGORY_KEYWORDS[slug] ?? [cat.nameHi];
-  const items = await getExternalHindiNewsByKeywords(keywords, 12);
+  const [nativeItems, items] = await Promise.all([
+    getArticlesByCategorySlug(slug, 12),
+    getExternalHindiNewsByKeywords(keywords, 12),
+  ]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
@@ -59,12 +65,28 @@ export default async function CategoryPage({ params }: Props) {
 
       <AdSlot slot="category_top" className="mb-8" />
 
+      {/* Our own published articles in this category — always shown first
+          when they exist, so anything posted through the admin is
+          guaranteed a slot on its own category page. */}
+      {nativeItems.length > 0 && (
+        <div className="mb-10">
+          <SectionHeading title="हमारी खबरें" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {nativeItems.map((a) => (
+              <ArticleCard key={a.slug} article={a} />
+            ))}
+          </div>
+        </div>
+      )}
+
       {items.length === 0 ? (
-        <p className="text-ink-400 py-20 text-center">
-          इस श्रेणी से जुड़ी कोई ताज़ा खबर अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर देखें।
-        </p>
+        nativeItems.length === 0 && (
+          <p className="text-ink-400 py-20 text-center">
+            इस श्रेणी से जुड़ी कोई ताज़ा खबर अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर देखें।
+          </p>
+        )
       ) : (
-        <ExternalNewsSection items={items} title="" />
+        <ExternalNewsSection items={items} title={nativeItems.length > 0 ? "अन्य स्रोतों से" : ""} />
       )}
     </div>
   );
