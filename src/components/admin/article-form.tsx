@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RichTextEditor } from "./rich-text-editor";
 import { AiStyleRewriter } from "./ai-style-rewriter";
+import { ImageUploadField } from "./image-upload-field";
 import { createArticle, updateArticle, type ArticleInput } from "@/lib/actions/articles";
 import { cn } from "@/lib/utils/cn";
 
@@ -15,6 +16,7 @@ export function ArticleForm({
   categories,
   tags,
   initial,
+  initialFeaturedImageUrl = null,
   aiConfigured = false,
 }: {
   mode: "create" | "edit";
@@ -22,6 +24,7 @@ export function ArticleForm({
   categories: Category[];
   tags: Tag[];
   initial?: Partial<ArticleInput> & { title?: string };
+  initialFeaturedImageUrl?: string | null;
   aiConfigured?: boolean;
 }) {
   const router = useRouter();
@@ -31,6 +34,8 @@ export function ArticleForm({
   const [title, setTitle] = useState(initial?.title ?? "");
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [contentHtml, setContentHtml] = useState(initial?.contentHtml ?? "");
+  const [featuredImageId, setFeaturedImageId] = useState<number | null>(initial?.featuredImageId ?? null);
+  const [featuredImageUrl, setFeaturedImageUrl] = useState<string | null>(initialFeaturedImageUrl);
   const [categoryId, setCategoryId] = useState<number | undefined>(initial?.categoryId);
   const [stateCategoryId, setStateCategoryId] = useState<number | undefined>(initial?.stateCategoryId ?? undefined);
   const [tagIds, setTagIds] = useState<number[]>(initial?.tagIds ?? []);
@@ -58,6 +63,7 @@ export function ArticleForm({
       title,
       excerpt,
       contentHtml,
+      featuredImageId,
       categoryId,
       stateCategoryId: stateCategoryId ?? null,
       tagIds,
@@ -101,6 +107,16 @@ export function ArticleForm({
             <div className="mt-2">
               <AiStyleRewriter value={title} onApply={setTitle} aiConfigured={aiConfigured} label="Title" />
             </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-ink-700 mb-1 block">Featured Image</label>
+            <ImageUploadField
+              imageUrl={featuredImageUrl}
+              onChange={(id, url) => {
+                setFeaturedImageId(id);
+                setFeaturedImageUrl(url);
+              }}
+            />
           </div>
           <div>
             <label className="text-sm font-medium text-ink-700">Excerpt / Summary</label>

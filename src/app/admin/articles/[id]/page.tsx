@@ -17,7 +17,7 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
   ]);
 
   if (!data) notFound();
-  const { article, tagIds } = data;
+  const { article, tagIds, featuredImageUrl } = data;
   const aiConfigured = Boolean(getIntegrationStatuses().find((s) => s.key === "ai")?.configured);
 
   return (
@@ -32,10 +32,12 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
         categories={categories}
         tags={tags}
         aiConfigured={aiConfigured}
+        initialFeaturedImageUrl={featuredImageUrl}
         initial={{
           title: article.title,
           excerpt: article.excerpt ?? "",
           contentHtml: article.contentHtml ?? "",
+          featuredImageId: article.featuredImageId ?? undefined,
           categoryId: article.categoryId,
           stateCategoryId: article.stateCategoryId ?? undefined,
           tagIds,

@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { categories, tags, articles, articleTags, users, roles } from "@/lib/db/schema";
+import { categories, tags, articles, articleTags, users, roles, media } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
 
 export async function getAllCategoriesForAdmin() {
@@ -18,7 +18,18 @@ export async function getArticleForEdit(id: number) {
     .select({ tagId: articleTags.tagId })
     .from(articleTags)
     .where(eq(articleTags.articleId, id));
-  return { article, tagIds: tagRows.map((t) => t.tagId) };
+
+  let featuredImageUrl: string | null = null;
+  if (article.featuredImageId) {
+    const [img] = await db
+      .select({ url: media.url })
+      .from(media)
+      .where(eq(media.id, article.featuredImageId))
+      .limit(1);
+    featuredImageUrl = img?.url ?? null;
+  }
+
+  return { article, tagIds: tagRows.map((t) => t.tagId), featuredImageUrl };
 }
 
 export async function getAllUsersForAdmin() {
