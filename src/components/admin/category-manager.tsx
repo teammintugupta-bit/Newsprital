@@ -17,6 +17,7 @@ export function CategoryManager({ initial }: { initial: Category[] }) {
   const [items, setItems] = useState(initial);
   const [isPending, startTransition] = useTransition();
   const [form, setForm] = useState({ nameHi: "", nameEn: "", type: "category" as "category" | "state", color: "#B91C1C" });
+  const [error, setError] = useState("");
 
   function addCategory() {
     if (!form.nameHi || !form.nameEn) return;
@@ -30,9 +31,14 @@ export function CategoryManager({ initial }: { initial: Category[] }) {
   }
 
   function remove(id: number) {
+    setError("");
     startTransition(async () => {
-      await deleteCategory(id);
-      setItems((prev) => prev.filter((c) => c.id !== id));
+      const res = await deleteCategory(id);
+      if (res.ok) {
+        setItems((prev) => prev.filter((c) => c.id !== id));
+      } else {
+        setError(res.error);
+      }
     });
   }
 
@@ -76,6 +82,10 @@ export function CategoryManager({ initial }: { initial: Category[] }) {
           </button>
         </div>
       </div>
+
+      {error && (
+        <p className="text-sm text-brand-600 bg-brand-50 border border-brand-100 rounded-lg px-3 py-2">{error}</p>
+      )}
 
       <div className="bg-white rounded-xl border border-ink-100 overflow-hidden">
         <table className="w-full text-sm">

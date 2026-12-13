@@ -1,7 +1,7 @@
 "use server";
 import { db } from "@/lib/db";
-import { categories, tags } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { categories, tags, articles } from "@/lib/db/schema";
+import { eq, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import slugify from "slugify";
 import { z } from "zod";
@@ -47,6 +47,25 @@ export async function upsertCategory(id: number | null, input: z.infer<typeof ca
 export async function deleteCategory(id: number) {
   try {
     await requireEditor();
+
+    // Every public query (homepage, search, category/tag pages, permalinks)
+    // inner-joins articles to categories, so an article left pointing at a
+    // deleted category silently vanishes everywhere on the site — while
+    // still showing "Published" in admin screens that don't join categories
+    // (e.g. the dashboard's recent-articles widget). Block the delete
+    // instead of letting that happen invisibly.
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(articles)
+      .where(or(eq(articles.categoryId, id), eq(articles.stateCategoryId, id)));
+
+    if (count > 0) {
+      return {
+        ok: false as const,
+        error: `Cannot delete: ${count} article(s) still use this category. Move them to another category first.`,
+      };
+    }
+
     await db.delete(categories).where(eq(categories.id, id));
     revalidatePath("/admin/categories");
     return { ok: true as const };
