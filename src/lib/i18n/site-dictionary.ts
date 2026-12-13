@@ -46,10 +46,11 @@ export const SITE_DICTIONARY: Record<string, string> = {
   // Gold/silver ticker
   "सोना": "Gold",
   "चांदी": "Silver",
-  "ग्राम": "gram",
+  "ग्राम": "g",
   "किलो": "kg",
-  "अंतरराष्ट्रीय हाजिर भाव": "International spot rate",
-  "पिछला अपडेट": "last updated",
+  "सोना-चांदी भाव": "Gold-Silver Rate",
+  "अंतरराष्ट्रीय हाजिर भाव पर आधारित अनुमान · GST व मेकिंग चार्ज शामिल नहीं":
+    "Estimate based on international spot rate · excludes GST & making charges",
 };
 
 /** Looks up an exact Hindi chrome string; falls back to the original text
