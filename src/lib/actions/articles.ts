@@ -121,6 +121,8 @@ export async function createArticle(input: ArticleInput): Promise<ActionResult> 
 
     revalidatePath("/admin/articles");
     revalidatePath("/");
+    revalidatePath(`/article/${slug}`);
+    revalidatePath("/search");
 
     await notifyIfBreaking({
       isBreaking: data.isBreaking,
@@ -203,6 +205,8 @@ export async function updateArticle(id: number, input: ArticleInput): Promise<Ac
     revalidatePath("/admin/articles");
     revalidatePath(`/admin/articles/${id}`);
     revalidatePath("/");
+    revalidatePath(`/article/${existing.slug}`);
+    revalidatePath("/search");
 
     await notifyIfBreaking({
       isBreaking: data.isBreaking,
@@ -266,6 +270,8 @@ export async function quickChangeStatus(id: number, status: ArticleInput["status
     });
     revalidatePath("/admin/articles");
     revalidatePath("/");
+    revalidatePath(`/article/${existing.slug}`);
+    revalidatePath("/search");
 
     await notifyIfBreaking({
       isBreaking: existing.isBreaking,
