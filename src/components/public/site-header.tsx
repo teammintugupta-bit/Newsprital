@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
 import gsap from "gsap";
@@ -26,6 +27,7 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
   const headerRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLSpanElement>(null);
   const { canInstall, promptInstall } = useInstallPrompt();
+  const pathname = usePathname();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -50,6 +52,11 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
     { href: "/gallery", label: siteT(locale, "फोटो गैलरी") },
     { href: "/horoscope", label: siteT(locale, "राशिफल") },
   ];
+
+  // /category/business should count as active on /category/business/some-article
+  // too (not just an exact match), but never match "/" or an unrelated route
+  // that merely starts with the same characters.
+  const isActive = (href: string) => pathname === href || pathname?.startsWith(href + "/");
 
   return (
     <header
@@ -176,15 +183,24 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
       {/* Category nav — desktop */}
       <nav className="hidden lg:block border-t border-ink-100 dark:border-ink-800">
         <div className="max-w-7xl mx-auto px-4 flex items-center gap-1 h-11 overflow-x-auto">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:text-brand-600 dark:hover:text-brand-400 whitespace-nowrap rounded-md hover:bg-ink-50 dark:hover:bg-ink-800 transition-colors"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "px-3 py-1.5 text-sm whitespace-nowrap rounded-md transition-colors",
+                  active
+                    ? "font-bold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40"
+                    : "font-medium text-ink-600 dark:text-ink-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-ink-50 dark:hover:bg-ink-800"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </nav>
 
@@ -202,15 +218,24 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
             </span>
             {siteT(locale, "ताज़ा खबरें")}
           </Link>
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="shrink-0 px-3.5 py-1.5 rounded-full bg-ink-100 dark:bg-ink-800 text-ink-700 dark:text-ink-200 text-xs font-semibold whitespace-nowrap hover:bg-ink-200 dark:hover:bg-ink-700 transition-colors"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "shrink-0 px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors",
+                  active
+                    ? "font-bold bg-brand-600 text-white"
+                    : "font-semibold bg-ink-100 dark:bg-ink-800 text-ink-700 dark:text-ink-200 hover:bg-ink-200 dark:hover:bg-ink-700"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Quick search — routes to the same /search page as the desktop
@@ -240,16 +265,23 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
           language, less-common links), rather than duplicating it. */}
       {menuOpen && (
         <div className="lg:hidden border-t border-ink-100 dark:border-ink-800 bg-background px-4 py-3 flex flex-col gap-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-              className="px-3 py-2 text-sm font-medium rounded-md hover:bg-ink-50 dark:hover:bg-ink-800"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "px-3 py-2 text-sm rounded-md hover:bg-ink-50 dark:hover:bg-ink-800",
+                  active ? "font-bold text-brand-600 dark:text-brand-400" : "font-medium"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           <div className="flex items-center gap-2 px-3 py-2 mt-1 border-t border-ink-100 dark:border-ink-800 pt-3">
             <LanguageToggle compact />
             <button
