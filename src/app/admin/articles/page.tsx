@@ -27,12 +27,12 @@ export default async function AdminArticlesPage({
         </Link>
       </div>
 
-      <form className="flex gap-3">
+      <form className="flex flex-wrap gap-3">
         <input
           name="search"
           defaultValue={search}
           placeholder="Search by title..."
-          className="px-3 py-2 rounded-lg border border-ink-200 text-sm w-64"
+          className="px-3 py-2 rounded-lg border border-ink-200 text-sm flex-1 min-w-[160px]"
         />
         <select name="status" defaultValue={status ?? ""} className="px-3 py-2 rounded-lg border border-ink-200 text-sm">
           <option value="">All statuses</option>
@@ -46,53 +46,55 @@ export default async function AdminArticlesPage({
       </form>
 
       <div className="bg-white rounded-xl border border-ink-100 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-ink-50">
-            <tr className="text-left text-ink-500">
-              <th className="px-4 py-3 font-medium">Title</th>
-              <th className="px-4 py-3 font-medium">Category</th>
-              <th className="px-4 py-3 font-medium">Author</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Views</th>
-              <th className="px-4 py-3 font-medium"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((a) => (
-              <tr key={a.id} className="border-t border-ink-50 hover:bg-ink-50/50">
-                <td className="px-4 py-3">
-                  <Link href={`/admin/articles/${a.id}`} className="font-medium text-ink-800 hover:text-brand-600 line-clamp-1 max-w-sm block">
-                    {a.title}
-                  </Link>
-                  <div className="flex gap-1 mt-1">
-                    {a.isFeatured && <Badge>Featured</Badge>}
-                    {a.isBreaking && <Badge color="red">Breaking</Badge>}
-                  </div>
-                </td>
-                <td className="px-4 py-3 text-ink-600">{a.categoryNameHi}</td>
-                <td className="px-4 py-3 text-ink-600">{a.authorName}</td>
-                <td className="px-4 py-3">
-                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-ink-100 text-ink-600 capitalize">
-                    {a.status.replace("_", " ")}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-ink-500">{a.viewsCount.toLocaleString("en-IN")}</td>
-                <td className="px-4 py-3 text-right">
-                  {a.status === "published" && (
-                    <Link href={`/article/${a.slug}`} target="_blank" className="text-ink-400 hover:text-brand-600 inline-flex">
-                      <Eye className="w-4 h-4" />
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[720px]">
+            <thead className="bg-ink-50">
+              <tr className="text-left text-ink-500">
+                <th className="px-4 py-3 font-medium">Title</th>
+                <th className="px-4 py-3 font-medium">Category</th>
+                <th className="px-4 py-3 font-medium">Author</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Views</th>
+                <th className="px-4 py-3 font-medium"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((a) => (
+                <tr key={a.id} className="border-t border-ink-50 hover:bg-ink-50/50">
+                  <td className="px-4 py-3">
+                    <Link href={`/admin/articles/${a.id}`} className="font-medium text-ink-800 hover:text-brand-600 line-clamp-1 max-w-sm block">
+                      {a.title}
                     </Link>
-                  )}
-                </td>
-              </tr>
-            ))}
-            {list.length === 0 && (
-              <tr>
-                <td colSpan={6} className="text-center py-10 text-ink-400">No articles found.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                    <div className="flex gap-1 mt-1">
+                      {a.isFeatured && <Badge>Featured</Badge>}
+                      {a.isBreaking && <Badge color="red">Breaking</Badge>}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-ink-600">{a.categoryNameHi}</td>
+                  <td className="px-4 py-3 text-ink-600">{a.authorName}</td>
+                  <td className="px-4 py-3">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-ink-100 text-ink-600 capitalize">
+                      {a.status.replace("_", " ")}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-ink-500">{a.viewsCount.toLocaleString("en-IN")}</td>
+                  <td className="px-4 py-3 text-right">
+                    {a.status === "published" && (
+                      <Link href={`/article/${a.slug}`} target="_blank" className="text-ink-400 hover:text-brand-600 inline-flex">
+                        <Eye className="w-4 h-4" />
+                      </Link>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {list.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="text-center py-10 text-ink-400">No articles found.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
