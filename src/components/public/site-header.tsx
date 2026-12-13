@@ -82,7 +82,7 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
             </span>
             <span
               ref={logoRef}
-              className="hidden sm:inline font-display font-extrabold text-xl md:text-2xl text-brand-600 tracking-tight whitespace-nowrap"
+              className="font-display font-extrabold text-base sm:text-xl md:text-2xl text-brand-600 tracking-tight whitespace-nowrap"
             >
               हिंदी<span className="text-ink-900 dark:text-white">समाचार</span>
             </span>
