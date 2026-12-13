@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { articles, categories } from "@/lib/db/schema";
+import { articles, categories, media } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 
 export async function GET() {
@@ -9,6 +9,10 @@ export async function GET() {
     db
       .select({ slug: articles.slug, updatedAt: articles.updatedAt })
       .from(articles)
+      // Only articles with a real featured image are reachable on the
+      // site at all now (see getArticleBySlug) — exclude the rest so the
+      // sitemap never submits a URL that 404s.
+      .innerJoin(media, eq(articles.featuredImageId, media.id))
       .where(eq(articles.status, "published")),
     db.select({ slug: categories.slug }).from(categories),
   ]);

@@ -26,13 +26,17 @@ export const articleCardSelect = {
   featuredImageUrl: media.url,
 };
 
+// Inner-joining media means every query built on this only ever returns
+// articles that have a real uploaded featured image — an article with no
+// image (or one still pointing at a since-deleted media row) simply never
+// appears on the public site, on any listing, until one is attached.
 function baseQuery() {
   return db
     .select(articleCardSelect)
     .from(articles)
     .innerJoin(categories, eq(articles.categoryId, categories.id))
     .innerJoin(users, eq(articles.authorId, users.id))
-    .leftJoin(media, eq(articles.featuredImageId, media.id));
+    .innerJoin(media, eq(articles.featuredImageId, media.id));
 }
 
 export async function getBreakingNews(limit = 8) {
@@ -79,6 +83,10 @@ export async function getArticlesByCategorySlug(slug: string, limit = 8, offset 
     .offset(offset);
 }
 
+// Same image requirement as baseQuery(): a native article's own page is
+// only reachable once it has a real featured image, so there's no longer
+// a confusing gap where an article is hidden from every listing but still
+// loads fine if you have its direct link.
 export async function getArticleBySlug(slug: string) {
   const [row] = await db
     .select({
@@ -96,7 +104,7 @@ export async function getArticleBySlug(slug: string) {
     .from(articles)
     .innerJoin(categories, eq(articles.categoryId, categories.id))
     .innerJoin(users, eq(articles.authorId, users.id))
-    .leftJoin(media, eq(articles.featuredImageId, media.id))
+    .innerJoin(media, eq(articles.featuredImageId, media.id))
     .where(eq(articles.slug, slug))
     .limit(1);
   return row ?? null;

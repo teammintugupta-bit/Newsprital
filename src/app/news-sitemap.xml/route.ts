@@ -1,10 +1,12 @@
 import { db } from "@/lib/db";
-import { articles } from "@/lib/db/schema";
+import { articles, media } from "@/lib/db/schema";
 import { and, eq, gte } from "drizzle-orm";
 
 /**
  * Google News sitemap — must only include articles published within the
- * last 48 hours, per Google News sitemap guidelines.
+ * last 48 hours, per Google News sitemap guidelines. Also excludes any
+ * article without a real featured image, since those aren't reachable on
+ * the site at all (see getArticleBySlug).
  */
 export async function GET() {
   const base = process.env.APP_URL ?? "http://localhost:3000";
@@ -18,6 +20,7 @@ export async function GET() {
       language: articles.language,
     })
     .from(articles)
+    .innerJoin(media, eq(articles.featuredImageId, media.id))
     .where(and(eq(articles.status, "published"), gte(articles.publishedAt, twoDaysAgo)));
 
   const urls = recent
