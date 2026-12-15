@@ -123,7 +123,16 @@ export async function POST(req: NextRequest) {
     url = await storeFile(fileName, finalBytes, contentType);
   } catch (err) {
     console.error("[media/upload] storage failed (blob:", useBlobStorage, "s3:", useS3Storage, "):", err);
-    return NextResponse.json({ error: "File storage failed" }, { status: 502 });
+    // Surfacing the real cause here (not just "failed") so whoever's
+    // debugging this from the browser — including over a screenshot —
+    // doesn't have to go dig through Vercel's function logs to see it.
+    // This route is already admin-authenticated above, so the detail
+    // isn't reaching an untrusted caller.
+    const detail = err instanceof Error ? err.message : String(err);
+    return NextResponse.json(
+      { error: "File storage failed", detail, backend: useBlobStorage ? "blob" : useS3Storage ? "s3" : "local" },
+      { status: 502 }
+    );
   }
 
   try {

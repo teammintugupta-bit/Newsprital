@@ -48,7 +48,8 @@ export function ImageUploadField({
       const res = await fetch("/api/admin/media/upload", { method: "POST", body: fd });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.error || `HTTP ${res.status}`);
+        const message = body?.detail ? `${body.error} — ${body.detail}` : body?.error || `HTTP ${res.status}`;
+        throw new Error(message);
       }
       const data = await res.json();
       setPreview(data.url);
