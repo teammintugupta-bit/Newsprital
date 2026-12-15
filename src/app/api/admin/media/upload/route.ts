@@ -13,9 +13,22 @@ const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
 // Vercel's serverless functions run on a read-only (or at best ephemeral,
 // per-invocation) filesystem, so writing to public/uploads works for local
 // dev and a self-hosted VM (Path A) but silently loses files on Vercel.
-// When BLOB_READ_WRITE_TOKEN is set (Vercel Blob is provisioned), uploads
-// go there instead; otherwise this falls back to local disk unchanged.
+//
+// Three storage backends, tried in this order:
+//  1. Vercel Blob, when BLOB_READ_WRITE_TOKEN is set.
+//  2. An S3-compatible bucket, when AMPLE_S3_* env vars are set. The
+//     secret key lives only in Vercel's encrypted environment-variable
+//     store — never committed to this (public) repo.
+//  3. Local disk (public/uploads) — fine for local dev, loses files on Vercel.
 const useBlobStorage = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const useS3Storage =
+  !useBlobStorage &&
+  Boolean(
+    process.env.AMPLE_S3_ACCESS_KEY_ID &&
+      process.env.AMPLE_S3_SECRET_ACCESS_KEY &&
+      process.env.AMPLE_S3_ENDPOINT &&
+      process.env.AMPLE_S3_BUCKET
+  );
 
 async function storeFile(fileName: string, bytes: Buffer, contentType: string): Promise<string> {
   if (useBlobStorage) {
@@ -26,6 +39,33 @@ async function storeFile(fileName: string, bytes: Buffer, contentType: string): 
       token: process.env.BLOB_READ_WRITE_TOKEN,
     });
     return blob.url;
+  }
+
+  if (useS3Storage) {
+    const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
+    const s3 = new S3Client({
+      region: process.env.AMPLE_S3_REGION || "auto",
+      endpoint: process.env.AMPLE_S3_ENDPOINT,
+      forcePathStyle: true,
+      credentials: {
+        accessKeyId: process.env.AMPLE_S3_ACCESS_KEY_ID!,
+        secretAccessKey: process.env.AMPLE_S3_SECRET_ACCESS_KEY!,
+      },
+    });
+    const key = `uploads/${fileName}`;
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: process.env.AMPLE_S3_BUCKET!,
+        Key: key,
+        Body: bytes,
+        ContentType: contentType,
+      })
+    );
+    // The bucket's own public CDN base, e.g.
+    // https://<bucket>.cdn.ample.computer — distinct from the S3 API
+    // endpoint used above to write the object.
+    const publicBase = process.env.AMPLE_S3_PUBLIC_BASE_URL || process.env.AMPLE_S3_ENDPOINT;
+    return `${publicBase}/${key}`;
   }
 
   await mkdir(UPLOAD_DIR, { recursive: true });
@@ -82,14 +122,14 @@ export async function POST(req: NextRequest) {
   try {
     url = await storeFile(fileName, finalBytes, contentType);
   } catch (err) {
-    console.error("[media/upload] storage failed (blob:", useBlobStorage, "):", err);
+    console.error("[media/upload] storage failed (blob:", useBlobStorage, "s3:", useS3Storage, "):", err);
     return NextResponse.json({ error: "File storage failed" }, { status: 502 });
   }
 
   try {
     const [result] = await db.insert(media).values({
       fileName,
-      path: useBlobStorage ? url : path.join(UPLOAD_DIR, fileName),
+      path: useBlobStorage || useS3Storage ? url : path.join(UPLOAD_DIR, fileName),
       url,
       mimeType: isImage ? "image/webp" : file.type,
       type: isImage ? "image" : file.type.startsWith("video/") ? "video" : "document",

@@ -16,7 +16,10 @@ export type IntegrationStatus = {
  * does nothing. */
 export function getIntegrationStatuses(): IntegrationStatus[] {
   const emailConfigured = Boolean(process.env.MAIL_USERNAME && process.env.MAIL_PASSWORD);
-  const storageConfigured = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  const storageConfigured = Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN ||
+      (process.env.AMPLE_S3_ACCESS_KEY_ID && process.env.AMPLE_S3_SECRET_ACCESS_KEY && process.env.AMPLE_S3_ENDPOINT && process.env.AMPLE_S3_BUCKET)
+  );
   const redisUrl = process.env.REDIS_URL ?? "";
   const cacheConfigured = Boolean(redisUrl) && !/127\.0\.0\.1|localhost/.test(redisUrl);
   const aiConfigured = Boolean(process.env.ANTHROPIC_API_KEY);
