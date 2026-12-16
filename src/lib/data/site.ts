@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { categories, settings, homepageSections, advertisements } from "@/lib/db/schema";
-import { and, eq, asc } from "drizzle-orm";
+import { categories, settings, homepageSections, advertisements, articles } from "@/lib/db/schema";
+import { and, eq, asc, sql } from "drizzle-orm";
 
 export async function getNavCategories() {
   return db
@@ -46,4 +46,27 @@ export async function getActiveAd(slot: string) {
     .where(and(eq(advertisements.placementSlot, slot as "homepage_top"), eq(advertisements.isActive, true)))
     .limit(1);
   return ad ?? null;
+}
+
+/** Real, live counts for marketing/landing-page use — never hardcode these. */
+export async function getSiteStats() {
+  const [[articleRow], categoryCount, stateCount] = await Promise.all([
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(articles)
+      .where(eq(articles.status, "published")),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(categories)
+      .where(and(eq(categories.type, "category"), eq(categories.isActive, true))),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(categories)
+      .where(and(eq(categories.type, "state"), eq(categories.isActive, true))),
+  ]);
+  return {
+    publishedArticles: Number(articleRow?.count ?? 0),
+    categories: Number(categoryCount[0]?.count ?? 0),
+    states: Number(stateCount[0]?.count ?? 0),
+  };
 }
