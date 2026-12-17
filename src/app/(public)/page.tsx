@@ -64,11 +64,11 @@ export default async function HomePage() {
 
   // The homepage blends our own published articles with real, live Hindi
   // headlines pulled from public RSS feeds (see src/lib/external-news.ts).
-  // Native articles always get a guaranteed, visible slot (the "हमारी
-  // खबरें" section below, plus the ticker and category blocks) — they are
-  // never hidden just because the external feed also has content. The
-  // external feed fills out the rest of the page so it never looks thin
-  // while the team is still building up its own catalog.
+  // Native articles still get a guaranteed slot via the ticker and the
+  // category blocks below — they are never hidden just because the
+  // external feed also has content. The external feed fills out the rest
+  // of the page so it never looks thin while the team is still building up
+  // its own catalog.
   const hasNativeContent = latest.length > 0 || featured.length > 0 || breaking.length > 0;
   const useExternalFeed = externalNews.length >= 5;
   const heroItems = externalNews.slice(0, 5);
@@ -91,21 +91,6 @@ export default async function HomePage() {
         <ScrollReveal>
           {useExternalFeed ? <ExternalHeroSlider items={heroItems} /> : <HeroSlider articles={featured} />}
         </ScrollReveal>
-
-        {/* Our own published articles — always shown when they exist, so
-            anything posted through the admin is guaranteed a visible slot
-            on the homepage regardless of whether the external feed is
-            also running. */}
-        {hasNativeContent && (
-          <ScrollReveal>
-            <SectionHeading title="हमारी खबरें" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {(latest.length > 0 ? latest : [...featured, ...breaking]).slice(0, 8).map((a) => (
-                <ArticleCard key={a.slug} article={a} />
-              ))}
-            </div>
-          </ScrollReveal>
-        )}
 
         <ScrollReveal>
           <AdvertiseBanner />
