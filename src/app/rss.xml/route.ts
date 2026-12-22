@@ -16,7 +16,7 @@ export async function GET() {
     <guid>${base}/article/${encodeURIComponent(a.slug)}</guid>
     <description>${escapeXml(a.excerpt ?? "")}</description>
     <pubDate>${(a.publishedAt ?? new Date()).toUTCString()}</pubDate>
-    <category>${escapeXml(a.categoryNameHi ?? "")}</category>
+    <category>${escapeXml(a.categoryNameEn ?? "")}</category>
   </item>`
     )
     .join("\n");

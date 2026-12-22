@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { categories } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { decodeSlug } from "@/lib/utils/slug";
-import { getExternalHindiNewsByKeywords } from "@/lib/external-news";
+import { getExternalEnglishNewsByKeywords } from "@/lib/external-news";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { AdSlot } from "@/components/public/ad-slot";
 
@@ -17,16 +17,16 @@ type Props = { params: Promise<{ slug: string }> };
 // pre-categorized by us, so this is a filter over real headlines rather than
 // a guarantee every category always has matches.
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
-  politics: ["राजनीति", "सरकार", "चुनाव", "संसद", "मोदी", "नेता", "पार्टी", "मंत्री"],
-  business: ["व्यापार", "बाजार", "शेयर", "अर्थव्यवस्था", "कंपनी", "रुपया", "कारोबार", "बिजनेस"],
-  sports: ["क्रिकेट", "खेल", "फुटबॉल", "ओलंपिक", "मैच", "टीम इंडिया", "खिलाड़ी", "टूर्नामेंट"],
-  entertainment: ["बॉलीवुड", "फिल्म", "अभिनेता", "अभिनेत्री", "सिनेमा", "मनोरंजन", "गाना", "वेब सीरीज"],
-  technology: ["तकनीक", "स्मार्टफोन", "टेक", "ऐप", "गूगल", "एआई", "इंटरनेट", "गैजेट"],
-  education: ["शिक्षा", "परीक्षा", "स्कूल", "छात्र", "बोर्ड", "विश्वविद्यालय", "रिजल्ट", "एडमिशन"],
-  health: ["स्वास्थ्य", "बीमारी", "अस्पताल", "डॉक्टर", "वैक्सीन", "सेहत", "इलाज"],
-  lifestyle: ["जीवनशैली", "फैशन", "रेसिपी", "यात्रा", "ट्रेंड"],
-  world: ["विश्व", "अमेरिका", "चीन", "पाकिस्तान", "संयुक्त राष्ट्र", "दुनिया", "विदेश"],
-  national: ["भारत", "राष्ट्रीय", "दिल्ली", "राज्य", "देश"],
+  politics: ["politics", "government", "election", "parliament", "minister", "party", "lok sabha", "rajya sabha"],
+  business: ["business", "market", "shares", "economy", "company", "rupee", "trade", "stock"],
+  sports: ["cricket", "sports", "football", "olympics", "match", "team india", "player", "tournament"],
+  entertainment: ["bollywood", "film", "actor", "actress", "cinema", "entertainment", "song", "web series"],
+  technology: ["technology", "smartphone", "tech", "app", "google", "ai", "internet", "gadget"],
+  education: ["education", "exam", "school", "student", "board", "university", "result", "admission"],
+  health: ["health", "disease", "hospital", "doctor", "vaccine", "wellness", "treatment"],
+  lifestyle: ["lifestyle", "fashion", "recipe", "travel", "trend"],
+  world: ["world", "america", "china", "pakistan", "united nations", "global", "foreign"],
+  national: ["india", "national", "delhi", "state", "country"],
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = decodeSlug(rawSlug);
   const [cat] = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
   if (!cat) return {};
-  return { title: cat.nameHi, description: cat.description ?? undefined };
+  return { title: cat.nameEn, description: cat.description ?? undefined };
 }
 
 export default async function CategoryPage({ params }: Props) {
@@ -44,15 +44,15 @@ export default async function CategoryPage({ params }: Props) {
   const [cat] = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
   if (!cat) notFound();
 
-  const keywords = CATEGORY_KEYWORDS[slug] ?? [cat.nameHi];
-  const items = await getExternalHindiNewsByKeywords(keywords, 12);
+  const keywords = CATEGORY_KEYWORDS[slug] ?? [cat.nameEn];
+  const items = await getExternalEnglishNewsByKeywords(keywords, 12);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="flex items-center gap-3 mb-8">
         <span className="w-2 h-10 rounded-full" style={{ backgroundColor: cat.color ?? "#B91C1C" }} />
         <div>
-          <h1 className="font-display font-extrabold text-3xl text-ink-900 dark:text-white">{cat.nameHi}</h1>
+          <h1 className="font-display font-extrabold text-3xl text-ink-900 dark:text-white">{cat.nameEn}</h1>
           {cat.description && <p className="text-ink-500 text-sm mt-1">{cat.description}</p>}
         </div>
       </div>
@@ -61,10 +61,10 @@ export default async function CategoryPage({ params }: Props) {
 
       {items.length === 0 ? (
         <p className="text-ink-400 py-20 text-center">
-          इस श्रेणी से जुड़ी कोई ताज़ा खबर अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर देखें।
+          No fresh news is available for this category right now. Please check back shortly.
         </p>
       ) : (
-        <ExternalNewsSection items={items} title="ताज़ा खबरें" />
+        <ExternalNewsSection items={items} title="Latest News" />
       )}
     </div>
   );

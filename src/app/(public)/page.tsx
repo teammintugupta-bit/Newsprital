@@ -9,7 +9,7 @@ import { NewsletterCta } from "@/components/public/newsletter-cta";
 import { HoroscopeTeaser } from "@/components/public/horoscope-teaser";
 import { AdSlot } from "@/components/public/ad-slot";
 import { TrackedExternalLink } from "@/components/public/tracked-link";
-import { getExternalHindiNews } from "@/lib/external-news";
+import { getExternalEnglishNews } from "@/lib/external-news";
 import {
   getBreakingNews,
   getFeaturedArticles,
@@ -45,7 +45,7 @@ export default async function HomePage() {
       getLatestArticles(8),
       getTrendingArticles(6),
       getEditorials(3),
-      getExternalHindiNews(24),
+      getExternalEnglishNews(24),
       getMostVisitedExternal(8).catch(() => []),
       getMostViralExternal(8).catch(() => []),
     ]);

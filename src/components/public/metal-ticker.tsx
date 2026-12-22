@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { useSiteLocale } from "@/lib/hooks/use-site-locale";
-import { siteT } from "@/lib/i18n/site-dictionary";
 import type { MetalPrices } from "@/lib/data/metals";
 
 function formatInr(n: number) {
@@ -10,17 +8,15 @@ function formatInr(n: number) {
 }
 
 export function MetalTicker({ prices }: { prices: MetalPrices | null }) {
-  const [locale] = useSiteLocale();
-  const t = (hi: string) => siteT(locale, hi);
   const trackRef = useRef<HTMLDivElement>(null);
 
   const items = prices
     ? [
-        `24K ${t("सोना")}: ₹${formatInr(prices.gold[24].per10g)} / 10${t("ग्राम")}`,
-        `22K ${t("सोना")}: ₹${formatInr(prices.gold[22].per10g)} / 10${t("ग्राम")}`,
-        `18K ${t("सोना")}: ₹${formatInr(prices.gold[18].per10g)} / 10${t("ग्राम")}`,
-        `16K ${t("सोना")}: ₹${formatInr(prices.gold[16].per10g)} / 10${t("ग्राम")}`,
-        `${t("चांदी")}: ₹${formatInr(prices.silverPerKg)} / ${t("किलो")}`,
+        `24K Gold: ₹${formatInr(prices.gold[24].per10g)} / 10g`,
+        `22K Gold: ₹${formatInr(prices.gold[22].per10g)} / 10g`,
+        `18K Gold: ₹${formatInr(prices.gold[18].per10g)} / 10g`,
+        `16K Gold: ₹${formatInr(prices.gold[16].per10g)} / 10g`,
+        `Silver: ₹${formatInr(prices.silverPerKg)} / kg`,
       ]
     : [];
 
@@ -54,7 +50,7 @@ export function MetalTicker({ prices }: { prices: MetalPrices | null }) {
       <div className="max-w-7xl mx-auto flex items-stretch">
         <div className="shrink-0 bg-ink-900 px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-amber-400 z-10">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-          {t("सोना-चांदी भाव")}
+          Gold-Silver Rate
         </div>
         <div className="flex-1 overflow-hidden py-1.5">
           <div ref={trackRef} className="ticker-track gap-8 px-5">
@@ -66,7 +62,7 @@ export function MetalTicker({ prices }: { prices: MetalPrices | null }) {
           </div>
         </div>
         <div className="hidden md:flex shrink-0 items-center px-3 text-[11px] text-ink-500 whitespace-nowrap">
-          {t("अंतरराष्ट्रीय हाजिर भाव पर आधारित अनुमान · GST व मेकिंग चार्ज शामिल नहीं")}
+          Estimate based on international spot rate · excludes GST &amp; making charges
         </div>
       </div>
     </div>

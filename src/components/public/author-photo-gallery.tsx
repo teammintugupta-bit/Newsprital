@@ -5,7 +5,6 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronLeft, ChevronRight, X, Images } from "lucide-react";
-import { useSiteLocale } from "@/lib/hooks/use-site-locale";
 import { AUTHOR_GALLERY_PHOTOS } from "@/lib/data/author-gallery";
 
 if (typeof window !== "undefined") {
@@ -13,8 +12,6 @@ if (typeof window !== "undefined") {
 }
 
 export function AuthorPhotoGallery() {
-  const [locale] = useSiteLocale();
-  const isEn = locale === "en";
   const photos = AUTHOR_GALLERY_PHOTOS;
 
   const trackRef = useRef<HTMLDivElement>(null);
@@ -107,7 +104,7 @@ export function AuthorPhotoGallery() {
         <div className="flex items-center gap-3">
           <span className="w-1.5 h-6 rounded-full bg-brand-600" />
           <h2 className="font-display font-bold text-xl md:text-2xl text-ink-900 dark:text-white">
-            {isEn ? "In Photos" : "तस्वीरों में"}
+            {"In Photos"}
           </h2>
         </div>
         <div className="hidden sm:flex items-center gap-2">
@@ -115,7 +112,7 @@ export function AuthorPhotoGallery() {
             type="button"
             onClick={() => scrollByCard(-1)}
             disabled={edge.start}
-            aria-label={isEn ? "Scroll left" : "बाएं स्क्रॉल करें"}
+            aria-label={"Scroll left"}
             className="w-9 h-9 rounded-full border border-ink-200 dark:border-ink-700 flex items-center justify-center text-ink-600 dark:text-ink-300 hover:border-brand-400 hover:text-brand-600 disabled:opacity-30 disabled:hover:border-ink-200 transition-colors"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -124,7 +121,7 @@ export function AuthorPhotoGallery() {
             type="button"
             onClick={() => scrollByCard(1)}
             disabled={edge.end}
-            aria-label={isEn ? "Scroll right" : "दाएं स्क्रॉल करें"}
+            aria-label={"Scroll right"}
             className="w-9 h-9 rounded-full border border-ink-200 dark:border-ink-700 flex items-center justify-center text-ink-600 dark:text-ink-300 hover:border-brand-400 hover:text-brand-600 disabled:opacity-30 disabled:hover:border-ink-200 transition-colors"
           >
             <ChevronRight className="w-5 h-5" />
@@ -147,14 +144,14 @@ export function AuthorPhotoGallery() {
             >
               <Image
                 src={photo.src}
-                alt={isEn ? photo.captionEn : photo.captionHi}
+                alt={photo.captionEn}
                 fill
                 sizes="(max-width: 640px) 62vw, 224px"
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/0 to-black/0 opacity-80 group-hover:opacity-95 transition-opacity" />
               <p className="absolute bottom-0 left-0 right-0 p-3 text-xs sm:text-sm font-medium text-white leading-snug drop-shadow">
-                {isEn ? photo.captionEn : photo.captionHi}
+                {photo.captionEn}
               </p>
             </button>
           ))}
@@ -174,13 +171,12 @@ export function AuthorPhotoGallery() {
         className="inline-flex items-center gap-2 mt-2 text-sm font-semibold text-brand-600 hover:text-brand-700"
       >
         <Images className="w-4 h-4" />
-        {isEn ? "View full photo gallery" : "पूरी फोटो गैलरी देखें"}
+        {"View full photo gallery"}
       </a>
 
       {openIndex !== null && (
         <Lightbox
           photo={photos[openIndex]}
-          isEn={isEn}
           onClose={close}
           onNext={next}
           onPrev={prev}
@@ -194,7 +190,6 @@ export function AuthorPhotoGallery() {
 
 function Lightbox({
   photo,
-  isEn,
   onClose,
   onNext,
   onPrev,
@@ -202,7 +197,6 @@ function Lightbox({
   total,
 }: {
   photo: (typeof AUTHOR_GALLERY_PHOTOS)[number];
-  isEn: boolean;
   onClose: () => void;
   onNext: () => void;
   onPrev: () => void;
@@ -251,12 +245,12 @@ function Lightbox({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={isEn ? "Photo gallery viewer" : "फोटो गैलरी दर्शक"}
+      aria-label={"Photo gallery viewer"}
     >
       <button
         type="button"
         onClick={onClose}
-        aria-label={isEn ? "Close" : "बंद करें"}
+        aria-label={"Close"}
         className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
       >
         <X className="w-5 h-5" />
@@ -272,7 +266,7 @@ function Lightbox({
           e.stopPropagation();
           onPrev();
         }}
-        aria-label={isEn ? "Previous photo" : "पिछली तस्वीर"}
+        aria-label={"Previous photo"}
         className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
       >
         <ChevronLeft className="w-6 h-6" />
@@ -289,7 +283,7 @@ function Lightbox({
         >
           <Image
             src={photo.src}
-            alt={isEn ? photo.captionEn : photo.captionHi}
+            alt={photo.captionEn}
             fill
             sizes="90vw"
             className="object-contain bg-black"
@@ -297,7 +291,7 @@ function Lightbox({
           />
         </div>
         <p className="mt-4 text-center text-sm sm:text-base font-medium text-white/90 max-w-xl">
-          {isEn ? photo.captionEn : photo.captionHi}
+          {photo.captionEn}
         </p>
       </div>
 
@@ -307,7 +301,7 @@ function Lightbox({
           e.stopPropagation();
           onNext();
         }}
-        aria-label={isEn ? "Next photo" : "अगली तस्वीर"}
+        aria-label={"Next photo"}
         className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
       >
         <ChevronRight className="w-6 h-6" />

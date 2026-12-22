@@ -16,10 +16,12 @@ import { BookmarkButton } from "@/components/public/bookmark-button";
 import { ShareButton } from "@/components/public/share-button";
 import { WhatsappShareButton } from "@/components/public/whatsapp-share-button";
 import { AdSlot } from "@/components/public/ad-slot";
-import { ArticleTranslatedBody } from "@/components/public/article-translated-body";
+import { ArticleBody } from "@/components/public/article-body";
+import { AuthorBioCard } from "@/components/public/author-bio-card";
 import { ImageFallbackCover } from "@/components/public/image-fallback";
 import { formatHindiDate, readingTimeLabel, formatViews } from "@/lib/utils/format";
 import { decodeSlug } from "@/lib/utils/slug";
+import { getCachedArticleTranslation } from "@/lib/translate";
 import { Clock, Eye } from "lucide-react";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,13 +31,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getArticleBySlug(decodeSlug(rawSlug));
   if (!data) return {};
   const { article } = data;
+  const translated = await getCachedArticleTranslation(
+    article.id,
+    article.updatedAt?.getTime() ?? 0,
+    article.title,
+    article.excerpt ?? null,
+    article.contentHtml ?? ""
+  );
+  const title = article.seoTitle ?? translated.title;
+  const description = article.seoDescription ?? translated.excerpt ?? undefined;
   return {
-    title: article.seoTitle ?? article.title,
-    description: article.seoDescription ?? article.excerpt ?? undefined,
+    title,
+    description,
     alternates: { canonical: article.canonicalUrl ?? `/article/${article.slug}` },
     openGraph: {
-      title: article.seoTitle ?? article.title,
-      description: article.seoDescription ?? article.excerpt ?? undefined,
+      title,
+      description,
       type: "article",
       publishedTime: article.publishedAt?.toISOString(),
       images: data.featuredImageUrl ? [data.featuredImageUrl] : undefined,
@@ -57,23 +68,30 @@ export default async function ArticlePage({ params }: Props) {
   const articlePath = `/article/${article.slug}`;
   const articleUrl = new URL(articlePath, process.env.APP_URL ?? "http://localhost:3000").toString();
 
-  const [tags, related, bookmarked] = await Promise.all([
+  const [tags, related, bookmarked, translated] = await Promise.all([
     getArticleTags(article.id),
     getRelatedArticles(article.categoryId, article.id, 4),
     userId ? isArticleBookmarked(Number(userId), article.id) : Promise.resolve(false),
+    getCachedArticleTranslation(
+      article.id,
+      article.updatedAt?.getTime() ?? 0,
+      article.title,
+      article.excerpt ?? null,
+      article.contentHtml ?? ""
+    ),
   ]);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
-    headline: article.title,
+    headline: translated.title,
     datePublished: article.publishedAt?.toISOString(),
     dateModified: article.updatedAt?.toISOString(),
     author: [{ "@type": "Person", name: data.authorName }],
     image: data.featuredImageUrl ? [data.featuredImageUrl] : undefined,
     publisher: {
       "@type": "Organization",
-      name: "हिंदी समाचार",
+      name: "Inglobe News",
       logo: { "@type": "ImageObject", url: "/branding/logo.svg" },
     },
   };
@@ -83,8 +101,8 @@ export default async function ArticlePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <nav className="text-xs text-ink-400 mb-4 flex gap-1.5">
-        <Link href="/" className="hover:underline">होम</Link> /
-        <Link href={`/category/${data.categorySlug}`} className="hover:underline">{data.categoryNameHi}</Link>
+        <Link href="/" className="hover:underline">Home</Link> /
+        <Link href={`/category/${data.categorySlug}`} className="hover:underline">{data.categoryNameEn}</Link>
       </nav>
 
       <Link
@@ -92,13 +110,13 @@ export default async function ArticlePage({ params }: Props) {
         className="inline-block text-xs font-bold tracking-wide uppercase px-3 py-1 rounded-full text-white mb-4"
         style={{ backgroundColor: data.categoryColor ?? "#B91C1C" }}
       >
-        {data.categoryNameHi}
+        {data.categoryNameEn}
       </Link>
 
-      <ArticleTranslatedBody
-        title={article.title}
-        excerpt={article.excerpt ?? null}
-        contentHtml={article.contentHtml ?? ""}
+      <ArticleBody
+        title={translated.title}
+        excerpt={translated.excerpt}
+        contentHtml={translated.contentHtml}
         middle={
           <>
             <div className="flex flex-wrap items-center gap-4 text-sm text-ink-500 border-y border-ink-100 dark:border-ink-800 py-3 mb-8">
@@ -134,6 +152,8 @@ export default async function ArticlePage({ params }: Props) {
         }
       />
 
+      <AuthorBioCard name={data.authorName} bio={data.authorBio} avatarUrl={data.authorAvatar} />
+
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-8">
           {tags.map((t) => (
@@ -150,7 +170,7 @@ export default async function ArticlePage({ params }: Props) {
 
       {related.length > 0 && (
         <ScrollReveal className="mt-14">
-          <SectionHeading title="संबंधित खबरें" />
+          <SectionHeading title="Related News" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {related.map((a) => (
               <ArticleCard key={a.slug} article={a} size="sm" />

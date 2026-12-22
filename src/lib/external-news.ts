@@ -1,7 +1,7 @@
-// Fetches real, currently-published Hindi news headlines from public RSS
-// feeds (no API key, no account/signup needed anywhere), so the site has
-// genuine live content to show before the editorial team starts publishing
-// its own articles.
+// Fetches real, currently-published English-language news headlines from
+// public RSS feeds (no API key, no account/signup needed anywhere), so the
+// site has genuine live content to show before the editorial team starts
+// publishing its own articles.
 //
 // Important: this is syndicated third-party content. Every item is rendered
 // with its original source name and a link back to the original article
@@ -22,9 +22,9 @@ export type ExternalNewsItem = {
 };
 
 const FEEDS: { url: string; sourceName: string }[] = [
-  { url: "https://feeds.bbci.co.uk/hindi/rss.xml", sourceName: "BBC हिंदी" },
-  { url: "https://www.amarujala.com/rss/breaking-news.xml", sourceName: "अमर उजाला" },
-  { url: "https://feeds.feedburner.com/ndtvkhabar-latest", sourceName: "NDTV खबर" },
+  { url: "https://feeds.bbci.co.uk/news/world/rss.xml", sourceName: "BBC News" },
+  { url: "https://feeds.feedburner.com/ndtvnews-top-stories", sourceName: "NDTV" },
+  { url: "https://timesofindia.indiatimes.com/rssfeedstopstories.cms", sourceName: "Times of India" },
 ];
 
 const parser = new XMLParser({
@@ -114,7 +114,7 @@ async function fetchFeed(feed: { url: string; sourceName: string }): Promise<Ext
  * an empty array if every feed fails — callers should treat this as an
  * optional section, not a hard dependency.
  */
-export async function getExternalHindiNews(limit = 8): Promise<ExternalNewsItem[]> {
+export async function getExternalEnglishNews(limit = 8): Promise<ExternalNewsItem[]> {
   const results = await Promise.all(FEEDS.map(fetchFeed));
   const merged = results.flat();
 
@@ -149,10 +149,10 @@ export async function getExternalHindiNews(limit = 8): Promise<ExternalNewsItem[
  * search page so results are real syndicated headlines, not the seeded demo
  * articles, matched against a bigger pool than the homepage pulls.
  */
-export async function searchExternalHindiNews(query: string, limit = 24): Promise<ExternalNewsItem[]> {
+export async function searchExternalEnglishNews(query: string, limit = 24): Promise<ExternalNewsItem[]> {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  const pool = await getExternalHindiNews(60);
+  const pool = await getExternalEnglishNews(60);
   return pool
     .filter((item) => item.title.toLowerCase().includes(q) || (item.description ?? "").toLowerCase().includes(q))
     .slice(0, limit);
@@ -165,8 +165,8 @@ export async function searchExternalHindiNews(query: string, limit = 24): Promis
  * guarantee — categories with no current matches just come back empty
  * rather than being padded with unrelated or fictional items.
  */
-export async function getExternalHindiNewsByKeywords(keywords: string[], limit = 12): Promise<ExternalNewsItem[]> {
-  const pool = await getExternalHindiNews(60);
+export async function getExternalEnglishNewsByKeywords(keywords: string[], limit = 12): Promise<ExternalNewsItem[]> {
+  const pool = await getExternalEnglishNews(60);
   const needles = keywords.map((k) => k.toLowerCase());
   return pool
     .filter((item) => {

@@ -71,7 +71,7 @@ export default async function AdminArticlesPage({
                       {a.isBreaking && <Badge color="red">Breaking</Badge>}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-ink-600">{a.categoryNameHi}</td>
+                  <td className="px-4 py-3 text-ink-600">{a.categoryNameEn}</td>
                   <td className="px-4 py-3 text-ink-600">{a.authorName}</td>
                   <td className="px-4 py-3">
                     <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-ink-100 text-ink-600 capitalize">

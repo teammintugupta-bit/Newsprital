@@ -17,7 +17,7 @@ export const articleCardSelect = {
   isPremium: articles.isPremium,
   articleType: articles.articleType,
   categoryId: articles.categoryId,
-  categoryNameHi: categories.nameHi,
+  categoryNameEn: categories.nameEn,
   categorySlug: categories.slug,
   categoryColor: categories.color,
   categoryIcon: categories.icon,
@@ -91,7 +91,7 @@ export async function getArticleBySlug(slug: string) {
   const [row] = await db
     .select({
       article: articles,
-      categoryNameHi: categories.nameHi,
+      categoryNameEn: categories.nameEn,
       categorySlug: categories.slug,
       categoryColor: categories.color,
       categoryIcon: categories.icon,
@@ -224,7 +224,7 @@ export async function getArticlesForAdmin(opts: {
       viewsCount: articles.viewsCount,
       isFeatured: articles.isFeatured,
       isBreaking: articles.isBreaking,
-      categoryNameHi: categories.nameHi,
+      categoryNameEn: categories.nameEn,
       authorName: users.name,
     })
     .from(articles)

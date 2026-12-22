@@ -14,7 +14,7 @@ export default async function PublicLayout({ children }: { children: React.React
     getSiteSettings().catch(() => ({}) as Record<string, string>),
     getMetalPrices().catch(() => null),
   ]);
-  const navCategories = categories.map((c) => ({ nameHi: c.nameHi, nameEn: c.nameEn, slug: c.slug }));
+  const navCategories = categories.map((c) => ({ nameEn: c.nameEn, slug: c.slug }));
 
   return (
     <>

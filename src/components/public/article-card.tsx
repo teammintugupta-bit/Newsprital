@@ -11,7 +11,7 @@ export type ArticleCardData = {
   publishedAt?: Date | string | null;
   readingTimeMinutes?: number | null;
   viewsCount?: number | null;
-  categoryNameHi?: string | null;
+  categoryNameEn?: string | null;
   categorySlug?: string | null;
   categoryColor?: string | null;
   categoryIcon?: string | null;
@@ -71,7 +71,7 @@ export function ArticleCard({
             className="text-xs font-bold tracking-wide uppercase"
             style={{ color: article.categoryColor ?? "#B91C1C" }}
           >
-            {article.categoryNameHi}
+            {article.categoryNameEn}
           </span>
           <h3
             className={cn(

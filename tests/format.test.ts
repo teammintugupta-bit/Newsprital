@@ -1,43 +1,35 @@
 import { describe, it, expect } from "vitest";
-import { toHindiDigits, formatViews, readingTimeLabel, formatRelativeHindi } from "@/lib/utils/format";
-
-describe("toHindiDigits", () => {
-  it("converts Arabic numerals to Devanagari digits", () => {
-    expect(toHindiDigits(123)).toBe("१२३");
-    expect(toHindiDigits("0")).toBe("०");
-    expect(toHindiDigits("4.5")).toBe("४.५");
-  });
-});
+import { formatViews, readingTimeLabel, formatRelativeHindi } from "@/lib/utils/format";
 
 describe("formatViews", () => {
-  it("formats small counts as plain Hindi digits", () => {
-    expect(formatViews(42)).toBe("४२");
+  it("formats small counts as plain digits", () => {
+    expect(formatViews(42)).toBe("42");
   });
-  it("formats thousands as हज़ार", () => {
-    expect(formatViews(2500)).toBe("२.५ हज़ार");
+  it("formats thousands with a K suffix", () => {
+    expect(formatViews(2500)).toBe("2.5K");
   });
-  it("formats lakhs as लाख", () => {
-    expect(formatViews(150000)).toBe("१.५ लाख");
+  it("formats millions with an M suffix", () => {
+    expect(formatViews(1500000)).toBe("1.5M");
   });
 });
 
 describe("readingTimeLabel", () => {
-  it("renders minutes in Hindi digits", () => {
-    expect(readingTimeLabel(5)).toBe("५ मिनट पढ़ें");
+  it("renders a minute-read label", () => {
+    expect(readingTimeLabel(5)).toBe("5 min read");
   });
 });
 
 describe("formatRelativeHindi", () => {
-  it("returns अभी for very recent timestamps", () => {
-    expect(formatRelativeHindi(new Date())).toBe("अभी");
+  it("returns 'Just now' for very recent timestamps", () => {
+    expect(formatRelativeHindi(new Date())).toBe("Just now");
   });
   it("returns minutes-ago label", () => {
     const d = new Date(Date.now() - 5 * 60 * 1000);
-    expect(formatRelativeHindi(d)).toBe("५ मिनट पहले");
+    expect(formatRelativeHindi(d)).toBe("5 mins ago");
   });
   it("returns hours-ago label", () => {
     const d = new Date(Date.now() - 3 * 3600 * 1000);
-    expect(formatRelativeHindi(d)).toBe("३ घंटे पहले");
+    expect(formatRelativeHindi(d)).toBe("3 hours ago");
   });
   it("returns empty string for null", () => {
     expect(formatRelativeHindi(null)).toBe("");

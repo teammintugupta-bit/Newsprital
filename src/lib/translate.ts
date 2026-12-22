@@ -1,0 +1,104 @@
+import "server-only";
+import { unstable_cache } from "next/cache";
+
+// Hindi → English translation for native (editor-written) article content.
+// Uses MyMemory (mymemory.translated.net) — a free, open, no-API-key
+// translation service. Free public translation APIs like this have modest
+// daily volume quotas (roughly a few thousand words/day per calling server
+// on the anonymous tier) and are not guaranteed uptime/SLA infrastructure.
+// They're fine to ship with now; if real traffic exhausts the quota or
+// needs more reliable uptime, swap translateChunk() below for a paid
+// provider (Google Cloud Translate, DeepL, or the same ANTHROPIC_API_KEY
+// already wired up for the admin AI style assistant) without changing
+// anything else that calls into this module.
+
+const MYMEMORY_URL = "https://api.mymemory.translated.net/get";
+const MAX_CHUNK = 450; // MyMemory's practical per-request length limit
+
+async function translateChunk(text: string): Promise<string> {
+  if (!text.trim()) return text;
+  const url = `${MYMEMORY_URL}?q=${encodeURIComponent(text)}&langpair=hi|en`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error(`MyMemory HTTP ${res.status}`);
+  const data = (await res.json()) as { responseData?: { translatedText?: string }; responseStatus?: number };
+  if (!data.responseData?.translatedText) throw new Error("MyMemory: empty response");
+  return data.responseData.translatedText;
+}
+
+/** Splits long plain text into MyMemory-sized chunks on sentence/space
+ * boundaries so meaning isn't cut mid-word. */
+function chunkText(text: string): string[] {
+  if (text.length <= MAX_CHUNK) return [text];
+  const chunks: string[] = [];
+  let rest = text;
+  while (rest.length > MAX_CHUNK) {
+    let cut = rest.lastIndexOf("।", MAX_CHUNK);
+    if (cut < MAX_CHUNK * 0.4) cut = rest.lastIndexOf(" ", MAX_CHUNK);
+    if (cut < 1) cut = MAX_CHUNK;
+    chunks.push(rest.slice(0, cut + 1));
+    rest = rest.slice(cut + 1);
+  }
+  if (rest) chunks.push(rest);
+  return chunks;
+}
+
+async function translatePlainText(text: string): Promise<string> {
+  const chunks = chunkText(text);
+  const translated = await Promise.all(chunks.map(translateChunk));
+  return translated.join(" ");
+}
+
+/** Translates an HTML string while preserving its tags: splits on tag
+ * boundaries, sends only the text runs between tags to the translator, and
+ * reassembles. Keeps links, headings, bold/italic etc. intact. Falls back to
+ * the original (Hindi) text for any single run that fails to translate,
+ * rather than failing the whole page. */
+async function translateHtml(html: string): Promise<string> {
+  const parts = html.split(/(<[^>]+>)/g);
+  const translatedParts = await Promise.all(
+    parts.map(async (part) => {
+      if (part.startsWith("<") || !part.trim()) return part;
+      try {
+        return await translatePlainText(part);
+      } catch {
+        return part;
+      }
+    })
+  );
+  return translatedParts.join("");
+}
+
+export async function translateHiToEn(text: string, isHtml: boolean): Promise<string> {
+  if (!text || !text.trim()) return text;
+  try {
+    return isHtml ? await translateHtml(text) : await translatePlainText(text);
+  } catch {
+    return text; // worst case: show the original Hindi for this field rather than erroring the page
+  }
+}
+
+/**
+ * Cached English translation of a native article's title/excerpt/content —
+ * computed once per article version (keyed by id + updatedAt) rather than
+ * on every page view, since every reader now sees the English version and
+ * the underlying translation API has a modest daily quota. An edit to the
+ * article bumps `updatedAt`, which naturally busts this cache.
+ */
+export const getCachedArticleTranslation = unstable_cache(
+  async (
+    _articleId: number,
+    _updatedAtMs: number,
+    title: string,
+    excerpt: string | null,
+    contentHtml: string
+  ): Promise<{ title: string; excerpt: string | null; contentHtml: string }> => {
+    const [tTitle, tExcerpt, tContent] = await Promise.all([
+      translateHiToEn(title, false),
+      excerpt ? translateHiToEn(excerpt, false) : Promise.resolve(null),
+      translateHiToEn(contentHtml, true),
+    ]);
+    return { title: tTitle, excerpt: tExcerpt, contentHtml: tContent };
+  },
+  ["article-translation-v1"],
+  { revalidate: 60 * 60 * 24 * 30 }
+);

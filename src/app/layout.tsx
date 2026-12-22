@@ -5,8 +5,8 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { getSiteSettings } from "@/lib/data/site";
 import { ServiceWorkerRegistrar } from "@/components/public/service-worker-registrar";
 
-const DEFAULT_TITLE = "हिंदी समाचार — सच्ची खबर, सही समय पर";
-const DEFAULT_DESCRIPTION = "ताज़ा और विश्वसनीय हिंदी समाचार — राजनीति, व्यापार, खेल, मनोरंजन, तकनीक और अधिक।";
+const DEFAULT_TITLE = "Inglobe News — True News, On Time";
+const DEFAULT_DESCRIPTION = "Fresh, trustworthy news — politics, business, sports, entertainment, technology and more.";
 
 // Static (doesn't need request/DB data), so a plain `viewport` export is
 // enough — matches the site's dark-by-default theme (see THEME_INIT_SCRIPT
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
     title: {
       default: DEFAULT_TITLE,
-      template: "%s | हिंदी समाचार",
+      template: "%s | Inglobe News",
     },
     description: DEFAULT_DESCRIPTION,
     // favicon.ico / icon.png / apple-icon.png in src/app/ are picked up
@@ -38,13 +38,13 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: {
       capable: true,
       statusBarStyle: "black-translucent",
-      title: "हिंदी समाचार",
+      title: "Inglobe News",
     },
     openGraph: {
       title: DEFAULT_TITLE,
       description: DEFAULT_DESCRIPTION,
       images: [ogImage],
-      locale: "hi_IN",
+      locale: "en_IN",
       type: "website",
     },
     twitter: {
@@ -74,7 +74,7 @@ const THEME_INIT_SCRIPT = `
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="hi" className="h-full antialiased" suppressHydrationWarning>
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

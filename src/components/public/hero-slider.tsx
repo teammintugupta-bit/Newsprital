@@ -81,7 +81,7 @@ export function HeroSlider({ articles }: { articles: (ArticleCardData & { slug: 
             className="inline-block mb-3 text-xs font-bold tracking-wide uppercase px-3 py-1 rounded-full text-white"
             style={{ backgroundColor: articles[active].categoryColor ?? "#B91C1C" }}
           >
-            {articles[active].categoryNameHi}
+            {articles[active].categoryNameEn}
           </span>
           <Link href={`/article/${articles[active].slug}`}>
             <h2 className="font-display font-bold text-white text-2xl md:text-4xl leading-tight max-w-3xl hover:underline decoration-brand-400">

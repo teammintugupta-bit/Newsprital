@@ -1,18 +1,9 @@
-/** Hindi-locale relative time, date and number formatting helpers. */
-
-const hindiNumerals: Record<string, string> = {
-  "0": "०", "1": "१", "2": "२", "3": "३", "4": "४",
-  "5": "५", "6": "६", "7": "७", "8": "८", "9": "९",
-};
-
-export function toHindiDigits(input: string | number): string {
-  return String(input).replace(/[0-9]/g, (d) => hindiNumerals[d] ?? d);
-}
+/** English date, relative-time and number formatting helpers. */
 
 export function formatHindiDate(date: Date | string | null | undefined): string {
   if (!date) return "";
   const d = typeof date === "string" ? new Date(date) : date;
-  return new Intl.DateTimeFormat("hi-IN", {
+  return new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -27,19 +18,19 @@ export function formatRelativeHindi(date: Date | string | null | undefined): str
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
-  if (minutes < 1) return "अभी";
-  if (minutes < 60) return `${toHindiDigits(minutes)} मिनट पहले`;
-  if (hours < 24) return `${toHindiDigits(hours)} घंटे पहले`;
-  if (days < 7) return `${toHindiDigits(days)} दिन पहले`;
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min${minutes === 1 ? "" : "s"} ago`;
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  if (days < 7) return `${days} day${days === 1 ? "" : "s"} ago`;
   return formatHindiDate(d);
 }
 
 export function formatViews(count: number): string {
-  if (count >= 100000) return `${toHindiDigits((count / 100000).toFixed(1))} लाख`;
-  if (count >= 1000) return `${toHindiDigits((count / 1000).toFixed(1))} हज़ार`;
-  return toHindiDigits(count);
+  if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M`;
+  if (count >= 1000) return `${(count / 1000).toFixed(1)}K`;
+  return String(count);
 }
 
 export function readingTimeLabel(minutes: number): string {
-  return `${toHindiDigits(minutes)} मिनट पढ़ें`;
+  return `${minutes} min read`;
 }

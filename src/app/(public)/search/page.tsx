@@ -1,4 +1,4 @@
-import { searchExternalHindiNews } from "@/lib/external-news";
+import { searchExternalEnglishNews } from "@/lib/external-news";
 import { searchArticles } from "@/lib/data/articles";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { ArticleCard } from "@/components/public/article-card";
@@ -18,7 +18,7 @@ export default async function SearchPage({
   // feed — this previously only searched external news, so anything
   // posted through the admin was unfindable here even when fully live.
   const [nativeResults, externalResults] = query
-    ? await Promise.all([searchArticles(query, 24), searchExternalHindiNews(query, 24)])
+    ? await Promise.all([searchArticles(query, 24), searchExternalEnglishNews(query, 24)])
     : [[], []];
 
   const hasResults = nativeResults.length > 0 || externalResults.length > 0;
