@@ -60,6 +60,16 @@ export type ExternalStatItem = {
   clickCount: number;
 };
 
+/** Source-name labels recorded back when the external feeds were still
+ * Hindi-language (BBC Hindi, Amar Ujala, NDTV Khabar) — these are a fixed,
+ * known set of strings (not free text), so they're normalized directly
+ * rather than run through the translation API. */
+const LEGACY_SOURCE_NAMES: Record<string, string> = {
+  "BBC हिंदी": "BBC News",
+  "अमर उजाला": "Amar Ujala",
+  "NDTV खबर": "NDTV",
+};
+
 /** Translates any stat rows left over from when the external feeds were
  * still Hindi-language (see containsDevanagari) so the "Most Visited" /
  * "Most Viral" leaderboards never show a raw Hindi headline now that the
@@ -68,9 +78,10 @@ export type ExternalStatItem = {
 async function translateExternalStatTitles(rows: ExternalStatItem[]): Promise<ExternalStatItem[]> {
   return Promise.all(
     rows.map(async (row) => {
-      if (!containsDevanagari(row.title)) return row;
+      const sourceName = row.sourceName && LEGACY_SOURCE_NAMES[row.sourceName] ? LEGACY_SOURCE_NAMES[row.sourceName] : row.sourceName;
+      if (!containsDevanagari(row.title)) return { ...row, sourceName };
       const title = await getCachedExternalTitleTranslation(row.link, row.title);
-      return { ...row, title };
+      return { ...row, title, sourceName };
     })
   );
 }
