@@ -127,3 +127,26 @@ export const getCachedCardTranslation = unstable_cache(
   ["article-card-translation-v1"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
+
+/** True if the text contains any Devanagari-script characters — used to
+ * skip translation work (and the API call) for titles that are already
+ * in English, such as rows recorded from the external feeds before the
+ * feed switch vs. after it. */
+export function containsDevanagari(text: string): boolean {
+  return /[\u0900-\u097F]/.test(text);
+}
+
+/**
+ * Cached translation for an external (syndicated-feed) item's title, keyed
+ * by its link since these items have no row/id of their own (see
+ * recordExternalClick in lib/data/metrics.ts). Covers "Most Visited" /
+ * "Most Viral" leaderboard rows recorded back when the external feeds were
+ * still Hindi-language (BBC Hindi, Amar Ujala, NDTV Khabar) — new rows
+ * recorded from the current English feeds are already in English and skip
+ * this entirely (see containsDevanagari above).
+ */
+export const getCachedExternalTitleTranslation = unstable_cache(
+  async (_link: string, title: string): Promise<string> => translateHiToEn(title, false),
+  ["external-title-translation-v1"],
+  { revalidate: 60 * 60 * 24 * 30 }
+);

@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { siteCounters, externalArticleStats } from "@/lib/db/schema";
 import { and, eq, desc, gt, isNotNull, sql } from "drizzle-orm";
+import { containsDevanagari, getCachedExternalTitleTranslation } from "@/lib/translate";
 
 const TOTAL_VISITS_KEY = "total_visits";
 
@@ -59,9 +60,24 @@ export type ExternalStatItem = {
   clickCount: number;
 };
 
+/** Translates any stat rows left over from when the external feeds were
+ * still Hindi-language (see containsDevanagari) so the "Most Visited" /
+ * "Most Viral" leaderboards never show a raw Hindi headline now that the
+ * site is English-only. Rows from the current English feeds already have
+ * an English title and pass through untouched. */
+async function translateExternalStatTitles(rows: ExternalStatItem[]): Promise<ExternalStatItem[]> {
+  return Promise.all(
+    rows.map(async (row) => {
+      if (!containsDevanagari(row.title)) return row;
+      const title = await getCachedExternalTitleTranslation(row.link, row.title);
+      return { ...row, title };
+    })
+  );
+}
+
 /** All-time leaderboard by clicks ("Most Visited"). */
 export async function getMostVisitedExternal(limit = 8): Promise<ExternalStatItem[]> {
-  return db
+  const rows = await db
     .select({
       link: externalArticleStats.link,
       title: externalArticleStats.title,
@@ -76,6 +92,7 @@ export async function getMostVisitedExternal(limit = 8): Promise<ExternalStatIte
     .where(and(isNotNull(externalArticleStats.imageUrl), sql`${externalArticleStats.imageUrl} != ''`))
     .orderBy(desc(externalArticleStats.clickCount))
     .limit(limit);
+  return translateExternalStatTitles(rows);
 }
 
 /** Clicked recently AND ranked by clicks ("Most Viral"): a
@@ -83,7 +100,7 @@ export async function getMostVisitedExternal(limit = 8): Promise<ExternalStatIte
  * what's hot right now rather than an all-time standings table. */
 export async function getMostViralExternal(limit = 8, windowHours = 48): Promise<ExternalStatItem[]> {
   const cutoff = new Date(Date.now() - windowHours * 60 * 60 * 1000);
-  return db
+  const rows = await db
     .select({
       link: externalArticleStats.link,
       title: externalArticleStats.title,
@@ -101,4 +118,5 @@ export async function getMostViralExternal(limit = 8, windowHours = 48): Promise
     )
     .orderBy(desc(externalArticleStats.clickCount))
     .limit(limit);
+  return translateExternalStatTitles(rows);
 }
