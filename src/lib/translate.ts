@@ -77,6 +77,14 @@ export async function translateHiToEn(text: string, isHtml: boolean): Promise<st
   }
 }
 
+/** True if the text contains any Devanagari-script characters — used to
+ * skip translation work (and the API call) for titles that are already
+ * in English, such as rows recorded from the external feeds before the
+ * feed switch vs. after it. */
+export function containsDevanagari(text: string): boolean {
+  return /[\u0900-\u097F]/.test(text);
+}
+
 /**
  * Cached English translation of a native article's title/excerpt/content —
  * computed once per article version (keyed by id + updatedAt) rather than
@@ -90,16 +98,31 @@ export const getCachedArticleTranslation = unstable_cache(
     _updatedAtMs: number,
     title: string,
     excerpt: string | null,
-    contentHtml: string
-  ): Promise<{ title: string; excerpt: string | null; contentHtml: string }> => {
-    const [tTitle, tExcerpt, tContent] = await Promise.all([
+    contentHtml: string,
+    seoTitle: string | null = null,
+    seoDescription: string | null = null
+  ): Promise<{
+    title: string;
+    excerpt: string | null;
+    contentHtml: string;
+    seoTitle: string | null;
+    seoDescription: string | null;
+  }> => {
+    const [tTitle, tExcerpt, tContent, tSeoTitle, tSeoDescription] = await Promise.all([
       translateHiToEn(title, false),
       excerpt ? translateHiToEn(excerpt, false) : Promise.resolve(null),
       translateHiToEn(contentHtml, true),
+      // seoTitle/seoDescription are admin-entered and may already be in
+      // English (or empty) — only pay for a translation call when they
+      // actually contain Hindi, same guard as the external-stats titles.
+      seoTitle && containsDevanagari(seoTitle) ? translateHiToEn(seoTitle, false) : Promise.resolve(seoTitle),
+      seoDescription && containsDevanagari(seoDescription)
+        ? translateHiToEn(seoDescription, false)
+        : Promise.resolve(seoDescription),
     ]);
-    return { title: tTitle, excerpt: tExcerpt, contentHtml: tContent };
+    return { title: tTitle, excerpt: tExcerpt, contentHtml: tContent, seoTitle: tSeoTitle, seoDescription: tSeoDescription };
   },
-  ["article-translation-v1"],
+  ["article-translation-v2"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
 
@@ -127,14 +150,6 @@ export const getCachedCardTranslation = unstable_cache(
   ["article-card-translation-v1"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
-
-/** True if the text contains any Devanagari-script characters — used to
- * skip translation work (and the API call) for titles that are already
- * in English, such as rows recorded from the external feeds before the
- * feed switch vs. after it. */
-export function containsDevanagari(text: string): boolean {
-  return /[\u0900-\u097F]/.test(text);
-}
 
 /**
  * Cached translation for an external (syndicated-feed) item's title, keyed

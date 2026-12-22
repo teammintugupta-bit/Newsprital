@@ -36,10 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     article.updatedAt?.getTime() ?? 0,
     article.title,
     article.excerpt ?? null,
-    article.contentHtml ?? ""
+    article.contentHtml ?? "",
+    article.seoTitle ?? null,
+    article.seoDescription ?? null
   );
-  const title = article.seoTitle ?? translated.title;
-  const description = article.seoDescription ?? translated.excerpt ?? undefined;
+  const title = translated.seoTitle ?? translated.title;
+  const description = translated.seoDescription ?? translated.excerpt ?? undefined;
   return {
     title,
     description,
@@ -77,7 +79,9 @@ export default async function ArticlePage({ params }: Props) {
       article.updatedAt?.getTime() ?? 0,
       article.title,
       article.excerpt ?? null,
-      article.contentHtml ?? ""
+      article.contentHtml ?? "",
+      article.seoTitle ?? null,
+      article.seoDescription ?? null
     ),
   ]);
 
