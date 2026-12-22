@@ -8,7 +8,6 @@ import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { NewsletterCta } from "@/components/public/newsletter-cta";
 import { HoroscopeTeaser } from "@/components/public/horoscope-teaser";
 import { AdSlot } from "@/components/public/ad-slot";
-import { AdvertiseBanner } from "@/components/public/advertise-banner";
 import { TrackedExternalLink } from "@/components/public/tracked-link";
 import { getExternalHindiNews } from "@/lib/external-news";
 import {
@@ -90,10 +89,6 @@ export default async function HomePage() {
         {/* Hero */}
         <ScrollReveal>
           {useExternalFeed ? <ExternalHeroSlider items={heroItems} /> : <HeroSlider articles={featured} />}
-        </ScrollReveal>
-
-        <ScrollReveal>
-          <AdvertiseBanner />
         </ScrollReveal>
 
         {/* External feed grid — supplements the native section above. When
