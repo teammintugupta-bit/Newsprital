@@ -25,7 +25,7 @@ export default async function TagPage({ params }: Props) {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <h1 className="font-display font-extrabold text-3xl text-ink-900 dark:text-white mb-8">#{tag.name}</h1>
       {articlesList.length === 0 ? (
-        <p className="text-ink-400 py-20 text-center">इस टैग से जुड़ा कोई लेख अभी उपलब्ध नहीं है।</p>
+        <p className="text-ink-400 py-20 text-center">No articles are available for this tag right now.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {articlesList.map((a) => (

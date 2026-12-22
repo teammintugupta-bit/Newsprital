@@ -2,12 +2,14 @@ import "server-only";
 import { db } from "@/lib/db";
 import { articles, categories, users, media, articleTags, tags, bookmarks } from "@/lib/db/schema";
 import { and, desc, eq, like, or, sql } from "drizzle-orm";
+import { getCachedCardTranslation } from "@/lib/translate";
 
 export const articleCardSelect = {
   id: articles.id,
   title: articles.title,
   slug: articles.slug,
   excerpt: articles.excerpt,
+  language: articles.language,
   publishedAt: articles.publishedAt,
   readingTimeMinutes: articles.readingTimeMinutes,
   viewsCount: articles.viewsCount,
@@ -39,48 +41,76 @@ function baseQuery() {
     .innerJoin(media, eq(articles.featuredImageId, media.id));
 }
 
+type CardRow = { id: number; title: string; excerpt: string | null; language: string | null };
+
+/**
+ * Every native-article listing on the public site (homepage, category
+ * pages, search, tags, bookmarks, galleries, RSS) runs its rows through
+ * this before rendering, so a reader never sees a raw Hindi headline now
+ * that the site is English-only. Translation is cached per article
+ * (see getCachedCardTranslation) so this costs a translation-API call only
+ * the first time any given article is ever listed, never on repeat views.
+ * Articles already authored in English (language === "en") pass through
+ * untouched.
+ */
+async function translateCardRows<T extends CardRow>(rows: T[]): Promise<T[]> {
+  return Promise.all(
+    rows.map(async (row) => {
+      if (row.language === "en") return row;
+      const translated = await getCachedCardTranslation(row.id, row.title, row.excerpt);
+      return { ...row, title: translated.title, excerpt: translated.excerpt };
+    })
+  );
+}
+
 export async function getBreakingNews(limit = 8) {
-  return baseQuery()
+  const rows = await baseQuery()
     .where(and(eq(articles.status, "published"), eq(articles.isBreaking, true)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
+  return translateCardRows(rows);
 }
 
 export async function getFeaturedArticles(limit = 5) {
-  return baseQuery()
+  const rows = await baseQuery()
     .where(and(eq(articles.status, "published"), eq(articles.isFeatured, true)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
+  return translateCardRows(rows);
 }
 
 export async function getLatestArticles(limit = 12, offset = 0) {
-  return baseQuery()
+  const rows = await baseQuery()
     .where(eq(articles.status, "published"))
     .orderBy(desc(articles.publishedAt))
     .limit(limit)
     .offset(offset);
+  return translateCardRows(rows);
 }
 
 export async function getTrendingArticles(limit = 6) {
-  return baseQuery()
+  const rows = await baseQuery()
     .where(and(eq(articles.status, "published"), eq(articles.isTrending, true)))
     .orderBy(desc(articles.viewsCount))
     .limit(limit);
+  return translateCardRows(rows);
 }
 
 export async function getEditorials(limit = 3) {
-  return baseQuery()
+  const rows = await baseQuery()
     .where(and(eq(articles.status, "published"), eq(articles.isEditorial, true)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
+  return translateCardRows(rows);
 }
 
 export async function getArticlesByCategorySlug(slug: string, limit = 8, offset = 0) {
-  return baseQuery()
+  const rows = await baseQuery()
     .where(and(eq(articles.status, "published"), eq(categories.slug, slug)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit)
     .offset(offset);
+  return translateCardRows(rows);
 }
 
 // Same image requirement as baseQuery(): a native article's own page is
@@ -116,13 +146,14 @@ export async function getTagBySlug(slug: string) {
 }
 
 export async function getArticlesByTagSlug(slug: string, limit = 12, offset = 0) {
-  return baseQuery()
+  const rows = await baseQuery()
     .innerJoin(articleTags, eq(articleTags.articleId, articles.id))
     .innerJoin(tags, eq(articleTags.tagId, tags.id))
     .where(and(eq(articles.status, "published"), eq(tags.slug, slug)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit)
     .offset(offset);
+  return translateCardRows(rows);
 }
 
 export async function isArticleBookmarked(userId: number, articleId: number) {
@@ -135,12 +166,13 @@ export async function isArticleBookmarked(userId: number, articleId: number) {
 }
 
 export async function getBookmarkedArticles(userId: number, limit = 24, offset = 0) {
-  return baseQuery()
+  const rows = await baseQuery()
     .innerJoin(bookmarks, eq(bookmarks.articleId, articles.id))
     .where(and(eq(articles.status, "published"), eq(bookmarks.userId, userId)))
     .orderBy(desc(bookmarks.createdAt))
     .limit(limit)
     .offset(offset);
+  return translateCardRows(rows);
 }
 
 export async function getArticleTags(articleId: number) {
@@ -152,7 +184,7 @@ export async function getArticleTags(articleId: number) {
 }
 
 export async function getRelatedArticles(categoryId: number, excludeId: number, limit = 4) {
-  return baseQuery()
+  const rows = await baseQuery()
     .where(
       and(
         eq(articles.status, "published"),
@@ -162,6 +194,7 @@ export async function getRelatedArticles(categoryId: number, excludeId: number, 
     )
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
+  return translateCardRows(rows);
 }
 
 export async function incrementViewCount(articleId: number) {
@@ -173,7 +206,7 @@ export async function incrementViewCount(articleId: number) {
 
 export async function searchArticles(query: string, limit = 20) {
   const like_ = `%${query}%`;
-  return baseQuery()
+  const rows = await baseQuery()
     .where(
       and(
         eq(articles.status, "published"),
@@ -182,20 +215,23 @@ export async function searchArticles(query: string, limit = 20) {
     )
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
+  return translateCardRows(rows);
 }
 
 export async function getVideoArticles(limit = 8) {
-  return baseQuery()
+  const rows = await baseQuery()
     .where(and(eq(articles.status, "published"), eq(articles.articleType, "video")))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
+  return translateCardRows(rows);
 }
 
 export async function getGalleryArticles(limit = 8) {
-  return baseQuery()
+  const rows = await baseQuery()
     .where(and(eq(articles.status, "published"), eq(articles.articleType, "gallery")))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
+  return translateCardRows(rows);
 }
 
 /* ---------------------------- Admin queries ---------------------------- */

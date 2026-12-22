@@ -3,7 +3,7 @@ import { getSiteSettings } from "@/lib/data/site";
 import { DocPage } from "@/components/public/doc-page";
 import { FacebookIcon, TwitterIcon, YoutubeIcon, LinkedinIcon } from "@/components/public/social-icons";
 
-export const metadata: Metadata = { title: "संपर्क करें" };
+export const metadata: Metadata = { title: "Contact Us" };
 
 export default async function ContactPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
@@ -17,17 +17,17 @@ export default async function ContactPage() {
   ].filter((l) => settings[l.key]);
 
   return (
-    <DocPage title="संपर्क करें" subtitle="हमें सुनकर खुशी होगी।">
+    <DocPage title="Contact Us" subtitle="We'd love to hear from you.">
       <p>
-        समाचार सुझाव, सुधार अनुरोध, प्रतिक्रिया या किसी भी अन्य जानकारी के लिए आप नीचे दिए गए
-        ईमेल पते पर हमसे संपर्क कर सकते हैं:
+        For news tips, correction requests, feedback or anything else, you can reach us at the
+        email address below:
       </p>
       <p>
         <a href={`mailto:${email}`} className="text-brand-600 font-semibold hover:underline">{email}</a>
       </p>
       {links.length > 0 && (
         <>
-          <h2>सोशल मीडिया पर जुड़ें</h2>
+          <h2>Connect on Social Media</h2>
           <div className="flex flex-wrap gap-3 not-prose">
             {links.map(({ key, label, Icon }) => (
               <a

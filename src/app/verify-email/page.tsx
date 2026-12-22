@@ -11,15 +11,15 @@ export default async function VerifyEmailPage({
   const result =
     email && token
       ? await verifyEmail(email, token)
-      : { ok: false as const, error: "अमान्य सत्यापन लिंक" };
+      : { ok: false as const, error: "Invalid verification link" };
 
   return (
-    <AuthShell title="ईमेल सत्यापन">
+    <AuthShell title="Email Verification">
       <p className={result.ok ? "text-green-600" : "text-brand-600"}>
         {result.ok ? result.message : result.error}
       </p>
       <Link href="/login" className="inline-block mt-6 text-brand-600 font-medium hover:underline">
-        लॉगिन पर जाएं →
+        Go to login →
       </Link>
     </AuthShell>
   );

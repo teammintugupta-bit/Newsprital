@@ -102,3 +102,28 @@ export const getCachedArticleTranslation = unstable_cache(
   ["article-translation-v1"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
+
+/**
+ * Lighter-weight sibling of getCachedArticleTranslation for list/card
+ * contexts (homepage, category pages, search, tags, bookmarks, RSS) —
+ * title + excerpt only, no article body. Every native-article listing
+ * anywhere on the site runs its rows through this (see
+ * translateCardRows in src/lib/data/articles.ts) so a reader never sees
+ * a raw Hindi headline, cached per article so the translation API is
+ * only ever hit once per article, not once per page view.
+ */
+export const getCachedCardTranslation = unstable_cache(
+  async (
+    _articleId: number,
+    title: string,
+    excerpt: string | null
+  ): Promise<{ title: string; excerpt: string | null }> => {
+    const [tTitle, tExcerpt] = await Promise.all([
+      translateHiToEn(title, false),
+      excerpt ? translateHiToEn(excerpt, false) : Promise.resolve(null),
+    ]);
+    return { title: tTitle, excerpt: tExcerpt };
+  },
+  ["article-card-translation-v1"],
+  { revalidate: 60 * 60 * 24 * 30 }
+);

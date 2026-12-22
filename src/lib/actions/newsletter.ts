@@ -8,7 +8,7 @@ const schema = z.string().email();
 
 export async function subscribeToNewsletter(email: string) {
   const parsed = schema.safeParse(email);
-  if (!parsed.success) return { ok: false, error: "अमान्य ईमेल" };
+  if (!parsed.success) return { ok: false, error: "Invalid email" };
 
   try {
     await db
@@ -17,6 +17,6 @@ export async function subscribeToNewsletter(email: string) {
       .onDuplicateKeyUpdate({ set: { isActive: true } });
     return { ok: true };
   } catch {
-    return { ok: false, error: "सर्वर त्रुटि" };
+    return { ok: false, error: "Server error" };
   }
 }

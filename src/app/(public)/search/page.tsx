@@ -28,13 +28,13 @@ export default async function SearchPage({
       <div className="flex items-center gap-2 mb-8">
         <Search className="w-6 h-6 text-brand-600" />
         <h1 className="font-display font-bold text-2xl">
-          {query ? <>&ldquo;{query}&rdquo; के लिए खोज परिणाम</> : "समाचार खोजें"}
+          {query ? <>Search results for &ldquo;{query}&rdquo;</> : "Search News"}
         </h1>
       </div>
 
       {query && !hasResults && (
         <p className="text-ink-400 py-10 text-center">
-          कोई परिणाम नहीं मिला। कृपया दूसरे शब्द से खोजें, या थोड़ी देर बाद फिर कोशिश करें।
+          No results found. Try a different search term, or check back again shortly.
         </p>
       )}
 

@@ -10,7 +10,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 /**
- * Shared PWA-install logic used by both the header's "ऐप पाएं" button and
+ * Shared PWA-install logic used by both the header's "Get App" button and
  * the floating InstallPrompt card. The browser dispatches beforeinstallprompt
  * to every listener that registered for it, so each component calling this
  * hook gets its own independent copy of the event — no cross-component

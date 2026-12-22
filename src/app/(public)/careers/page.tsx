@@ -2,23 +2,24 @@ import type { Metadata } from "next";
 import { getSiteSettings } from "@/lib/data/site";
 import { DocPage } from "@/components/public/doc-page";
 
-export const metadata: Metadata = { title: "करियर" };
+export const metadata: Metadata = { title: "Careers" };
 
 export default async function CareersPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
   const email = settings.contact_email || "contact@hindisamachar.xyz";
 
   return (
-    <DocPage title="करियर" subtitle="हमारी टीम के साथ जुड़ें।">
+    <DocPage title="Careers" subtitle="Join our team.">
       <p>
-        हिंदी समाचार एक बढ़ता हुआ डिजिटल समाचार मंच है। अभी हमारे पास कोई निश्चित रिक्ति सूचीबद्ध नहीं है,
-        लेकिन हम हमेशा प्रतिभाशाली रिपोर्टर, संपादक और कंटेंट क्रिएटर्स से जुड़ने के लिए उत्सुक रहते हैं।
+        Inglobe News is a growing digital news platform. We don&apos;t have any specific openings
+        listed right now, but we&apos;re always keen to connect with talented reporters, editors and
+        content creators.
       </p>
       <p>
-        यदि आप हिंदी पत्रकारिता में रुचि रखते हैं और हमारे साथ काम करना चाहते हैं, तो अपना परिचय और
-        कार्य-नमूना (यदि कोई हो) साथ लेकर{" "}
-        <a href={`mailto:${email}`} className="text-brand-600 font-semibold hover:underline">{email}</a> पर
-        लिखें। हम उपयुक्त अवसर उपलब्ध होने पर आपसे संपर्क करेंगे।
+        If journalism interests you and you&apos;d like to work with us, write to{" "}
+        <a href={`mailto:${email}`} className="text-brand-600 font-semibold hover:underline">{email}</a>{" "}
+        with a brief introduction and a work sample, if you have one. We&apos;ll reach out when a
+        suitable opening comes up.
       </p>
     </DocPage>
   );

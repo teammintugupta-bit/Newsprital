@@ -23,7 +23,7 @@ function ResetForm() {
   }
 
   return (
-    <AuthShell title="नया पासवर्ड सेट करें">
+    <AuthShell title="Set a New Password">
       <form onSubmit={handleSubmit} className="space-y-4">
         <input
           type="password"
@@ -31,7 +31,7 @@ function ResetForm() {
           minLength={8}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="नया पासवर्ड"
+          placeholder="New password"
           className="w-full px-4 py-2.5 rounded-lg border border-ink-200 dark:border-ink-700 dark:bg-ink-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         {message && (
@@ -41,7 +41,7 @@ function ResetForm() {
           disabled={loading}
           className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg disabled:opacity-60"
         >
-          {loading ? "सहेजा जा रहा है..." : "पासवर्ड बदलें"}
+          {loading ? "Saving..." : "Change Password"}
         </button>
       </form>
     </AuthShell>

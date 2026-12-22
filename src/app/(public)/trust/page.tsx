@@ -4,49 +4,49 @@ import { getSiteSettings } from "@/lib/data/site";
 import { DocPage } from "@/components/public/doc-page";
 import { ShieldCheck, BadgeCheck, FileCheck2, UserCheck } from "lucide-react";
 
-export const metadata: Metadata = { title: "विश्वसनीयता व मानक" };
+export const metadata: Metadata = { title: "Trust & Standards" };
 
 export default async function TrustPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
   const email = settings.contact_email || "contact@hindisamachar.xyz";
-  const authorName = settings.author_name || "रामकुमार गुप्ता";
+  const authorName = settings.author_name || "Ramkumar Gupta";
 
   const badges = [
     {
       icon: ShieldCheck,
-      title: "HTTPS से सुरक्षित",
-      desc: "यह पूरी साइट एन्क्रिप्टेड कनेक्शन (HTTPS) पर चलती है — आपके ब्राउज़र के एड्रेस बार में लॉक आइकन देखें।",
+      title: "Secured with HTTPS",
+      desc: "This entire site runs on an encrypted connection (HTTPS) — look for the lock icon in your browser's address bar.",
     },
     {
       icon: UserCheck,
-      title: "सार्वजनिक स्वामित्व",
-      desc: "इस साइट का स्वामी/संस्थापक नाम व सोशल प्रोफ़ाइल सार्वजनिक रूप से दर्शाए गए हैं, गुमनाम नहीं।",
+      title: "Public Ownership",
+      desc: "This site's owner/founder name and social profiles are publicly shown, not anonymous.",
       href: "/about",
-      linkLabel: "लेखक/स्वामी प्रोफ़ाइल देखें →",
+      linkLabel: "View author/owner profile →",
     },
     {
       icon: FileCheck2,
-      title: "सुधार नीति",
-      desc: "कोई भी तथ्यात्मक त्रुटि सामने आने पर उसे सुधारने और सूचित करने की स्पष्ट, सार्वजनिक प्रक्रिया है।",
+      title: "Corrections Policy",
+      desc: "There is a clear, public process for correcting and disclosing any factual error that comes to light.",
       href: "/corrections",
-      linkLabel: "सुधार नीति पढ़ें →",
+      linkLabel: "Read the corrections policy →",
     },
     {
       icon: BadgeCheck,
-      title: "स्रोत की जानकारी",
-      desc: "सिंडिकेटेड/बाहरी समाचार आइटम पर उनके मूल स्रोत (जैसे BBC हिंदी, अमर उजाला) का नाम स्पष्ट रूप से दिखाया जाता है।",
+      title: "Source Attribution",
+      desc: "Syndicated/external news items clearly display the name of their original source (such as BBC News or NDTV).",
     },
   ];
 
   return (
     <DocPage
-      title="विश्वसनीयता व मानक"
-      subtitle="हम क्या करते हैं, यह स्पष्ट रूप से बताना — बजाय किसी अस्पष्ट दावे के।"
+      title="Trust & Standards"
+      subtitle="Stating clearly what we do — rather than making a vague claim."
     >
       <p>
-        इंटरनेट पर कई साइटें भरोसा दिलाने के लिए बैज या प्रमाणन चिह्न दिखाती हैं जिनकी असल में कोई पुष्टि
-        नहीं होती। हम इसके बजाय यह बताना बेहतर समझते हैं कि इस साइट पर वास्तव में क्या मौजूद है — ताकि आप
-        खुद जाँच सकें।
+        Many sites on the internet display badges or certification marks to build trust that
+        aren&apos;t actually verified. We think it&apos;s better to simply state what actually exists
+        on this site — so you can check for yourself.
       </p>
 
       <div className="grid sm:grid-cols-2 gap-4 not-prose my-6">
@@ -66,23 +66,25 @@ export default async function TrustPage() {
         ))}
       </div>
 
-      <h2>संपादकीय स्वतंत्रता</h2>
+      <h2>Editorial Independence</h2>
       <p>
-        हमारी संपादकीय टीम विज्ञापन या किसी बाहरी प्रभाव से स्वतंत्र होकर समाचार का चयन व प्रकाशन करती है।
-        लेख पर &ldquo;{authorName}&rdquo; या संबंधित लेखक का नाम स्पष्ट रूप से दर्शाया जाता है।
+        Our editorial team selects and publishes news independent of advertising or any outside
+        influence. Articles clearly display the name &ldquo;{authorName}&rdquo; or the relevant
+        author&apos;s name.
       </p>
 
-      <h2>हम अभी क्या नहीं कहते</h2>
+      <h2>What We Don&apos;t Claim, Right Now</h2>
       <p>
-        हम किसी सरकारी निकाय, प्रेस काउंसिल या तीसरे पक्ष की एजेंसी से औपचारिक पंजीकरण/प्रत्यायन (जैसे
-        &ldquo;सरकार-प्रमाणित&rdquo; या किसी विशेष संस्था का आधिकारिक बैज) होने का दावा नहीं करते, जब तक वह वास्तव में
-        पूरा न हो जाए। जैसे ही कोई ऐसा वास्तविक पंजीकरण पूरा होगा, हम उसे यहाँ स्पष्ट रूप से अपडेट करेंगे।
+        We do not claim to hold any formal registration or accreditation (such as &ldquo;government
+        certified&rdquo; or an official badge from any specific body) from a government body, press
+        council, or third-party agency, unless it has actually been completed. As soon as any such
+        genuine registration is completed, we will clearly update this page.
       </p>
 
-      <h2>सवाल या शिकायत?</h2>
+      <h2>Questions or Complaints?</h2>
       <p>
-        किसी भी लेख, नीति या इस पेज से जुड़े सवाल के लिए हमें{" "}
-        <a href={`mailto:${email}`} className="text-brand-600 font-semibold hover:underline">{email}</a> पर लिखें।
+        For any question about an article, policy, or this page, write to us at{" "}
+        <a href={`mailto:${email}`} className="text-brand-600 font-semibold hover:underline">{email}</a>.
       </p>
     </DocPage>
   );

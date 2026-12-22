@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth/config";
 import { getBookmarkedArticles } from "@/lib/data/articles";
 import { ArticleCard } from "@/components/public/article-card";
 
-export const metadata: Metadata = { title: "सहेजे गए लेख" };
+export const metadata: Metadata = { title: "Saved Articles" };
 
 export default async function BookmarksPage() {
   const session = await auth();
@@ -15,10 +15,10 @@ export default async function BookmarksPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
-      <h1 className="font-display font-extrabold text-3xl text-ink-900 dark:text-white mb-8">सहेजे गए लेख</h1>
+      <h1 className="font-display font-extrabold text-3xl text-ink-900 dark:text-white mb-8">Saved Articles</h1>
       {items.length === 0 ? (
         <p className="text-ink-400 py-20 text-center">
-          आपने अभी तक कोई लेख नहीं सहेजा है। किसी भी लेख पर &quot;सहेजें&quot; बटन दबाकर उसे यहाँ जोड़ें।
+          You haven&apos;t saved any articles yet. Press the &quot;Save&quot; button on any article to add it here.
         </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

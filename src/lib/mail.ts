@@ -31,18 +31,18 @@ export async function sendMail(opts: { to: string; subject: string; html: string
 
 export function verificationEmailHtml(name: string, link: string) {
   return `<div style="font-family:sans-serif;max-width:480px;margin:auto">
-    <h2>नमस्ते ${name},</h2>
-    <p>अपना ईमेल सत्यापित करने के लिए नीचे दिए गए बटन पर क्लिक करें:</p>
-    <a href="${link}" style="background:#B91C1C;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block">ईमेल सत्यापित करें</a>
-    <p style="color:#666;font-size:13px;margin-top:20px">यदि बटन काम न करे तो यह लिंक खोलें: ${link}</p>
+    <h2>Hi ${name},</h2>
+    <p>Click the button below to verify your email:</p>
+    <a href="${link}" style="background:#B91C1C;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block">Verify Email</a>
+    <p style="color:#666;font-size:13px;margin-top:20px">If the button doesn't work, open this link: ${link}</p>
   </div>`;
 }
 
 export function resetPasswordEmailHtml(name: string, link: string) {
   return `<div style="font-family:sans-serif;max-width:480px;margin:auto">
-    <h2>नमस्ते ${name},</h2>
-    <p>आपने पासवर्ड रीसेट करने का अनुरोध किया है। नीचे दिए गए बटन पर क्लिक करें (यह लिंक 1 घंटे में समाप्त हो जाएगा):</p>
-    <a href="${link}" style="background:#B91C1C;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block">पासवर्ड रीसेट करें</a>
-    <p style="color:#666;font-size:13px;margin-top:20px">यदि आपने यह अनुरोध नहीं किया है, तो इस ईमेल को अनदेखा करें।</p>
+    <h2>Hi ${name},</h2>
+    <p>You requested a password reset. Click the button below (this link expires in 1 hour):</p>
+    <a href="${link}" style="background:#B91C1C;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block">Reset Password</a>
+    <p style="color:#666;font-size:13px;margin-top:20px">If you did not request this, please ignore this email.</p>
   </div>`;
 }

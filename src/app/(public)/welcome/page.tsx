@@ -15,48 +15,48 @@ import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { StatCounter } from "@/components/public/stat-counter";
 
 export const metadata: Metadata = {
-  title: "हिंदी समाचार — भरोसेमंद हिंदी न्यूज़ प्लेटफ़ॉर्म",
+  title: "Inglobe News — A Trustworthy News Platform",
   description:
-    "राजनीति, व्यापार, खेल, मनोरंजन, तकनीक और जीवनशैली — हिंदी भाषी पाठकों के लिए सबसे ताज़ा और भरोसेमंद खबरें, एक ही जगह।",
+    "Politics, business, sports, entertainment, technology and lifestyle — the freshest, most trustworthy news, all in one place.",
 };
 
 // A standalone promotional/pitch page for the brand itself — distinct from
 // the live news homepage (which is article-listing-first). This is meant
 // to be shared on its own (social bios, partner outreach, etc.) to
-// introduce हिंदी समाचार as a platform, with real, live counts rather than
+// introduce Inglobe News as a platform, with real, live counts rather than
 // invented numbers.
 export const revalidate = 300;
 
 const FEATURES = [
   {
     icon: Zap,
-    title: "हर मिनट ताज़ा खबरें",
-    desc: "ब्रेकिंग न्यूज़ और नई खबरें लगातार अपडेट होती हैं — कभी पुरानी जानकारी नहीं।",
+    title: "Fresh News, Every Minute",
+    desc: "Breaking news and new stories update continuously — never stale information.",
   },
   {
     icon: LayoutGrid,
-    title: "हर विषय पर कवरेज",
-    desc: "राजनीति, व्यापार, खेल, मनोरंजन, तकनीक, शिक्षा, स्वास्थ्य और जीवनशैली — एक ही जगह।",
+    title: "Coverage on Every Topic",
+    desc: "Politics, business, sports, entertainment, technology, education, health and lifestyle — all in one place.",
   },
   {
     icon: ShieldCheck,
-    title: "सटीकता और पारदर्शिता",
-    desc: "हर खबर की जाँच और सत्यापन के साथ प्रकाशन, पाठकों के भरोसे को सर्वोपरि मानते हुए।",
+    title: "Accuracy and Transparency",
+    desc: "Every story is checked and verified before publishing, putting readers' trust above everything else.",
   },
   {
     icon: Smartphone,
-    title: "मोबाइल-फ्रेंडली अनुभव",
-    desc: "फोन, टैबलेट या डेस्कटॉप — हर डिवाइस पर तेज़ और सहज पढ़ने का अनुभव।",
+    title: "A Mobile-Friendly Experience",
+    desc: "Phone, tablet or desktop — a fast, seamless reading experience on every device.",
   },
   {
     icon: Globe2,
-    title: "राष्ट्रीय और राज्यवार खबरें",
-    desc: "देश भर की बड़ी खबरों के साथ-साथ आपके अपने राज्य की स्थानीय खबरें भी।",
+    title: "National and State-Wise News",
+    desc: "The biggest stories from across the country, alongside local news from your own state.",
   },
   {
     icon: Newspaper,
-    title: "मुफ़्त और खुला",
-    desc: "कोई पेवॉल नहीं — हिंदी समाचार हर पाठक के लिए पूरी तरह मुफ़्त उपलब्ध है।",
+    title: "Free and Open",
+    desc: "No paywall — Inglobe News is available completely free to every reader.",
   },
 ];
 
@@ -69,10 +69,10 @@ export default async function WelcomePage() {
   const email = settings.contact_email || "contact@hindisamachar.xyz";
 
   const statItems = [
-    { target: stats.publishedArticles, suffix: "+", label: "प्रकाशित खबरें" },
-    { target: stats.categories, suffix: "+", label: "श्रेणियाँ" },
-    { target: stats.states, suffix: "+", label: "राज्य कवर" },
-    { target: null, display: "24/7", label: "लाइव अपडेट" },
+    { target: stats.publishedArticles, suffix: "+", label: "Published Stories" },
+    { target: stats.categories, suffix: "+", label: "Categories" },
+    { target: stats.states, suffix: "+", label: "States Covered" },
+    { target: null, display: "24/7", label: "Live Updates" },
   ] as const;
 
   return (
@@ -81,17 +81,17 @@ export default async function WelcomePage() {
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 to-white dark:from-ink-900 dark:to-ink-950 px-4 py-16 sm:py-24 text-center">
         <ScrollReveal>
           <p className="inline-block px-4 py-1.5 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-sm font-semibold mb-6">
-            हिंदी भाषी पाठकों की पहली पसंद
+            The first choice for news readers
           </p>
         </ScrollReveal>
         <ScrollReveal delay={0.1}>
           <h1 className="font-display font-extrabold text-4xl sm:text-6xl text-ink-900 dark:text-white leading-tight max-w-4xl mx-auto">
-            सच्ची खबर, <span className="text-brand-600">सही समय पर</span>
+            True News, <span className="text-brand-600">On Time</span>
           </h1>
         </ScrollReveal>
         <ScrollReveal delay={0.2}>
           <p className="mt-6 text-lg text-ink-500 dark:text-ink-400 max-w-2xl mx-auto leading-relaxed">
-            राजनीति, व्यापार, खेल, मनोरंजन, तकनीक और जीवनशैली — हर विषय की भरोसेमंद और ताज़ा खबरें, हिंदी में, एक ही जगह।
+            Politics, business, sports, entertainment, technology and lifestyle — trustworthy, up-to-the-minute news on every topic, all in one place.
           </p>
         </ScrollReveal>
         <ScrollReveal delay={0.3}>
@@ -100,13 +100,13 @@ export default async function WelcomePage() {
               href="/"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 transition-colors shadow-lg shadow-brand-600/20"
             >
-              अभी पढ़ें <ArrowRight className="w-4 h-4" />
+              Start Reading <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/advertise"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-ink-200 dark:border-ink-700 text-ink-700 dark:text-ink-200 font-semibold hover:bg-ink-50 dark:hover:bg-ink-900 transition-colors"
             >
-              <Megaphone className="w-4 h-4" /> विज्ञापन दें
+              <Megaphone className="w-4 h-4" /> Advertise With Us
             </Link>
           </div>
         </ScrollReveal>
@@ -134,10 +134,10 @@ export default async function WelcomePage() {
       <section className="max-w-6xl mx-auto px-4 py-16 sm:py-20">
         <ScrollReveal>
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-ink-900 dark:text-white text-center mb-3">
-            हिंदी समाचार क्यों?
+            Why Inglobe News?
           </h2>
           <p className="text-ink-500 dark:text-ink-400 text-center max-w-xl mx-auto mb-12">
-            एक ऐसा मंच जो गति, भरोसे और व्यापक कवरेज को एक साथ लाता है।
+            A platform that brings speed, trust and broad coverage together.
           </p>
         </ScrollReveal>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -160,7 +160,7 @@ export default async function WelcomePage() {
         <section className="bg-ink-50/60 dark:bg-ink-900/40 border-y border-ink-100 dark:border-ink-800">
           <div className="max-w-5xl mx-auto px-4 py-14 text-center">
             <ScrollReveal>
-              <h2 className="font-display font-bold text-2xl text-ink-900 dark:text-white mb-8">हमारी श्रेणियाँ</h2>
+              <h2 className="font-display font-bold text-2xl text-ink-900 dark:text-white mb-8">Our Categories</h2>
             </ScrollReveal>
             <div className="flex flex-wrap justify-center gap-3">
               {categories.map((c, i) => (
@@ -169,7 +169,7 @@ export default async function WelcomePage() {
                     href={`/category/${c.slug}`}
                     className="px-5 py-2.5 rounded-full bg-white dark:bg-ink-800 border border-ink-200 dark:border-ink-700 text-ink-700 dark:text-ink-200 text-sm font-medium hover:border-brand-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                   >
-                    {c.nameHi}
+                    {c.nameEn}
                   </Link>
                 </ScrollReveal>
               ))}
@@ -182,17 +182,17 @@ export default async function WelcomePage() {
       <section className="max-w-4xl mx-auto px-4 py-16 sm:py-20 text-center">
         <ScrollReveal>
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-ink-900 dark:text-white mb-3">
-            आज ही जुड़ें
+            Join Us Today
           </h2>
           <p className="text-ink-500 dark:text-ink-400 mb-8 max-w-xl mx-auto">
-            सबसे ताज़ा हिंदी खबरों के लिए अभी पढ़ना शुरू करें, या अपने ब्रांड को हिंदी भाषी पाठकों तक पहुँचाने के लिए हमसे संपर्क करें।
+            Start reading now for the freshest news, or get in touch with us to put your brand in front of our readers.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 transition-colors"
             >
-              होमपेज पर जाएं <ArrowRight className="w-4 h-4" />
+              Go to Homepage <ArrowRight className="w-4 h-4" />
             </Link>
             <a
               href={`mailto:${email}`}

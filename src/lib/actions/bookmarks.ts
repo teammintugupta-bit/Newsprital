@@ -13,7 +13,7 @@ export async function toggleBookmark(articleId: number, articlePath?: string): P
   const session = await auth();
   const rawId = (session?.user as { id?: string } | undefined)?.id;
   const userId = rawId ? Number(rawId) : null;
-  if (!userId) return { ok: false, error: "लॉगिन आवश्यक है" };
+  if (!userId) return { ok: false, error: "Login required" };
 
   const [existing] = await db
     .select({ articleId: bookmarks.articleId })

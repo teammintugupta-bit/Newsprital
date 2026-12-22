@@ -1,32 +1,32 @@
 import type { Metadata } from "next";
 import { DocPage } from "@/components/public/doc-page";
 
-export const metadata: Metadata = { title: "नियम व शर्तें" };
+export const metadata: Metadata = { title: "Terms & Conditions" };
 
 export default function TermsPage() {
   return (
-    <DocPage title="नियम व शर्तें">
-      <p>हिंदी समाचार का उपयोग करके, आप निम्नलिखित शर्तों से सहमत होते हैं।</p>
-      <h2>सामग्री का उपयोग</h2>
+    <DocPage title="Terms & Conditions">
+      <p>By using Inglobe News, you agree to the following terms.</p>
+      <h2>Use of Content</h2>
       <p>
-        इस वेबसाइट पर प्रकाशित मूल लेख केवल व्यक्तिगत, गैर-व्यावसायिक उपयोग के लिए हैं। बिना लिखित
-        अनुमति के किसी भी सामग्री का पुनः प्रकाशन या व्यावसायिक उपयोग न करें।
+        Original articles published on this website are for personal, non-commercial use only. Do
+        not republish or commercially use any content without written permission.
       </p>
-      <h2>बाहरी स्रोत से सामग्री</h2>
+      <h2>Content from External Sources</h2>
       <p>
-        कुछ अनुभागों में दिखाई गई खबरें सार्वजनिक RSS फ़ीड के माध्यम से अन्य समाचार संस्थानों से
-        सिंडिकेट की जाती हैं और हमेशा मूल स्रोत के नाम व लिंक के साथ दिखाई जाती हैं। इन खबरों का
-        कॉपीराइट संबंधित मूल प्रकाशक के पास सुरक्षित रहता है।
+        News shown in some sections is syndicated from other news organisations via public RSS
+        feeds and is always shown with the name and link of the original source. Copyright in this
+        news remains with the respective original publisher.
       </p>
-      <h2>खाता जिम्मेदारी</h2>
-      <p>यदि आप इस साइट पर खाता बनाते हैं, तो अपने लॉगिन विवरण को सुरक्षित रखना आपकी ज़िम्मेदारी है।</p>
-      <h2>दायित्व की सीमा</h2>
+      <h2>Account Responsibility</h2>
+      <p>If you create an account on this site, it is your responsibility to keep your login details secure.</p>
+      <h2>Limitation of Liability</h2>
       <p>
-        हम सटीक जानकारी देने का प्रयास करते हैं, लेकिन किसी भी त्रुटि, चूक या तीसरे पक्ष के स्रोत से
-        प्राप्त जानकारी के लिए उत्तरदायी नहीं हैं।
+        We strive to provide accurate information, but we are not liable for any errors, omissions,
+        or information obtained from third-party sources.
       </p>
-      <h2>परिवर्तन</h2>
-      <p>हम समय-समय पर इन शर्तों को अपडेट कर सकते हैं। अद्यतन संस्करण इसी पृष्ठ पर उपलब्ध रहेगा।</p>
+      <h2>Changes</h2>
+      <p>We may update these terms from time to time. The updated version will be available on this same page.</p>
     </DocPage>
   );
 }

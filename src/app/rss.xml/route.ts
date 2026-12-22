@@ -24,10 +24,10 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
-  <title>हिंदी समाचार</title>
+  <title>Inglobe News</title>
   <link>${base}</link>
-  <description>सच्ची खबर, सही समय पर</description>
-  <language>hi</language>
+  <description>True news, on time</description>
+  <language>en</language>
 ${itemsXml}
 </channel>
 </rss>`;

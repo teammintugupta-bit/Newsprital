@@ -18,14 +18,14 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <AuthShell title="पासवर्ड भूल गए?" subtitle="अपना पंजीकृत ईमेल दर्ज करें">
+    <AuthShell title="Forgot password?" subtitle="Enter your registered email">
       <form onSubmit={handleSubmit} className="space-y-4">
         <input
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="आपका ईमेल पता"
+          placeholder="Your email address"
           className="w-full px-4 py-2.5 rounded-lg border border-ink-200 dark:border-ink-700 dark:bg-ink-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         {message && <p className="text-sm text-ink-600 dark:text-ink-300">{message}</p>}
@@ -33,11 +33,11 @@ export default function ForgotPasswordPage() {
           disabled={loading}
           className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg disabled:opacity-60"
         >
-          {loading ? "भेजा जा रहा है..." : "रीसेट लिंक भेजें"}
+          {loading ? "Sending..." : "Send Reset Link"}
         </button>
       </form>
       <p className="text-center text-sm text-ink-500 mt-6">
-        <Link href="/login" className="text-brand-600 font-medium hover:underline">लॉगिन पर वापस जाएं</Link>
+        <Link href="/login" className="text-brand-600 font-medium hover:underline">Back to login</Link>
       </p>
     </AuthShell>
   );

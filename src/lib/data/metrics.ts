@@ -59,7 +59,7 @@ export type ExternalStatItem = {
   clickCount: number;
 };
 
-/** All-time leaderboard by clicks — "सबसे ज्यादा देखी गई" (most visited). */
+/** All-time leaderboard by clicks ("Most Visited"). */
 export async function getMostVisitedExternal(limit = 8): Promise<ExternalStatItem[]> {
   return db
     .select({
@@ -78,7 +78,7 @@ export async function getMostVisitedExternal(limit = 8): Promise<ExternalStatIte
     .limit(limit);
 }
 
-/** Clicked recently AND ranked by clicks — "सबसे वायरल" (most viral): a
+/** Clicked recently AND ranked by clicks ("Most Viral"): a
  * narrower, time-boxed version of the leaderboard above so it reflects
  * what's hot right now rather than an all-time standings table. */
 export async function getMostViralExternal(limit = 8, windowHours = 48): Promise<ExternalStatItem[]> {

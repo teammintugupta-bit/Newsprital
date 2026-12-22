@@ -24,7 +24,7 @@ function LoginForm() {
     });
     setLoading(false);
     if (res?.error) {
-      setError("ईमेल या पासवर्ड गलत है");
+      setError("Incorrect email or password");
       return;
     }
     router.push(params.get("callbackUrl") ?? "/");
@@ -32,10 +32,10 @@ function LoginForm() {
   }
 
   return (
-    <AuthShell title="लॉगिन करें" subtitle="अपने खाते में प्रवेश करें">
+    <AuthShell title="Log In" subtitle="Sign in to your account">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="text-sm font-medium text-ink-700 dark:text-ink-300">ईमेल</label>
+          <label className="text-sm font-medium text-ink-700 dark:text-ink-300">Email</label>
           <input
             type="email"
             required
@@ -45,7 +45,7 @@ function LoginForm() {
           />
         </div>
         <div>
-          <label className="text-sm font-medium text-ink-700 dark:text-ink-300">पासवर्ड</label>
+          <label className="text-sm font-medium text-ink-700 dark:text-ink-300">Password</label>
           <input
             type="password"
             required
@@ -56,13 +56,13 @@ function LoginForm() {
         </div>
         {error && <p className="text-sm text-brand-600">{error}</p>}
         <div className="flex justify-end">
-          <Link href="/forgot-password" className="text-sm text-brand-600 hover:underline">पासवर्ड भूल गए?</Link>
+          <Link href="/forgot-password" className="text-sm text-brand-600 hover:underline">Forgot password?</Link>
         </div>
         <button
           disabled={loading}
           className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-60"
         >
-          {loading ? "लॉगिन हो रहा है..." : "लॉगिन करें"}
+          {loading ? "Logging in..." : "Log In"}
         </button>
       </form>
     </AuthShell>

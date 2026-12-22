@@ -9,6 +9,7 @@ import slugify from "slugify";
 import { nanoid } from "nanoid";
 import type { RoleSlug } from "@/lib/auth/permissions";
 import { sendBreakingNewsPush } from "@/lib/push";
+import { translateHiToEn } from "@/lib/translate";
 
 // Fires a push notification the moment a breaking article goes live for the
 // first time. Awaited (not fire-and-forget) at every call site below: on
@@ -16,13 +17,18 @@ import { sendBreakingNewsPush } from "@/lib/push";
 // returns, which would cut an un-awaited background send off mid-flight.
 // Errors are still swallowed here (sendBreakingNewsPush already handles
 // per-subscriber failures internally) so a push problem never fails the
-// actual publish.
-async function notifyIfBreaking(opts: { isBreaking: boolean; becamePublished: boolean; title: string; slug: string; excerpt?: string | null }) {
+// actual publish. Native (Hindi-authored) titles/excerpts are translated
+// on the fly here, same as every other reader-facing surface on the site —
+// subscribers only ever see English push copy.
+async function notifyIfBreaking(opts: { isBreaking: boolean; becamePublished: boolean; title: string; slug: string; excerpt?: string | null; language?: string }) {
   if (!opts.isBreaking || !opts.becamePublished) return;
   try {
+    const isEnglish = opts.language === "en";
+    const title = isEnglish ? opts.title : await translateHiToEn(opts.title, false);
+    const excerpt = opts.excerpt ? (isEnglish ? opts.excerpt : await translateHiToEn(opts.excerpt, false)) : null;
     await sendBreakingNewsPush({
-      title: "ब्रेकिंग न्यूज़: " + opts.title,
-      body: opts.excerpt || "पूरी खबर पढ़ने के लिए टैप करें",
+      title: "Breaking News: " + title,
+      body: excerpt || "Tap to read the full story",
       url: `${process.env.APP_URL ?? ""}/article/${opts.slug}`,
     });
   } catch (err) {

@@ -11,19 +11,19 @@ export type ActionResult = { ok: true; message?: string } | { ok: false; error: 
 
 // Public self-registration (registerUser) has been removed on purpose —
 // the site owner now grants access directly (Admin → Users & Roles →
-// "नया उपयोगकर्ता जोड़ें", see src/lib/actions/users.ts#adminCreateUser)
+// "Add New User", see src/lib/actions/users.ts#adminCreateUser)
 // rather than letting anyone sign themselves up.
 
 export async function verifyEmail(email: string, token: string): Promise<ActionResult> {
   const [user] = await db.select().from(users).where(eq(users.email, email.toLowerCase())).limit(1);
   if (!user || user.emailVerificationToken !== token) {
-    return { ok: false, error: "सत्यापन लिंक अमान्य या समाप्त हो चुका है" };
+    return { ok: false, error: "The verification link is invalid or has expired" };
   }
   await db
     .update(users)
     .set({ emailVerifiedAt: new Date(), emailVerificationToken: null })
     .where(eq(users.id, user.id));
-  return { ok: true, message: "ईमेल सफलतापूर्वक सत्यापित हो गया" };
+  return { ok: true, message: "Your email has been verified successfully" };
 }
 
 export async function requestPasswordReset(email: string): Promise<ActionResult> {
@@ -41,11 +41,11 @@ export async function requestPasswordReset(email: string): Promise<ActionResult>
     const link = `${process.env.APP_URL}/reset-password?token=${token}&email=${encodeURIComponent(normalizedEmail)}`;
     await sendMail({
       to: normalizedEmail,
-      subject: "पासवर्ड रीसेट करें — हिंदी समाचार",
+      subject: "Reset your password — Inglobe News",
       html: resetPasswordEmailHtml(user.name, link),
     });
   }
-  return { ok: true, message: "यदि यह ईमेल पंजीकृत है, तो रीसेट लिंक भेज दिया गया है" };
+  return { ok: true, message: "If this email is registered, a reset link has been sent" };
 }
 
 export async function resetPassword(
@@ -54,7 +54,7 @@ export async function resetPassword(
   newPassword: string
 ): Promise<ActionResult> {
   if (newPassword.length < 8) {
-    return { ok: false, error: "पासवर्ड कम से कम 8 अक्षर का होना चाहिए" };
+    return { ok: false, error: "Password must be at least 8 characters long" };
   }
   const [user] = await db.select().from(users).where(eq(users.email, email.toLowerCase())).limit(1);
   if (
@@ -63,12 +63,12 @@ export async function resetPassword(
     !user.passwordResetExpiresAt ||
     user.passwordResetExpiresAt < new Date()
   ) {
-    return { ok: false, error: "रीसेट लिंक अमान्य या समाप्त हो चुका है" };
+    return { ok: false, error: "The reset link is invalid or has expired" };
   }
   const hashed = await bcrypt.hash(newPassword, 10);
   await db
     .update(users)
     .set({ password: hashed, passwordResetToken: null, passwordResetExpiresAt: null })
     .where(eq(users.id, user.id));
-  return { ok: true, message: "पासवर्ड सफलतापूर्वक बदल दिया गया" };
+  return { ok: true, message: "Your password has been changed successfully" };
 }

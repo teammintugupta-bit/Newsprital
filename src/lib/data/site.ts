@@ -16,7 +16,7 @@ export async function getStateCategories() {
     .select()
     .from(categories)
     .where(and(eq(categories.type, "state"), eq(categories.isActive, true)))
-    .orderBy(asc(categories.nameHi));
+    .orderBy(asc(categories.nameEn));
 }
 
 export async function getSiteSettings() {

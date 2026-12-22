@@ -1,7 +1,7 @@
 {
-  "name": "हिंदी समाचार — सच्ची खबर, सही समय पर",
-  "short_name": "हिंदी समाचार",
-  "description": "ताज़ा और विश्वसनीय हिंदी समाचार — राजनीति, व्यापार, खेल, मनोरंजन, तकनीक और अधिक।",
+  "name": "Inglobe News — True News, On Time",
+  "short_name": "Inglobe News",
+  "description": "Fresh, trustworthy news — politics, business, sports, entertainment, technology and more.",
   "start_url": "/?source=pwa",
   "id": "/",
   "scope": "/",
@@ -9,7 +9,7 @@
   "orientation": "portrait-primary",
   "background_color": "#09090b",
   "theme_color": "#b91c1c",
-  "lang": "hi",
+  "lang": "en",
   "dir": "ltr",
   "categories": ["news"],
   "icons": [
@@ -34,12 +34,12 @@
   ],
   "shortcuts": [
     {
-      "name": "आज का राशिफल",
+      "name": "Today's Horoscope",
       "url": "/horoscope",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "फोटो गैलरी",
+      "name": "Photo Gallery",
       "url": "/gallery",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }
