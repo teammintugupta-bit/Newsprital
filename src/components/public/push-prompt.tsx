@@ -71,27 +71,27 @@ export function PushPrompt() {
         <Bell className="w-4 h-4" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-ink-900 dark:text-white">ब्रेकिंग न्यूज़ की सूचनाएं पाएं</p>
-        <p className="text-xs text-ink-500 dark:text-ink-400 mt-0.5">बड़ी खबरें आते ही आपको तुरंत सूचना मिलेगी।</p>
+        <p className="text-sm font-semibold text-ink-900 dark:text-white">Get breaking news alerts</p>
+        <p className="text-xs text-ink-500 dark:text-ink-400 mt-0.5">Get notified the moment a big story breaks.</p>
         <div className="flex gap-2 mt-3">
           <button
             onClick={handleEnable}
             disabled={busy}
             className="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors disabled:opacity-60"
           >
-            {busy ? "..." : "चालू करें"}
+            {busy ? "..." : "Turn on"}
           </button>
           <button
             onClick={handleDismiss}
             className="px-3 py-1.5 rounded-lg text-ink-500 dark:text-ink-400 text-xs font-medium hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
           >
-            बाद में
+            Later
           </button>
         </div>
       </div>
       <button
         onClick={handleDismiss}
-        aria-label="बंद करें"
+        aria-label="Close"
         className="shrink-0 text-ink-400 hover:text-ink-600 dark:hover:text-ink-200"
       >
         <X className="w-4 h-4" />

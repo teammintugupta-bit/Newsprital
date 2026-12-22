@@ -7,7 +7,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <div className="w-full max-w-md">
         <Link href="/" className="block text-center mb-8">
           <span className="font-display font-extrabold text-3xl text-white">
-            हिंदी<span className="text-brand-400">समाचार</span>
+            Inglobe<span className="text-brand-400">News</span>
           </span>
         </Link>
         <div className="bg-white dark:bg-ink-900 rounded-2xl shadow-2xl p-8">

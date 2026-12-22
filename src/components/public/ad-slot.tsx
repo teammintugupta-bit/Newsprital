@@ -10,7 +10,7 @@ export async function AdSlot({ slot, className }: { slot: PlacementSlot; classNa
 
   return (
     <div className={className}>
-      <p className="text-[10px] uppercase tracking-wide text-ink-400 mb-1">विज्ञापन</p>
+      <p className="text-[10px] uppercase tracking-wide text-ink-400 mb-1">Advertisement</p>
       {ad.htmlSnippet ? (
         <div dangerouslySetInnerHTML={{ __html: ad.htmlSnippet }} />
       ) : ad.imageUrl && ad.linkUrl ? (

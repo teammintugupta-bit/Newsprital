@@ -24,8 +24,8 @@ export function NewsletterCta() {
           <Mail className="w-6 h-6" />
         </div>
         <div>
-          <h3 className="font-display font-bold text-xl">रोज़ाना न्यूज़लेटर पाएं</h3>
-          <p className="text-brand-100 text-sm mt-1">सबसे महत्वपूर्ण खबरें सीधे अपने इनबॉक्स में।</p>
+          <h3 className="font-display font-bold text-xl">Get the Daily Newsletter</h3>
+          <p className="text-brand-100 text-sm mt-1">The most important news, straight to your inbox.</p>
         </div>
       </div>
       <form onSubmit={handleSubmit} className="flex w-full md:w-auto gap-2">
@@ -34,18 +34,18 @@ export function NewsletterCta() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="आपका ईमेल पता"
+          placeholder="Your email address"
           className="flex-1 md:w-64 px-4 py-2.5 rounded-full text-ink-900 focus:outline-none focus:ring-2 focus:ring-white"
         />
         <button
           disabled={isPending}
           className="px-5 py-2.5 bg-ink-900 hover:bg-ink-800 rounded-full font-semibold whitespace-nowrap disabled:opacity-60"
         >
-          {isPending ? "..." : "सब्सक्राइब करें"}
+          {isPending ? "..." : "Subscribe"}
         </button>
       </form>
-      {status === "ok" && <p className="text-xs text-green-200 mt-1">सब्सक्रिप्शन सफल रहा!</p>}
-      {status === "error" && <p className="text-xs text-red-200 mt-1">कुछ गलत हुआ, पुनः प्रयास करें।</p>}
+      {status === "ok" && <p className="text-xs text-green-200 mt-1">Subscribed successfully!</p>}
+      {status === "error" && <p className="text-xs text-red-200 mt-1">Something went wrong, please try again.</p>}
     </section>
   );
 }

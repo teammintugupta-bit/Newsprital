@@ -61,7 +61,7 @@ export default async function HomePage() {
       })
   );
 
-  // The homepage blends our own published articles with real, live Hindi
+  // The homepage blends our own published articles with real, live English
   // headlines pulled from public RSS feeds (see src/lib/external-news.ts).
   // Native articles still get a guaranteed slot via the ticker and the
   // category blocks below — they are never hidden just because the
@@ -96,7 +96,7 @@ export default async function HomePage() {
             there, there's nothing additional to show here. */}
         {(useExternalFeed || !hasNativeContent) && (
           <ScrollReveal>
-            <ExternalNewsSection items={latestItems} title="ताज़ा खबरें" accent="#B91C1C" />
+            <ExternalNewsSection items={latestItems} title="Latest News" accent="#B91C1C" />
           </ScrollReveal>
         )}
 
@@ -105,10 +105,10 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
               {useExternalFeed ? (
-                <ExternalNewsSection items={sidebarItems} title="ट्रेंडिंग" accent="#D4A017" />
+                <ExternalNewsSection items={sidebarItems} title="Trending" accent="#D4A017" />
               ) : (
                 <>
-                  <SectionHeading title="ट्रेंडिंग" accent="#D4A017" />
+                  <SectionHeading title="Trending" accent="#D4A017" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {trending.map((a, i) => (
                       <div key={a.slug} className="relative">
@@ -126,7 +126,7 @@ export default async function HomePage() {
               <AdSlot slot="homepage_sidebar" />
               <div className="rounded-xl bg-ink-900 text-white p-5">
                 <div className="flex items-center gap-2 font-display font-bold mb-3">
-                  <Flame className="w-5 h-5 text-brand-500" /> अभी चर्चा में
+                  <Flame className="w-5 h-5 text-brand-500" /> In the News Now
                 </div>
                 <ul className="space-y-3 text-sm">
                   {(useExternalFeed ? externalNews.slice(0, 5) : trending.slice(0, 5)).map((item, i) => (
@@ -161,13 +161,13 @@ export default async function HomePage() {
             until there's real data behind it. */}
         {mostVisited.length > 0 && (
           <ScrollReveal>
-            <ExternalNewsSection items={statsToFeedItems(mostVisited)} title="सबसे ज्यादा देखी गई" accent="#1D4ED8" />
+            <ExternalNewsSection items={statsToFeedItems(mostVisited)} title="Most Visited" accent="#1D4ED8" />
           </ScrollReveal>
         )}
 
         {mostViral.length > 0 && (
           <ScrollReveal>
-            <ExternalNewsSection items={statsToFeedItems(mostViral)} title="सबसे वायरल" accent="#9333EA" />
+            <ExternalNewsSection items={statsToFeedItems(mostViral)} title="Most Viral" accent="#9333EA" />
           </ScrollReveal>
         )}
 
@@ -182,7 +182,7 @@ export default async function HomePage() {
           block && block.items.length > 0 ? (
             <ScrollReveal key={block.section.sectionKey}>
               <SectionHeading
-                title={block.section.title}
+                title={block.items[0].categoryNameEn ?? block.section.title}
                 href={`/category/${(block.section.config as { categorySlug?: string })?.categorySlug}`}
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -196,7 +196,7 @@ export default async function HomePage() {
 
         {editorials.length > 0 && (
           <ScrollReveal>
-            <SectionHeading title="संपादकीय" accent="#9333EA" />
+            <SectionHeading title="Editorials" accent="#9333EA" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {editorials.map((a) => (
                 <ArticleCard key={a.slug} article={a} />

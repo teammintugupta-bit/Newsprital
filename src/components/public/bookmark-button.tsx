@@ -38,7 +38,7 @@ export function BookmarkButton({
       aria-pressed={bookmarked}
     >
       <Bookmark className={`w-4 h-4 ${bookmarked ? "fill-brand-600 text-brand-600" : ""}`} />
-      {bookmarked ? "सहेजा गया" : "सहेजें"}
+      {bookmarked ? "Saved" : "Save"}
     </button>
   );
 }

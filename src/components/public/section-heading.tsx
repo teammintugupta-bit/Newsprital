@@ -18,7 +18,7 @@ export function SectionHeading({
       </div>
       {href && (
         <Link href={href} className="flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline">
-          सभी देखें <ArrowLeft className="w-4 h-4 rotate-180" />
+          See All <ArrowLeft className="w-4 h-4 rotate-180" />
         </Link>
       )}
     </div>

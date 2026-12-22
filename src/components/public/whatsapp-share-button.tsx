@@ -16,7 +16,7 @@ export function WhatsappShareButton({ title, url }: { title: string; url: string
       className="flex items-center gap-1 text-[#25D366] hover:underline"
     >
       <WhatsappIcon className="w-4 h-4" />
-      WhatsApp पर भेजें
+      Share on WhatsApp
     </a>
   );
 }

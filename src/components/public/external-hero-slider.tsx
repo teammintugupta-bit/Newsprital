@@ -101,7 +101,7 @@ export function ExternalHeroSlider({ items }: { items: ExternalNewsItem[] }) {
         {items.map((_, i) => (
           <button
             key={i}
-            aria-label={`स्लाइड ${i + 1}`}
+            aria-label={`Slide ${i + 1}`}
             onClick={() => setActive(i)}
             className={cn(
               "h-1.5 rounded-full transition-all duration-300",

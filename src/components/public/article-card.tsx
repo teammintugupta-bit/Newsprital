@@ -62,7 +62,7 @@ export function ArticleCard({
           )}
           {article.isBreaking && (
             <span className="absolute top-2 right-2 bg-brand-600 text-white text-xs font-bold px-2 py-0.5 rounded">
-              ब्रेकिंग
+              BREAKING
             </span>
           )}
         </div>

@@ -21,5 +21,5 @@ export function VisitorCount() {
 
   if (total === null) return null;
 
-  return <span>कुल पाठक: {total.toLocaleString("hi-IN")}</span>;
+  return <span>Total Readers: {total.toLocaleString("en-IN")}</span>;
 }

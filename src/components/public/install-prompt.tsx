@@ -16,7 +16,7 @@ const PUSH_DISMISSED_KEY = "push_prompt_dismissed";
 // offer on a later page view instead (once push is resolved/dismissed, or
 // immediately in a browser where push isn't a candidate at all).
 //
-// The header also offers an always-visible "ऐप पाएं" button via the same
+// The header also offers an always-visible "Get App" button via the same
 // useInstallPrompt() hook — this card and that button are independent and
 // may both be eligible at once; that's fine, they look and behave
 // differently enough (a dismissible toast vs. a persistent header button)
@@ -67,26 +67,26 @@ export function InstallPrompt() {
         <Download className="w-4 h-4" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-ink-900 dark:text-white">ऐप की तरह इंस्टॉल करें</p>
-        <p className="text-xs text-ink-500 dark:text-ink-400 mt-0.5">होम स्क्रीन से सीधे खोलें, तेज़ी से पढ़ें।</p>
+        <p className="text-sm font-semibold text-ink-900 dark:text-white">Install as an app</p>
+        <p className="text-xs text-ink-500 dark:text-ink-400 mt-0.5">Open it straight from your home screen, read faster.</p>
         <div className="flex gap-2 mt-3">
           <button
             onClick={handleInstall}
             className="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors"
           >
-            इंस्टॉल करें
+            Install
           </button>
           <button
             onClick={handleDismiss}
             className="px-3 py-1.5 rounded-lg text-ink-500 dark:text-ink-400 text-xs font-medium hover:bg-ink-100 dark:hover:bg-ink-800 transition-colors"
           >
-            बाद में
+            Later
           </button>
         </div>
       </div>
       <button
         onClick={handleDismiss}
-        aria-label="बंद करें"
+        aria-label="Close"
         className="shrink-0 text-ink-400 hover:text-ink-600 dark:hover:text-ink-200"
       >
         <X className="w-4 h-4" />

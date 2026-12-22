@@ -46,7 +46,7 @@ export function BreakingTicker({ items }: { items: Item[] }) {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
           </span>
-          ब्रेकिंग न्यूज़
+          Breaking News
         </div>
         <div className="flex-1 overflow-hidden py-2">
           <div ref={trackRef} className="ticker-track gap-10 px-6">
