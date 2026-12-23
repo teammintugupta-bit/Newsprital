@@ -83,6 +83,25 @@ export async function toggleUserActive(userId: number, isActive: boolean) {
   }
 }
 
+// Lets an administrator fix a login directly (wrong password set at
+// creation, forgotten password, etc.) without depending on SMTP being
+// configured — the "Forgot password?" email flow on the login page is the
+// self-service path, but there was previously no admin-side fallback at
+// all if that email never arrives.
+export async function adminResetUserPassword(userId: number, newPassword: string) {
+  try {
+    await requireAdmin();
+    if (typeof newPassword !== "string" || newPassword.length < 8) {
+      return { ok: false as const, error: "Password must be at least 8 characters" };
+    }
+    const hashed = await bcrypt.hash(newPassword, 10);
+    await db.update(users).set({ password: hashed }).where(eq(users.id, userId));
+    return { ok: true as const };
+  } catch {
+    return { ok: false as const, error: "Not authorized or failed" };
+  }
+}
+
 const CONSOLIDATE_KEEP_EMAIL = "admin@hindinews.test";
 const CONSOLIDATE_RETIRE_EMAILS = [
   "superadmin@hindinews.test",

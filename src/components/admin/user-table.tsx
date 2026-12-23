@@ -1,8 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { UserPlus, X } from "lucide-react";
-import { changeUserRole, toggleUserActive, adminCreateUser } from "@/lib/actions/users";
+import { UserPlus, X, KeyRound, Check } from "lucide-react";
+import { changeUserRole, toggleUserActive, adminCreateUser, adminResetUserPassword } from "@/lib/actions/users";
 
 type UserRow = {
   id: number;
@@ -42,6 +42,34 @@ export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[
   const [form, setForm] = useState({ name: "", email: "", password: "", roleId: defaultRoleId });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  // Per-row "reset password" — a direct admin-side fallback since the
+  // "Forgot password?" email flow on /login depends on SMTP being
+  // configured, which isn't guaranteed.
+  const [resetRowId, setResetRowId] = useState<number | null>(null);
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetError, setResetError] = useState("");
+  const [resetSaving, setResetSaving] = useState(false);
+  const [resetDoneId, setResetDoneId] = useState<number | null>(null);
+
+  async function handleResetPassword(userId: number) {
+    setResetError("");
+    if (resetPassword.length < 8) {
+      setResetError("At least 8 characters");
+      return;
+    }
+    setResetSaving(true);
+    const res = await adminResetUserPassword(userId, resetPassword);
+    setResetSaving(false);
+    if (!res.ok) {
+      setResetError(res.error);
+      return;
+    }
+    setResetRowId(null);
+    setResetPassword("");
+    setResetDoneId(userId);
+    setTimeout(() => setResetDoneId((id) => (id === userId ? null : id)), 4000);
+  }
 
   function handleRoleChange(userId: number, roleId: number) {
     setItems((prev) => prev.map((u) => (u.id === userId ? { ...u, roleId } : u)));
@@ -136,6 +164,7 @@ export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[
             <th className="px-4 py-3 font-medium">Role</th>
             <th className="px-4 py-3 font-medium">Status</th>
             <th className="px-4 py-3 font-medium">Joined</th>
+            <th className="px-4 py-3 font-medium">Password</th>
           </tr>
         </thead>
         <tbody>
@@ -166,6 +195,55 @@ export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[
               </td>
               <td className="px-4 py-3 text-ink-400 text-xs">
                 {u.createdAt ? new Date(u.createdAt).toLocaleDateString("en-IN") : "—"}
+              </td>
+              <td className="px-4 py-3">
+                {resetRowId === u.id ? (
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      autoFocus
+                      type="text"
+                      placeholder="New password"
+                      value={resetPassword}
+                      onChange={(e) => setResetPassword(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleResetPassword(u.id)}
+                      className="px-2 py-1 rounded-lg border border-ink-200 text-xs font-mono w-32"
+                    />
+                    <button
+                      disabled={resetSaving}
+                      onClick={() => handleResetPassword(u.id)}
+                      className="px-2 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold disabled:opacity-50"
+                    >
+                      {resetSaving ? "..." : "Set"}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setResetRowId(null);
+                        setResetPassword("");
+                        setResetError("");
+                      }}
+                      className="text-ink-400 hover:text-ink-600"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                    {resetError && <span className="text-xs text-red-600">{resetError}</span>}
+                  </div>
+                ) : resetDoneId === u.id ? (
+                  <span className="flex items-center gap-1 text-xs text-emerald-700 font-medium">
+                    <Check className="w-3.5 h-3.5" /> Updated
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setResetRowId(u.id);
+                      setResetPassword("");
+                      setResetError("");
+                    }}
+                    title="Reset password"
+                    className="flex items-center gap-1 text-xs text-ink-500 hover:text-brand-600"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" /> Reset
+                  </button>
+                )}
               </td>
             </tr>
           ))}
