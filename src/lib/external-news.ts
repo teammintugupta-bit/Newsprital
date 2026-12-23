@@ -82,7 +82,10 @@ function extractImage(item: Record<string, unknown>): string | null {
   return null;
 }
 
-async function fetchFeed(feed: { url: string; sourceName: string }): Promise<ExternalNewsItem[]> {
+// Exported only for the temporary /debug-headline24x7 diagnostic route, to
+// exercise the real extraction pipeline directly instead of guessing at it
+// from outside. Remove this export when that route is removed.
+export async function fetchFeed(feed: { url: string; sourceName: string }): Promise<ExternalNewsItem[]> {
   try {
     const res = await fetch(feed.url, {
       // A UA that identifies itself as a "bot" gets silently blocked by the
