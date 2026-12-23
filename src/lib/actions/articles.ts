@@ -88,6 +88,15 @@ export async function createArticle(input: ArticleInput): Promise<ActionResult> 
     const [result] = await db.insert(articles).values({
       title: data.title,
       slug,
+      // Every article created through the admin panel from here on is
+      // authored directly in English (the site's whole editorial workflow
+      // moved to English-only) — flagging it "en" up front means the
+      // reader-facing translation pipeline (translateCardRows,
+      // getCachedArticleTranslation) correctly skips it instead of running
+      // already-English text back through a Hindi->English translator.
+      // Older native articles keep their original "hi" default and still
+      // get translated for display, untouched by this change.
+      language: "en",
       excerpt: data.excerpt,
       content: JSON.stringify({ html: data.contentHtml }),
       contentHtml: data.contentHtml,
@@ -136,6 +145,7 @@ export async function createArticle(input: ArticleInput): Promise<ActionResult> 
       title: data.title,
       slug,
       excerpt: data.excerpt,
+      language: "en",
     });
 
     return { ok: true, id: articleId };

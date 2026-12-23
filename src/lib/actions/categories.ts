@@ -17,7 +17,6 @@ async function requireEditor() {
 }
 
 const categorySchema = z.object({
-  nameHi: z.string().min(1),
   nameEn: z.string().min(1),
   type: z.enum(["category", "state"]).default("category"),
   color: z.string().optional(),
@@ -30,11 +29,17 @@ export async function upsertCategory(id: number | null, input: z.infer<typeof ca
     await requireEditor();
     const data = categorySchema.parse(input);
     const slug = slugify(data.nameEn, { lower: true, strict: true });
+    // The database's name_hi column is still NOT NULL from before the
+    // site's English-only rebrand, and nothing reads it anymore — rather
+    // than a production migration to drop/relax that column, every new or
+    // edited category just carries its English name into both columns so
+    // admins are never asked for a "Hindi name" they'd have no use for.
+    const row = { ...data, nameHi: data.nameEn };
 
     if (id) {
-      await db.update(categories).set({ ...data, slug }).where(eq(categories.id, id));
+      await db.update(categories).set({ ...row, slug }).where(eq(categories.id, id));
     } else {
-      await db.insert(categories).values({ ...data, slug });
+      await db.insert(categories).values({ ...row, slug });
     }
     revalidatePath("/admin/categories");
     revalidatePath("/");

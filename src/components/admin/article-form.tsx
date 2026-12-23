@@ -7,7 +7,7 @@ import { ImageUploadField } from "./image-upload-field";
 import { createArticle, updateArticle, type ArticleInput } from "@/lib/actions/articles";
 import { cn } from "@/lib/utils/cn";
 
-type Category = { id: number; nameHi: string; nameEn: string; type: string };
+type Category = { id: number; nameEn: string; type: string };
 type Tag = { id: number; name: string };
 
 export function ArticleForm({
@@ -100,7 +100,7 @@ export function ArticleForm({
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="लेख का शीर्षक दर्ज करें..."
+              placeholder="Enter the article title..."
               className="w-full mt-1 px-4 py-2.5 rounded-lg border border-ink-200 focus:outline-none focus:ring-2 focus:ring-brand-500 font-medium"
               style={{ fontFamily: "var(--font-body)" }}
             />
@@ -214,7 +214,7 @@ export function ArticleForm({
           >
             <option value="">Select category...</option>
             {normalCategories.map((c) => (
-              <option key={c.id} value={c.id}>{c.nameEn} ({c.nameHi})</option>
+              <option key={c.id} value={c.id}>{c.nameEn}</option>
             ))}
           </select>
           <label className="text-xs font-medium text-ink-500 block pt-2">State (optional)</label>
@@ -225,7 +225,7 @@ export function ArticleForm({
           >
             <option value="">None</option>
             {stateCategories.map((c) => (
-              <option key={c.id} value={c.id}>{c.nameHi}</option>
+              <option key={c.id} value={c.id}>{c.nameEn}</option>
             ))}
           </select>
         </div>

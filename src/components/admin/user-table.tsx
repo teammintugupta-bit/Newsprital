@@ -72,14 +72,14 @@ export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[
     <div className="bg-white rounded-xl border border-ink-100 overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b border-ink-100">
         <p className="text-xs text-ink-500">
-          केवल आप (एडमिन) नए उपयोगकर्ता बना सकते हैं — सार्वजनिक पंजीकरण बंद है।
+          Only you (the admin) can create new users — public registration is disabled.
         </p>
         <button
           onClick={() => setShowAddForm((v) => !v)}
           className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors"
         >
           {showAddForm ? <X className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
-          नया उपयोगकर्ता जोड़ें
+          Add New User
         </button>
       </div>
 
@@ -87,7 +87,7 @@ export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[
         <form onSubmit={handleAddUser} className="px-4 py-4 border-b border-ink-100 bg-ink-50 grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-start">
           <input
             required
-            placeholder="पूरा नाम"
+            placeholder="Full name"
             value={form.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             className="px-3 py-2 rounded-lg border border-ink-200 text-sm sm:col-span-1"
@@ -95,7 +95,7 @@ export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[
           <input
             required
             type="email"
-            placeholder="ईमेल"
+            placeholder="Email"
             value={form.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
             className="px-3 py-2 rounded-lg border border-ink-200 text-sm sm:col-span-1"
@@ -104,7 +104,7 @@ export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[
             required
             type="text"
             minLength={8}
-            placeholder="पासवर्ड (कम से कम 8 अक्षर)"
+            placeholder="Password (at least 8 characters)"
             value={form.password}
             onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
             className="px-3 py-2 rounded-lg border border-ink-200 text-sm sm:col-span-1 font-mono"
@@ -122,7 +122,7 @@ export function UserTable({ initial, roles }: { initial: UserRow[]; roles: Role[
             disabled={saving}
             className="px-4 py-2 rounded-lg bg-ink-900 hover:bg-ink-800 text-white text-sm font-semibold transition-colors disabled:opacity-60 sm:col-span-1"
           >
-            {saving ? "बन रहा है..." : "खाता बनाएं"}
+            {saving ? "Creating..." : "Create Account"}
           </button>
           {error && <p className="sm:col-span-5 text-xs text-brand-600">{error}</p>}
         </form>

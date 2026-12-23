@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold text-ink-900">Site Settings</h1>
-        <p className="text-sm text-ink-500">General configuration for हिंदी समाचार</p>
+        <p className="text-sm text-ink-500">General configuration for Inglobe News</p>
       </div>
       <SettingsForm
         initial={settings}

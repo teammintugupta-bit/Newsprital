@@ -5,7 +5,6 @@ import { Plus, Trash2 } from "lucide-react";
 
 type Category = {
   id: number;
-  nameHi: string;
   nameEn: string;
   slug: string;
   type: "category" | "state";
@@ -16,16 +15,16 @@ type Category = {
 export function CategoryManager({ initial }: { initial: Category[] }) {
   const [items, setItems] = useState(initial);
   const [isPending, startTransition] = useTransition();
-  const [form, setForm] = useState({ nameHi: "", nameEn: "", type: "category" as "category" | "state", color: "#B91C1C" });
+  const [form, setForm] = useState({ nameEn: "", type: "category" as "category" | "state", color: "#B91C1C" });
   const [error, setError] = useState("");
 
   function addCategory() {
-    if (!form.nameHi || !form.nameEn) return;
+    if (!form.nameEn) return;
     startTransition(async () => {
       const res = await upsertCategory(null, { ...form, order: items.length });
       if (res.ok) {
         setItems((prev) => [...prev, { id: Date.now(), ...form, slug: form.nameEn.toLowerCase(), order: prev.length }]);
-        setForm({ nameHi: "", nameEn: "", type: "category", color: "#B91C1C" });
+        setForm({ nameEn: "", type: "category", color: "#B91C1C" });
       }
     });
   }
@@ -48,13 +47,7 @@ export function CategoryManager({ initial }: { initial: Category[] }) {
         <h3 className="font-semibold text-ink-900 text-sm mb-3">Add New Category</h3>
         <div className="flex flex-wrap gap-2">
           <input
-            placeholder="Name (Hindi)"
-            value={form.nameHi}
-            onChange={(e) => setForm((f) => ({ ...f, nameHi: e.target.value }))}
-            className="px-3 py-2 rounded-lg border border-ink-200 text-sm w-48"
-          />
-          <input
-            placeholder="Name (English)"
+            placeholder="Name"
             value={form.nameEn}
             onChange={(e) => setForm((f) => ({ ...f, nameEn: e.target.value }))}
             className="px-3 py-2 rounded-lg border border-ink-200 text-sm w-48"
@@ -91,8 +84,7 @@ export function CategoryManager({ initial }: { initial: Category[] }) {
         <table className="w-full text-sm">
           <thead className="bg-ink-50">
             <tr className="text-left text-ink-500">
-              <th className="px-4 py-3 font-medium">Hindi Name</th>
-              <th className="px-4 py-3 font-medium">English Name</th>
+              <th className="px-4 py-3 font-medium">Name</th>
               <th className="px-4 py-3 font-medium">Slug</th>
               <th className="px-4 py-3 font-medium">Type</th>
               <th className="px-4 py-3 font-medium"></th>
@@ -103,9 +95,8 @@ export function CategoryManager({ initial }: { initial: Category[] }) {
               <tr key={c.id} className="border-t border-ink-50">
                 <td className="px-4 py-3 font-medium flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c.color ?? "#999" }} />
-                  {c.nameHi}
+                  {c.nameEn}
                 </td>
-                <td className="px-4 py-3 text-ink-600">{c.nameEn}</td>
                 <td className="px-4 py-3 text-ink-400 font-mono text-xs">{c.slug}</td>
                 <td className="px-4 py-3 capitalize text-ink-600">{c.type}</td>
                 <td className="px-4 py-3 text-right">

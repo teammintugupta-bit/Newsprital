@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { OnboardingTour } from "@/components/admin/onboarding-tour";
 import type { RoleSlug } from "@/lib/auth/permissions";
 
-export const metadata = { title: { default: "Admin", template: "%s | Admin — हिंदी समाचार" } };
+export const metadata = { title: { default: "Admin", template: "%s | Admin — Inglobe News" } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();

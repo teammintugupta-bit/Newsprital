@@ -2,7 +2,6 @@
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { LogOut, ExternalLink, Menu } from "lucide-react";
-import { AdminLocaleToggle } from "./admin-locale-toggle";
 
 export function AdminTopbar({
   name,
@@ -19,7 +18,7 @@ export function AdminTopbar({
         <button
           onClick={onMenuClick}
           className="lg:hidden p-2 -ml-1 rounded-lg hover:bg-ink-100 text-ink-600 shrink-0"
-          aria-label="मेन्यू खोलें"
+          aria-label="Open menu"
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -28,7 +27,6 @@ export function AdminTopbar({
         </Link>
       </div>
       <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-        <AdminLocaleToggle />
         <div className="text-right hidden sm:block">
           <div className="text-sm font-medium text-ink-900">{name}</div>
           <div className="text-xs text-ink-400">{email}</div>

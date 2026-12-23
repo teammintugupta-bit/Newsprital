@@ -17,9 +17,9 @@ async function requireAdmin() {
 }
 
 const createUserSchema = z.object({
-  name: z.string().trim().min(2, "नाम कम से कम 2 अक्षर का होना चाहिए"),
-  email: z.string().trim().email("मान्य ईमेल दर्ज करें"),
-  password: z.string().min(8, "पासवर्ड कम से कम 8 अक्षर का होना चाहिए"),
+  name: z.string().trim().min(2, "Name must be at least 2 characters"),
+  email: z.string().trim().email("Enter a valid email"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
   roleId: z.number().int().positive(),
 });
 
@@ -32,19 +32,19 @@ export async function adminCreateUser(input: unknown) {
   try {
     await requireAdmin();
   } catch {
-    return { ok: false as const, error: "अनुमति नहीं है" };
+    return { ok: false as const, error: "Not authorized" };
   }
 
   const parsed = createUserSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "अमान्य इनपुट" };
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid input" };
   }
   const { name, email, password, roleId } = parsed.data;
   const normalizedEmail = email.toLowerCase();
 
   const [existing] = await db.select().from(users).where(eq(users.email, normalizedEmail)).limit(1);
   if (existing) {
-    return { ok: false as const, error: "इस ईमेल से पहले से एक खाता मौजूद है" };
+    return { ok: false as const, error: "An account with this email already exists" };
   }
 
   const hashed = await bcrypt.hash(password, 10);

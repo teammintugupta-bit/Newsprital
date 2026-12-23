@@ -3,9 +3,7 @@ import "server-only";
 export type IntegrationStatus = {
   key: string;
   label: string;
-  labelEn: string;
   description: string;
-  descriptionEn: string;
   configured: boolean;
 };
 
@@ -27,34 +25,26 @@ export function getIntegrationStatuses(): IntegrationStatus[] {
   return [
     {
       key: "email",
-      label: "ईमेल (SMTP)",
-      labelEn: "Email (SMTP)",
-      description: "खाता सत्यापन, पासवर्ड रीसेट और न्यूज़लेटर ईमेल भेजने के लिए।",
-      descriptionEn: "For account verification, password resets and sending newsletter emails.",
+      label: "Email (SMTP)",
+      description: "For account verification, password resets and sending newsletter emails.",
       configured: emailConfigured,
     },
     {
       key: "storage",
-      label: "फ़ाइल स्टोरेज (Vercel Blob)",
-      labelEn: "File storage (Vercel Blob)",
-      description: "एडमिन पैनल से अपलोड की गई मीडिया फ़ाइलें स्थायी रूप से सहेजने के लिए।",
-      descriptionEn: "To permanently save media files uploaded from the admin panel.",
+      label: "File storage (Vercel Blob)",
+      description: "To permanently save media files uploaded from the admin panel.",
       configured: storageConfigured,
     },
     {
       key: "cache",
-      label: "कैश / Redis",
-      labelEn: "Cache / Redis",
-      description: "पेज लोड तेज़ करने के लिए सर्वर-साइड कैशिंग।",
-      descriptionEn: "Server-side caching to speed up page loads.",
+      label: "Cache / Redis",
+      description: "Server-side caching to speed up page loads.",
       configured: cacheConfigured,
     },
     {
       key: "ai",
-      label: "AI भाषा सहायक (लेख लेखन)",
-      labelEn: "AI language assistant (article writing)",
-      description: "लेख को शुद्ध हिंदी, हिंग्लिश, सेमी-इंग्लिश या प्रोफेशनल शैली में बदलने के लिए।",
-      descriptionEn: "To rewrite article text into pure Hindi, Hinglish, semi-English or a professional style.",
+      label: "AI style assistant (article writing)",
+      description: "To rewrite article text as formal, conversational, concise or simple English.",
       configured: aiConfigured,
     },
   ];

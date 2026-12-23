@@ -2,27 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import type { RoleSlug } from "@/lib/auth/permissions";
 
-export type RewriteStyle = "pure_hindi" | "hinglish" | "semi_english" | "professional";
+export type RewriteStyle = "formal" | "conversational" | "concise" | "simple_english";
 
 const STYLE_INSTRUCTIONS: Record<RewriteStyle, string> = {
-  pure_hindi:
-    "Rewrite the given Hindi news text entirely in shuddh (pure, Sanskritised) Hindi, in Devanagari script only. " +
-    "Replace common English loanwords with their standard Hindi equivalents wherever a natural Hindi word exists. " +
-    "Keep proper nouns, place names, and terms with no real Hindi equivalent as-is.",
-  hinglish:
-    "Rewrite the given text in natural Hinglish, the way urban Indian readers actually speak and text each other: " +
-    "a casual mix of Hindi and English, written in Roman (Latin) script, not Devanagari. " +
-    "Keep it conversational and easy to scan, like a WhatsApp-forward or a popular Hinglish news app.",
-  semi_english:
-    "Rewrite the given text in Devanagari script, but keep common English words that Hindi news readers are used to " +
-    "seeing in English (names of technology, international brands, common everyday English words) as English words " +
-    "inside the Hindi sentence, rather than translating everything into pure Hindi. This is the normal register used " +
-    "by most mainstream Hindi news sites and TV channels.",
-  professional:
-    "Rewrite the given text as a professional, editorially polished Hindi news article, in Devanagari script, in the " +
-    "formal but readable register used by major Hindi newspapers and news channels (e.g. Dainik Jagran, Amar Ujala, " +
-    "Aaj Tak). Tighten the wording, fix any awkward phrasing, keep it neutral and factual, and do not add facts that " +
-    "are not in the original text.",
+  formal:
+    "Rewrite the given English news text in a formal, professional AP/Reuters-style register — tight, neutral, " +
+    "factual, editorially polished. Fix any awkward phrasing, tighten the wording, keep it neutral and factual, " +
+    "and do not add facts that are not in the original text.",
+  conversational:
+    "Rewrite the given text in a more conversational, easy-to-read tone, as if explaining the story to a friend, " +
+    "while staying accurate and professional. Keep sentences natural and engaging without becoming casual slang.",
+  concise:
+    "Tighten and shorten the given text — cut filler words, redundancy, and hedging, while keeping every fact. " +
+    "Aim for crisp, scannable news-style prose with no loss of meaning.",
+  simple_english:
+    "Rewrite the given text in simple, plain English — short sentences, common everyday words — suitable for a " +
+    "broad general audience and readers for whom English may be a second language. Keep all facts intact.",
 };
 
 export async function POST(req: NextRequest) {
@@ -35,7 +30,7 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: "AI भाषा सहायक अभी सेटअप नहीं है। कृपया डेवलपर से संपर्क करें।", errorEn: "AI language assistant isn't set up yet. Please contact the developer." },
+      { error: "AI style assistant isn't set up yet. Please contact the developer." },
       { status: 503 }
     );
   }
@@ -68,8 +63,8 @@ export async function POST(req: NextRequest) {
         model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5",
         max_tokens: 4096,
         system:
-          "You are a news-editing assistant for a Hindi news website. You rewrite article text into a requested " +
-          "language register without changing its facts, meaning, or structure. " +
+          "You are a news-editing assistant for an English-language news website. You rewrite article text into a " +
+          "requested style register without changing its facts, meaning, or structure. " +
           STYLE_INSTRUCTIONS[style] +
           htmlNote +
           " Reply with ONLY the rewritten text — no preamble, no explanation, no markdown code fences.",
@@ -80,10 +75,7 @@ export async function POST(req: NextRequest) {
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
       console.error("Anthropic rewrite API error", res.status, errText);
-      return NextResponse.json(
-        { error: "AI सेवा से जवाब नहीं मिला। कृपया बाद में पुनः प्रयास करें।", errorEn: "The AI service didn't respond. Please try again later." },
-        { status: 502 }
-      );
+      return NextResponse.json({ error: "The AI service didn't respond. Please try again later." }, { status: 502 });
     }
 
     const data = (await res.json()) as { content?: { type: string; text?: string }[] };
@@ -95,9 +87,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ text: rewritten });
   } catch (err) {
     console.error("Rewrite request failed", err);
-    return NextResponse.json(
-      { error: "AI सेवा से कनेक्ट नहीं हो सका।", errorEn: "Couldn't connect to the AI service." },
-      { status: 502 }
-    );
+    return NextResponse.json({ error: "Couldn't connect to the AI service." }, { status: 502 });
   }
 }

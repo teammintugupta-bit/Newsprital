@@ -10,7 +10,7 @@ export function DeleteArticleButton({ id, title }: { id: number; title: string }
   const [error, setError] = useState("");
 
   function handleDelete() {
-    if (!window.confirm(`"${title}" को स्थायी रूप से हटाएं? यह वापस नहीं लिया जा सकता।`)) return;
+    if (!window.confirm(`Permanently delete "${title}"? This cannot be undone.`)) return;
     setError("");
     startTransition(async () => {
       const res = await deleteArticle(id);

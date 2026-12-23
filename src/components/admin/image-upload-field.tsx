@@ -31,7 +31,7 @@ export function ImageUploadField({
       setShowUrlInput(false);
       setUrlValue("");
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : "लिंक जोड़ने में विफल");
+      setError(err instanceof Error && err.message ? err.message : "Failed to add link");
     } finally {
       setUploading(false);
     }
@@ -57,8 +57,8 @@ export function ImageUploadField({
     } catch (err) {
       setError(
         err instanceof Error && err.message
-          ? `अपलोड विफल: ${err.message}`
-          : "अपलोड विफल — दोबारा कोशिश करें"
+          ? `Upload failed: ${err.message}`
+          : "Upload failed — please try again"
       );
     } finally {
       setUploading(false);
@@ -77,7 +77,7 @@ export function ImageUploadField({
               onChange(null, null);
             }}
             className="absolute top-2 right-2 bg-black/60 hover:bg-black/80 text-white p-1.5 rounded-full"
-            aria-label="हटाएं"
+            aria-label="Remove"
           >
             <X className="w-4 h-4" />
           </button>
@@ -90,7 +90,7 @@ export function ImageUploadField({
           className="w-full aspect-video rounded-lg border-2 border-dashed border-ink-200 flex flex-col items-center justify-center gap-2 text-ink-400 hover:border-brand-400 hover:text-brand-600 transition-colors disabled:opacity-60"
         >
           {uploading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
-          <span className="text-sm font-medium">{uploading ? "अपलोड हो रहा है..." : "फोटो चुनें या खींचें"}</span>
+          <span className="text-sm font-medium">{uploading ? "Uploading..." : "Choose or drag a photo"}</span>
         </button>
       )}
       <input
@@ -109,7 +109,7 @@ export function ImageUploadField({
             disabled={uploading}
             className="text-xs font-medium text-brand-600 hover:underline disabled:opacity-60"
           >
-            {uploading ? "अपलोड हो रहा है..." : "बदलें"}
+            {uploading ? "Uploading..." : "Change"}
           </button>
         )}
         <button
@@ -119,7 +119,7 @@ export function ImageUploadField({
           className="text-xs font-medium text-ink-500 hover:text-brand-600 inline-flex items-center gap-1 disabled:opacity-60"
         >
           <LinkIcon className="w-3 h-3" />
-          इमेज URL डालें
+          Enter image URL
         </button>
       </div>
       {showUrlInput && (
@@ -139,7 +139,7 @@ export function ImageUploadField({
             disabled={uploading || !urlValue.trim()}
             className="text-xs font-medium bg-brand-600 text-white px-3 py-1.5 rounded-lg hover:bg-brand-700 disabled:opacity-50"
           >
-            {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "जोड़ें"}
+            {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Add"}
           </button>
         </div>
       )}

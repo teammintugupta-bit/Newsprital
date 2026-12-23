@@ -3,26 +3,21 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X, HelpCircle, ArrowRight } from "lucide-react";
 import type { RoleSlug } from "@/lib/auth/permissions";
-import { useAdminLocale } from "@/lib/hooks/use-admin-locale";
 
 const SEEN_FLAG = "hn_admin_onboarded_v1";
 
-type Step = { title: string; titleEn: string; description: string; descriptionEn: string; href: string };
+type Step = { title: string; description: string; href: string };
 
 function stepsForRole(role: RoleSlug): Step[] {
   const steps: Step[] = [
     {
-      title: "अपना पहला लेख लिखें",
-      titleEn: "Write your first article",
-      description: "नया लेख बनाएँ — शीर्षक, कंटेंट, श्रेणी और फ़ीचर्ड इमेज जोड़ें।",
-      descriptionEn: "Create a new article — add a title, content, category and a featured image.",
+      title: "Write your first article",
+      description: "Create a new article — add a title, content, category and a featured image.",
       href: "/admin/articles/new",
     },
     {
-      title: "अपने सभी लेख देखें",
-      titleEn: "View all your articles",
-      description: "ड्राफ्ट, समीक्षाधीन और प्रकाशित — सभी लेखों की स्थिति यहाँ ट्रैक करें।",
-      descriptionEn: "Track the status of every article here — draft, in review, and published.",
+      title: "View all your articles",
+      description: "Track the status of every article here — draft, in review, and published.",
       href: "/admin/articles",
     },
   ];
@@ -30,17 +25,13 @@ function stepsForRole(role: RoleSlug): Step[] {
   if (["editor", "administrator", "super-administrator"].includes(role)) {
     steps.push(
       {
-        title: "श्रेणियाँ व टैग प्रबंधित करें",
-        titleEn: "Manage categories & tags",
-        description: "नई श्रेणियाँ जोड़ें या मौजूदा को संपादित करें।",
-        descriptionEn: "Add new categories or edit the existing ones.",
+        title: "Manage categories & tags",
+        description: "Add new categories or edit the existing ones.",
         href: "/admin/categories",
       },
       {
-        title: "टिप्पणियाँ मॉडरेट करें",
-        titleEn: "Moderate comments",
-        description: "पाठकों की टिप्पणियों को स्वीकृत या अस्वीकृत करें।",
-        descriptionEn: "Approve or reject readers' comments.",
+        title: "Moderate comments",
+        description: "Approve or reject readers' comments.",
         href: "/admin/comments",
       }
     );
@@ -49,24 +40,18 @@ function stepsForRole(role: RoleSlug): Step[] {
   if (["administrator", "super-administrator"].includes(role)) {
     steps.push(
       {
-        title: "साइट सेटिंग्स कॉन्फ़िगर करें",
-        titleEn: "Configure site settings",
-        description: "साइट का नाम, संपर्क ईमेल, सोशल लिंक और अन्य सामान्य सेटिंग्स।",
-        descriptionEn: "Site name, contact email, social links and other general settings.",
+        title: "Configure site settings",
+        description: "Site name, contact email, social links and other general settings.",
         href: "/admin/settings",
       },
       {
-        title: "होमपेज लेआउट प्रबंधित करें",
-        titleEn: "Manage homepage layout",
-        description: "होमपेज पर कौन-से सेक्शन दिखें, यह यहाँ से तय करें।",
-        descriptionEn: "Decide which sections appear on the homepage from here.",
+        title: "Manage homepage layout",
+        description: "Decide which sections appear on the homepage from here.",
         href: "/admin/homepage",
       },
       {
-        title: "टीम को आमंत्रित करें",
-        titleEn: "Invite your team",
-        description: "नए रिपोर्टर या एडिटर खाते बनाएँ और उनकी भूमिका तय करें।",
-        descriptionEn: "Create new reporter or editor accounts and set their role.",
+        title: "Invite your team",
+        description: "Create new reporter or editor accounts and set their role.",
         href: "/admin/users",
       }
     );
@@ -78,8 +63,6 @@ function stepsForRole(role: RoleSlug): Step[] {
 export function OnboardingTour({ role, name }: { role: RoleSlug; name: string }) {
   const [open, setOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [locale] = useAdminLocale();
-  const isEn = locale === "en";
 
   useEffect(() => {
     // Whether to auto-open depends on localStorage, which only exists on
@@ -107,8 +90,8 @@ export function OnboardingTour({ role, name }: { role: RoleSlug; name: string })
         <button
           onClick={() => setOpen(true)}
           className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-brand-600 hover:bg-brand-700 text-white shadow-lg flex items-center justify-center"
-          title={isEn ? "Reopen the getting-started guide" : "शुरुआती गाइड दोबारा देखें"}
-          aria-label={isEn ? "Reopen the getting-started guide" : "शुरुआती गाइड दोबारा देखें"}
+          title="Reopen the getting-started guide"
+          aria-label="Reopen the getting-started guide"
         >
           <HelpCircle className="w-6 h-6" />
         </button>
@@ -120,21 +103,17 @@ export function OnboardingTour({ role, name }: { role: RoleSlug; name: string })
             <div className="bg-brand-600 text-white px-6 py-5 flex items-start justify-between">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-brand-100">
-                  {isEn ? `Welcome, ${name}` : `स्वागत है, ${name}`}
+                  Welcome, {name}
                 </div>
-                <h2 className="text-xl font-bold mt-1">
-                  {isEn ? "A quick guide to get started" : "शुरू करने के लिए एक त्वरित गाइड"}
-                </h2>
+                <h2 className="text-xl font-bold mt-1">A quick guide to get started</h2>
               </div>
-              <button onClick={close} className="p-1 rounded-full hover:bg-white/20" aria-label={isEn ? "Close" : "बंद करें"}>
+              <button onClick={close} className="p-1 rounded-full hover:bg-white/20" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="overflow-y-auto px-6 py-5 space-y-3">
               <p className="text-sm text-ink-500 mb-2">
-                {isEn
-                  ? "Here are the main things you can get started with in the admin panel — in any order."
-                  : "यहाँ वे मुख्य काम हैं जिनसे आप एडमिन पैनल में शुरुआत कर सकते हैं — किसी भी क्रम में।"}
+                Here are the main things you can get started with in the admin panel — in any order.
               </p>
               {steps.map((s, i) => (
                 <Link
@@ -147,8 +126,8 @@ export function OnboardingTour({ role, name }: { role: RoleSlug; name: string })
                     {i + 1}
                   </span>
                   <span className="flex-1">
-                    <span className="block font-semibold text-sm text-ink-900">{isEn ? s.titleEn : s.title}</span>
-                    <span className="block text-xs text-ink-500 mt-0.5">{isEn ? s.descriptionEn : s.description}</span>
+                    <span className="block font-semibold text-sm text-ink-900">{s.title}</span>
+                    <span className="block text-xs text-ink-500 mt-0.5">{s.description}</span>
                   </span>
                   <ArrowRight className="w-4 h-4 text-ink-300 group-hover:text-brand-600 shrink-0 mt-1" />
                 </Link>
@@ -156,15 +135,13 @@ export function OnboardingTour({ role, name }: { role: RoleSlug; name: string })
             </div>
             <div className="px-6 py-4 border-t border-ink-100 flex justify-between items-center">
               <span className="text-xs text-ink-400">
-                {isEn
-                  ? "Reopen this guide anytime from the ? button in the bottom right."
-                  : "यह गाइड नीचे दाईं ओर ? बटन से कभी भी फिर से खोल सकते हैं।"}
+                Reopen this guide anytime from the ? button in the bottom right.
               </span>
               <button
                 onClick={close}
                 className="px-4 py-2 text-sm font-semibold rounded-lg bg-ink-900 text-white hover:bg-ink-800"
               >
-                {isEn ? "Got it" : "ठीक है"}
+                Got it
               </button>
             </div>
           </div>

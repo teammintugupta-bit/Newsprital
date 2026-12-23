@@ -61,7 +61,7 @@ export function AdminSidebar({
           <button
             onClick={onClose}
             className="lg:hidden p-1 text-ink-400 hover:text-white shrink-0"
-            aria-label="मेन्यू बंद करें"
+            aria-label="Close menu"
           >
             <X className="w-5 h-5" />
           </button>

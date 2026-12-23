@@ -55,10 +55,10 @@ export function RichTextEditor({
         const data = await res.json();
         editor?.chain().focus().setImage({ src: data.url }).run();
       } else {
-        setUploadError("अपलोड विफल — दोबारा कोशिश करें");
+        setUploadError("Upload failed — please try again");
       }
     } catch {
-      setUploadError("अपलोड विफल — नेटवर्क जांचें और दोबारा कोशिश करें");
+      setUploadError("Upload failed — check your network and try again");
     } finally {
       setUploading(false);
     }
@@ -103,7 +103,7 @@ export function RichTextEditor({
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
           className={cn(btn(false), "disabled:opacity-50")}
-          title="फोटो डालें"
+          title="Insert photo"
         >
           {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
         </button>

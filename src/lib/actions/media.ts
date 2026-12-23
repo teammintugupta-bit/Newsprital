@@ -37,10 +37,10 @@ export async function createMediaFromUrl(rawUrl: string, altText?: string): Prom
   try {
     parsed = new URL(trimmed);
   } catch {
-    return { ok: false, error: "यह एक मान्य URL नहीं है" };
+    return { ok: false, error: "This isn't a valid URL" };
   }
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    return { ok: false, error: "केवल http:// या https:// लिंक स्वीकार्य हैं" };
+    return { ok: false, error: "Only http:// or https:// links are accepted" };
   }
 
   // Confirm the link actually resolves to an image before recording it —
@@ -54,15 +54,15 @@ export async function createMediaFromUrl(rawUrl: string, altText?: string): Prom
       // Some hosts don't implement HEAD properly — fall back to a ranged GET.
       res = await fetch(trimmed, { method: "GET", headers: { Range: "bytes=0-0" }, redirect: "follow" });
     }
-    if (!res.ok) return { ok: false, error: `लिंक खोलने में विफल (HTTP ${res.status})` };
+    if (!res.ok) return { ok: false, error: `Failed to open the link (HTTP ${res.status})` };
     contentType = res.headers.get("content-type") ?? "";
     contentLength = Number(res.headers.get("content-length") ?? 0);
   } catch {
-    return { ok: false, error: "लिंक तक नहीं पहुंचा जा सका" };
+    return { ok: false, error: "Could not reach the link" };
   }
 
   if (!contentType.startsWith("image/")) {
-    return { ok: false, error: "यह लिंक एक इमेज नहीं है" };
+    return { ok: false, error: "This link isn't an image" };
   }
 
   const fileName = decodeURIComponent(parsed.pathname.split("/").pop() || "image") || "image";
@@ -81,6 +81,6 @@ export async function createMediaFromUrl(rawUrl: string, altText?: string): Prom
     const insertId = (result as unknown as { insertId: number }).insertId;
     return { ok: true, id: insertId, url: trimmed };
   } catch {
-    return { ok: false, error: "सेव करने में विफल" };
+    return { ok: false, error: "Failed to save" };
   }
 }
