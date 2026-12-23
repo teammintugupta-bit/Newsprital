@@ -1,4 +1,8 @@
-// TEMPORARY diagnostic route — not linked from anywhere in the UI.
+// TEMPORARY diagnostic route — not linked from anywhere in the UI, and
+// marked noindex so no crawler picks it up. Moved here (out of /api/)
+// because robots.txt blanket-disallows /api/, which also blocks fetch
+// tools from reading it during debugging.
+//
 // Fetches the exact same hardcoded, already-public RSS URL our own
 // external-news module fetches, using the same headers, so we can see
 // what the production server actually receives (status code, whether the
@@ -29,19 +33,22 @@ export async function GET() {
     } catch (e) {
       parseError = e instanceof Error ? e.message : String(e);
     }
-    return Response.json({
-      status: res.status,
-      ok: res.ok,
-      contentType: res.headers.get("content-type"),
-      bodyLength: text.length,
-      bodyStart: text.slice(0, 400),
-      parsedItemCount: itemCount,
-      parseError,
-    });
+    return Response.json(
+      {
+        status: res.status,
+        ok: res.ok,
+        contentType: res.headers.get("content-type"),
+        bodyLength: text.length,
+        bodyStart: text.slice(0, 400),
+        parsedItemCount: itemCount,
+        parseError,
+      },
+      { headers: { "X-Robots-Tag": "noindex" } }
+    );
   } catch (err) {
     return Response.json(
       { fetchFailed: true, error: err instanceof Error ? err.message : String(err) },
-      { status: 500 }
+      { status: 500, headers: { "X-Robots-Tag": "noindex" } }
     );
   }
 }
