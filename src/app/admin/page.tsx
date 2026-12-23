@@ -32,10 +32,10 @@ export default async function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard label="Total Articles" value={articleCount.count} icon={Newspaper} accent="brand" />
-        <StatCard label="Total Users" value={userCount.count} icon={Users} accent="blue" />
-        <StatCard label="Pending Comments" value={commentCount.count} icon={MessageSquare} accent="gold" />
-        <StatCard label="Newsletter Subscribers" value={subscriberCount.count} icon={Mail} accent="green" />
+        <StatCard label="Total Articles" value={articleCount.count} icon={Newspaper} accent="brand" href="/admin/articles" />
+        <StatCard label="Total Users" value={userCount.count} icon={Users} accent="blue" href="/admin/users" />
+        <StatCard label="Pending Comments" value={commentCount.count} icon={MessageSquare} accent="gold" href="/admin/comments" />
+        <StatCard label="Newsletter Subscribers" value={subscriberCount.count} icon={Mail} accent="green" href="/admin/newsletter" />
         <StatCard label="Total Views" value={Number(viewsSum.sum).toLocaleString("en-IN")} icon={Eye} accent="brand" />
       </div>
 

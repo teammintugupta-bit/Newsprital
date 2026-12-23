@@ -3,10 +3,21 @@ import { newsletterSubscribers } from "@/lib/db/schema";
 import { desc, sql, eq } from "drizzle-orm";
 import { StatCard } from "@/components/admin/stat-card";
 import { Mail, UserCheck } from "lucide-react";
+import { auth } from "@/lib/auth/config";
+import { canSee, type RoleSlug } from "@/lib/auth/permissions";
+import { redirect } from "next/navigation";
 
 export const metadata = { title: "Newsletter" };
 
 export default async function AdminNewsletterPage() {
+  // This page lists real subscriber email addresses — previously it was
+  // only hidden from lower-role users in the sidebar (canSee), not actually
+  // blocked here, so the URL alone would show everyone's email to anyone
+  // logged into admin. Enforce the same administrator-only rule server-side.
+  const session = await auth();
+  const role = (session?.user as { role?: RoleSlug } | undefined)?.role;
+  if (!canSee("newsletter", role)) redirect("/admin");
+
   const [subscribers, [total], [active]] = await Promise.all([
     db.select().from(newsletterSubscribers).orderBy(desc(newsletterSubscribers.subscribedAt)).limit(100),
     db.select({ count: sql<number>`count(*)` }).from(newsletterSubscribers),
