@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { categories, settings, homepageSections, advertisements, articles } from "@/lib/db/schema";
 import { and, eq, asc, sql } from "drizzle-orm";
+import { HOMEPAGE_LAYOUT_STYLES, type HomepageLayoutStyle } from "@/components/public/homepage/types";
 
 export async function getNavCategories() {
   return db
@@ -24,6 +25,16 @@ export async function getSiteSettings() {
   const map: Record<string, string> = {};
   for (const r of rows) map[r.key] = r.value ?? "";
   return map;
+}
+
+/** Which of the 4 homepage hero-area styles is live, set from
+ * /admin/homepage. Defaults to "classic" (today's layout) for a missing or
+ * unrecognized value, so a bad/old setting value can never break the page. */
+export async function getHomepageLayoutStyle(): Promise<HomepageLayoutStyle> {
+  const [row] = await db.select().from(settings).where(eq(settings.key, "homepage_layout_style")).limit(1);
+  const value = row?.value;
+  const valid = HOMEPAGE_LAYOUT_STYLES.some((s) => s.value === value);
+  return valid ? (value as HomepageLayoutStyle) : "classic";
 }
 
 export async function getHomepageSections() {

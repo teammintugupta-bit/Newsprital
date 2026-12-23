@@ -1,6 +1,4 @@
 import { BreakingTicker } from "@/components/public/breaking-ticker";
-import { HeroSlider } from "@/components/public/hero-slider";
-import { ExternalHeroSlider } from "@/components/public/external-hero-slider";
 import { ArticleCard } from "@/components/public/article-card";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { SectionHeading } from "@/components/public/section-heading";
@@ -9,6 +7,7 @@ import { NewsletterCta } from "@/components/public/newsletter-cta";
 import { HoroscopeTeaser } from "@/components/public/horoscope-teaser";
 import { AdSlot } from "@/components/public/ad-slot";
 import { TrackedExternalLink } from "@/components/public/tracked-link";
+import { HeroArea } from "@/components/public/homepage/hero-area";
 import { getExternalEnglishNews } from "@/lib/external-news";
 import {
   getBreakingNews,
@@ -18,7 +17,7 @@ import {
   getEditorials,
   getArticlesByCategorySlug,
 } from "@/lib/data/articles";
-import { getHomepageSections } from "@/lib/data/site";
+import { getHomepageSections, getHomepageLayoutStyle } from "@/lib/data/site";
 import { hasRealPhoto } from "@/lib/utils/image";
 import { getMostVisitedExternal, getMostViralExternal } from "@/lib/data/metrics";
 import { Flame } from "lucide-react";
@@ -38,9 +37,10 @@ function statsToFeedItems(stats: Awaited<ReturnType<typeof getMostVisitedExterna
 }
 
 export default async function HomePage() {
-  const [sections, breaking, featured, latest, trending, editorials, externalNews, mostVisited, mostViral] =
+  const [sections, layoutStyle, breaking, featured, latest, trending, editorials, externalNews, mostVisited, mostViral] =
     await Promise.all([
       getHomepageSections(),
+      getHomepageLayoutStyle(),
       getBreakingNews(10),
       getFeaturedArticles(5),
       getLatestArticles(8),
@@ -97,30 +97,18 @@ export default async function HomePage() {
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-14">
         <AdSlot slot="homepage_top" />
 
-        {/* Hero — our own articles always win this slot when any exist. */}
-        <ScrollReveal>
-          {nativeHeroArticles.length > 0 ? (
-            <HeroSlider articles={nativeHeroArticles} />
-          ) : useExternalFeed ? (
-            <ExternalHeroSlider items={heroItems} />
-          ) : null}
-        </ScrollReveal>
-
-        {/* Our own latest published articles — shown for every category,
-            not just the four with a dedicated homepage block below, and
-            never hidden just because the external feed is also running.
-            This is the one guaranteed homepage slot for any newly
-            published native article regardless of its category. */}
-        {latest.length > 0 && (
-          <ScrollReveal>
-            <SectionHeading title="Latest News" accent="#B91C1C" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {latest.map((a) => (
-                <ArticleCard key={a.slug} article={a} />
-              ))}
-            </div>
-          </ScrollReveal>
-        )}
+        {/* Hero + "Latest News" treatment — our own articles always win this
+            slot when any exist. The exact arrangement (Classic Grid,
+            Magazine Editorial, Visual-Heavy Masonry, or Minimal Clean) is
+            whatever's picked on /admin/homepage; the underlying data is
+            identical either way. */}
+        <HeroArea
+          style={layoutStyle}
+          nativeHeroArticles={nativeHeroArticles}
+          latest={latest}
+          useExternalFeed={useExternalFeed}
+          heroItems={heroItems}
+        />
 
         {/* External feed grid — supplements the native section above. When
             the feed is unavailable and we already showed native articles
