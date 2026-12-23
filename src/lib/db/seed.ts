@@ -1,7 +1,7 @@
 /**
  * Database seeder — roles, permissions, admin/staff users, categories,
  * tags, homepage layout, site settings and a realistic set of original
- * Hindi news articles so the CMS and homepage can be reviewed end to end.
+ * English news articles so the CMS and homepage can be reviewed end to end.
  *
  * Run with: npm run db:seed
  */
@@ -25,7 +25,7 @@ function slugify(str: string) {
   return str
     .toLowerCase()
     .trim()
-    .replace(/[^ऀ-ॿa-z0-9\s-]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
 }
@@ -125,35 +125,39 @@ async function main() {
   /* ---------------------------------------------------------------- */
   /* Categories                                                         */
   /* ---------------------------------------------------------------- */
+  // The database's name_hi column is still NOT NULL from before the
+  // site's English-only rebrand, and nothing reads it anymore — rather
+  // than a production migration to drop/relax that column, every seeded
+  // category just carries its English name into both columns (same
+  // approach used by the admin category-creation action).
   const categoryDefs = [
-    { nameHi: "राजनीति", nameEn: "Politics", icon: "landmark", color: "#B91C1C" },
-    { nameHi: "व्यापार", nameEn: "Business", icon: "trending-up", color: "#047857" },
-    { nameHi: "खेल", nameEn: "Sports", icon: "trophy", color: "#1D4ED8" },
-    { nameHi: "मनोरंजन", nameEn: "Entertainment", icon: "clapperboard", color: "#A21CAF" },
-    { nameHi: "तकनीक", nameEn: "Technology", icon: "cpu", color: "#0E7490" },
-    { nameHi: "शिक्षा", nameEn: "Education", icon: "graduation-cap", color: "#B45309" },
-    { nameHi: "स्वास्थ्य", nameEn: "Health", icon: "heart-pulse", color: "#BE123C" },
-    { nameHi: "जीवनशैली", nameEn: "Lifestyle", icon: "sparkles", color: "#9333EA" },
-    { nameHi: "दुनिया", nameEn: "World", icon: "globe", color: "#1E3A8A" },
-    { nameHi: "भारत", nameEn: "National", icon: "flag", color: "#15803D" },
+    { nameEn: "Politics", icon: "landmark", color: "#B91C1C" },
+    { nameEn: "Business", icon: "trending-up", color: "#047857" },
+    { nameEn: "Sports", icon: "trophy", color: "#1D4ED8" },
+    { nameEn: "Entertainment", icon: "clapperboard", color: "#A21CAF" },
+    { nameEn: "Technology", icon: "cpu", color: "#0E7490" },
+    { nameEn: "Education", icon: "graduation-cap", color: "#B45309" },
+    { nameEn: "Health", icon: "heart-pulse", color: "#BE123C" },
+    { nameEn: "Lifestyle", icon: "sparkles", color: "#9333EA" },
+    { nameEn: "World", icon: "globe", color: "#1E3A8A" },
+    { nameEn: "National", icon: "flag", color: "#15803D" },
   ];
   for (const c of categoryDefs) {
     await db
       .insert(schema.categories)
-      .values({ ...c, slug: slugify(c.nameEn), type: "category" })
-      .onDuplicateKeyUpdate({ set: { nameHi: c.nameHi } });
+      .values({ nameHi: c.nameEn, nameEn: c.nameEn, icon: c.icon, color: c.color, slug: slugify(c.nameEn), type: "category" })
+      .onDuplicateKeyUpdate({ set: { nameHi: c.nameEn } });
   }
 
   const stateDefs = [
-    "उत्तर प्रदेश", "महाराष्ट्र", "बिहार", "दिल्ली", "राजस्थान", "मध्य प्रदेश",
-    "पश्चिम बंगाल", "गुजरात", "तमिलनाडु", "कर्नाटक",
+    "Uttar Pradesh", "Maharashtra", "Bihar", "Delhi", "Rajasthan", "Madhya Pradesh",
+    "West Bengal", "Gujarat", "Tamil Nadu", "Karnataka",
   ];
-  for (const nameHi of stateDefs) {
-    const nameEn = nameHi; // state names kept bilingual-safe via slug below
+  for (const nameEn of stateDefs) {
     await db
       .insert(schema.categories)
-      .values({ nameHi, nameEn, slug: slugify(nameHi) || `state-${Math.random().toString(36).slice(2, 7)}`, type: "state" })
-      .onDuplicateKeyUpdate({ set: { nameHi } });
+      .values({ nameHi: nameEn, nameEn, slug: slugify(nameEn) || `state-${Math.random().toString(36).slice(2, 7)}`, type: "state" })
+      .onDuplicateKeyUpdate({ set: { nameHi: nameEn } });
   }
 
   const allCategories = await db.select().from(schema.categories);
@@ -162,7 +166,7 @@ async function main() {
   /* ---------------------------------------------------------------- */
   /* Tags                                                               */
   /* ---------------------------------------------------------------- */
-  const tagDefs = ["बजट", "चुनाव", "क्रिकेट", "बॉलीवुड", "AI", "मानसून", "शेयर बाज़ार", "स्टार्टअप"];
+  const tagDefs = ["Budget", "Elections", "Cricket", "Bollywood", "AI", "Monsoon", "Stock Market", "Startup"];
   for (const name of tagDefs) {
     await db.insert(schema.tags).values({ name, slug: slugify(name) }).onDuplicateKeyUpdate({ set: { name } });
   }
@@ -172,17 +176,17 @@ async function main() {
   /* Homepage layout                                                    */
   /* ---------------------------------------------------------------- */
   const sections: Array<{ sectionKey: string; title: string; type: (typeof schema.homepageSections.$inferInsert)["type"]; config: object; order: number }> = [
-    { sectionKey: "ticker", title: "ब्रेकिंग न्यूज़ टिकर", type: "breaking_ticker", config: {}, order: 1 },
-    { sectionKey: "hero", title: "मुख्य समाचार स्लाइडर", type: "hero_slider", config: { limit: 5 }, order: 2 },
-    { sectionKey: "latest", title: "ताज़ा खबरें", type: "latest_grid", config: { limit: 8 }, order: 3 },
-    { sectionKey: "trending", title: "ट्रेंडिंग", type: "trending_list", config: { limit: 6 }, order: 4 },
-    { sectionKey: "ad_top", title: "विज्ञापन", type: "ad_slot", config: { slot: "homepage_top" }, order: 5 },
-    { sectionKey: "politics_block", title: "राजनीति", type: "category_block", config: { categorySlug: "politics", limit: 4 }, order: 6 },
-    { sectionKey: "business_block", title: "व्यापार", type: "category_block", config: { categorySlug: "business", limit: 4 }, order: 7 },
-    { sectionKey: "sports_block", title: "खेल", type: "category_block", config: { categorySlug: "sports", limit: 4 }, order: 8 },
-    { sectionKey: "entertainment_block", title: "मनोरंजन", type: "category_block", config: { categorySlug: "entertainment", limit: 4 }, order: 9 },
-    { sectionKey: "editorial_block", title: "संपादकीय", type: "editorial_block", config: { limit: 3 }, order: 10 },
-    { sectionKey: "newsletter", title: "न्यूज़लेटर", type: "newsletter_cta", config: {}, order: 11 },
+    { sectionKey: "ticker", title: "Breaking News Ticker", type: "breaking_ticker", config: {}, order: 1 },
+    { sectionKey: "hero", title: "Main News Slider", type: "hero_slider", config: { limit: 5 }, order: 2 },
+    { sectionKey: "latest", title: "Latest News", type: "latest_grid", config: { limit: 8 }, order: 3 },
+    { sectionKey: "trending", title: "Trending", type: "trending_list", config: { limit: 6 }, order: 4 },
+    { sectionKey: "ad_top", title: "Advertisement", type: "ad_slot", config: { slot: "homepage_top" }, order: 5 },
+    { sectionKey: "politics_block", title: "Politics", type: "category_block", config: { categorySlug: "politics", limit: 4 }, order: 6 },
+    { sectionKey: "business_block", title: "Business", type: "category_block", config: { categorySlug: "business", limit: 4 }, order: 7 },
+    { sectionKey: "sports_block", title: "Sports", type: "category_block", config: { categorySlug: "sports", limit: 4 }, order: 8 },
+    { sectionKey: "entertainment_block", title: "Entertainment", type: "category_block", config: { categorySlug: "entertainment", limit: 4 }, order: 9 },
+    { sectionKey: "editorial_block", title: "Editorial", type: "editorial_block", config: { limit: 3 }, order: 10 },
+    { sectionKey: "newsletter", title: "Newsletter", type: "newsletter_cta", config: {}, order: 11 },
   ];
   for (const s of sections) {
     await db
@@ -195,8 +199,8 @@ async function main() {
   /* Settings                                                           */
   /* ---------------------------------------------------------------- */
   const settingDefs: Array<{ key: string; value: string; type: (typeof schema.settings.$inferInsert)["type"]; group: string }> = [
-    { key: "site_name", value: "हिंदी समाचार", type: "string", group: "general" },
-    { key: "site_tagline", value: "सच्ची खबर, सही समय पर", type: "string", group: "general" },
+    { key: "site_name", value: "Inglobe News", type: "string", group: "general" },
+    { key: "site_tagline", value: "The news that matters, when it matters", type: "string", group: "general" },
     { key: "site_logo", value: "/branding/logo.svg", type: "string", group: "general" },
     { key: "default_og_image", value: "/branding/og-default.jpg", type: "string", group: "seo" },
     { key: "contact_email", value: "contact@hindisamachar.xyz", type: "string", group: "general" },
@@ -204,7 +208,7 @@ async function main() {
     { key: "social_twitter", value: "https://x.com/Headline24x7", type: "string", group: "social" },
     { key: "social_youtube", value: "https://youtube.com/@headline24x7news?si=gykyMTmkT1xALQdl", type: "string", group: "social" },
     { key: "social_linkedin", value: "https://www.linkedin.com/in/ramkumar-gupta-a779451bb", type: "string", group: "social" },
-    { key: "author_name", value: "रामकुमार गुप्ता", type: "string", group: "general" },
+    { key: "author_name", value: "Ramkumar Gupta", type: "string", group: "general" },
     { key: "articles_per_page", value: "12", type: "number", group: "general" },
     { key: "comments_enabled", value: "true", type: "boolean", group: "general" },
     { key: "maintenance_mode", value: "false", type: "boolean", group: "general" },
@@ -214,7 +218,7 @@ async function main() {
   }
 
   /* ---------------------------------------------------------------- */
-  /* Articles — original editorial Hindi content                      */
+  /* Articles — original editorial English content                    */
   /* ---------------------------------------------------------------- */
   const now = Date.now();
   const hoursAgo = (h: number) => new Date(now - h * 3600 * 1000);
@@ -233,89 +237,89 @@ async function main() {
 
   const seeds: Seed[] = [
     {
-      title: "संसद में नए डिजिटल अर्थव्यवस्था विधेयक पर लंबी बहस, विपक्ष ने जताई आपत्ति",
-      excerpt: "सरकार द्वारा पेश किए गए नए डिजिटल अर्थव्यवस्था विधेयक पर आज संसद में घंटों बहस हुई, जिसमें विपक्षी दलों ने डेटा सुरक्षा और छोटे व्यापारियों से जुड़े प्रावधानों पर सवाल उठाए।",
+      title: "Long Debate in Parliament Over New Digital Economy Bill, Opposition Raises Objections",
+      excerpt: "The government's newly introduced Digital Economy Bill saw hours of debate in Parliament today, with opposition parties questioning provisions related to data security and small businesses.",
       body: [
-        "नई दिल्ली में आज संसद के शीतकालीन सत्र के दौरान सरकार द्वारा प्रस्तुत डिजिटल अर्थव्यवस्था विधेयक पर विस्तृत चर्चा हुई। सत्तापक्ष का कहना है कि यह विधेयक देश में ऑनलाइन कारोबार को सुव्यवस्थित करने और उपभोक्ताओं के हितों की रक्षा करने के लिए लाया गया है।",
-        "विपक्षी सदस्यों ने विधेयक के कुछ प्रावधानों पर चिंता जताते हुए कहा कि छोटे और मझोले व्यापारियों पर अनुपालन का अतिरिक्त बोझ पड़ सकता है। उन्होंने डेटा संग्रहण से जुड़े नियमों को और स्पष्ट करने की मांग की।",
-        "वित्त मंत्रालय के एक वरिष्ठ अधिकारी ने बताया कि विधेयक पर सभी पक्षों के सुझाव लेने के लिए एक संसदीय समिति बनाई जा सकती है, जो अगले सत्र से पहले अपनी रिपोर्ट सौंपेगी। उद्योग जगत ने भी इस विधेयक के कुछ प्रावधानों पर प्रतिक्रिया दी है।",
-        "विश्लेषकों के अनुसार यदि विधेयक पारित होता है, तो इससे ई-कॉमर्स और डिजिटल भुगतान क्षेत्र के नियमन में बड़ा बदलाव आएगा। आने वाले दिनों में इस पर और स्पष्टता मिलने की उम्मीद है।",
+        "Parliament's winter session saw extensive discussion today on the Digital Economy Bill introduced by the government. The ruling party says the bill aims to streamline online commerce in the country and protect consumer interests.",
+        "Opposition members raised concerns over several provisions, saying small and medium businesses could face an added compliance burden. They demanded greater clarity on the rules governing data collection.",
+        "A senior Finance Ministry official said a parliamentary committee may be formed to gather input from all stakeholders, with its report due before the next session. Industry groups have also responded to some of the bill's provisions.",
+        "Analysts say that if passed, the bill would bring major changes to how e-commerce and digital payments are regulated. More clarity is expected in the coming days.",
       ],
       category: "Politics",
-      tags: ["बजट", "चुनाव"],
+      tags: ["Budget", "Elections"],
       author: "reporter1@hindinews.test",
       flags: { isFeatured: true, isBreaking: true },
       hours: 1,
       type: "news",
     },
     {
-      title: "शेयर बाज़ार में लगातार तीसरे दिन तेजी, आईटी और बैंकिंग शेयरों में उछाल",
-      excerpt: "घरेलू शेयर बाज़ार में आज लगातार तीसरे कारोबारी दिन बढ़त देखने को मिली। आईटी और बैंकिंग क्षेत्र के शेयरों में सबसे ज्यादा खरीदारी हुई।",
+      title: "Stock Market Rallies for Third Straight Day, IT and Banking Shares Surge",
+      excerpt: "Domestic stock markets rose for a third consecutive trading session today, with IT and banking sector stocks seeing the heaviest buying.",
       body: [
-        "मुंबई शेयर बाज़ार में आज सेंसेक्स और निफ्टी दोनों सूचकांकों में बढ़त दर्ज की गई। कारोबार की शुरुआत से ही खरीदारी का रुझान देखने को मिला, जो दिनभर जारी रहा।",
-        "बाज़ार विशेषज्ञों के अनुसार वैश्विक स्तर पर सकारात्मक संकेतों और विदेशी संस्थागत निवेशकों की खरीदारी के चलते बाज़ार में यह तेजी आई है। आईटी कंपनियों के तिमाही नतीजों ने भी निवेशकों का भरोसा बढ़ाया।",
-        "बैंकिंग शेयरों में भी अच्छी खरीदारी देखी गई, विशेषकर निजी क्षेत्र के बैंकों के शेयरों में। विश्लेषकों का मानना है कि आने वाली तिमाही में कॉर्पोरेट आय में सुधार जारी रह सकता है।",
-        "हालांकि कुछ विश्लेषकों ने निवेशकों को सतर्क रहने की सलाह दी है, क्योंकि वैश्विक कच्चे तेल की कीमतों में उतार-चढ़ाव बाज़ार की चाल को प्रभावित कर सकता है।",
+        "Both the Sensex and the Nifty closed higher today on the Mumbai stock exchanges. Buying momentum was evident from the opening bell and continued through the session.",
+        "Market experts attribute the rally to positive global cues and continued buying by foreign institutional investors. Strong quarterly results from IT companies also boosted investor confidence.",
+        "Banking stocks also saw strong buying, particularly among private-sector banks. Analysts believe corporate earnings could continue to improve in the coming quarter.",
+        "Some analysts, however, have cautioned investors to stay alert, as volatility in global crude oil prices could affect market direction.",
       ],
       category: "Business",
-      tags: ["शेयर बाज़ार", "स्टार्टअप"],
+      tags: ["Stock Market", "Startup"],
       author: "reporter2@hindinews.test",
       flags: { isTrending: true },
       hours: 3,
       type: "news",
     },
     {
-      title: "घरेलू क्रिकेट सीज़न में युवा खिलाड़ियों का शानदार प्रदर्शन, चयनकर्ताओं की नजर",
-      excerpt: "चल रहे घरेलू क्रिकेट सीज़न में कई युवा खिलाड़ियों ने असाधारण प्रदर्शन करते हुए राष्ट्रीय चयनकर्ताओं का ध्यान अपनी ओर खींचा है।",
+      title: "Young Players Shine in Domestic Cricket Season, Catch Selectors' Eye",
+      excerpt: "Several young players have delivered standout performances in the ongoing domestic cricket season, drawing the attention of national selectors.",
       body: [
-        "इस सीज़न के घरेलू टूर्नामेंट में कई नई प्रतिभाएं उभरकर सामने आई हैं। खासकर बल्लेबाजी क्रम में युवा खिलाड़ियों ने लगातार बड़ी पारियां खेलकर टीम प्रबंधन को प्रभावित किया है।",
-        "एक 22 वर्षीय बल्लेबाज ने इस सीज़न में अब तक तीन शतक जड़े हैं, जिसके बाद चयन समिति ने उन्हें आगामी राष्ट्रीय शिविर के लिए संभावितों की सूची में शामिल करने पर विचार शुरू कर दिया है।",
-        "गेंदबाजी विभाग में भी कुछ युवा गेंदबाजों ने तेजी और सटीकता के मेल से बल्लेबाजों को परेशान किया है। कोचिंग स्टाफ का मानना है कि यह प्रतिभा आने वाले वर्षों में राष्ट्रीय टीम के लिए मददगार साबित हो सकती है।",
+        "This season's domestic tournament has produced several new talents. Young batters in particular have impressed team management with a string of big innings.",
+        "A 22-year-old batter has scored three centuries so far this season, prompting the selection committee to consider including him on a list of contenders for the upcoming national camp.",
+        "Among bowlers too, several young pacers have troubled batters with a mix of speed and accuracy. The coaching staff believes this crop of talent could prove valuable for the national team in the years ahead.",
       ],
       category: "Sports",
-      tags: ["क्रिकेट"],
+      tags: ["Cricket"],
       author: "reporter1@hindinews.test",
       flags: { isTrending: true, isFeatured: true },
       hours: 5,
       type: "news",
     },
     {
-      title: "आगामी फिल्म महोत्सव में कई प्रतिष्ठित फिल्मकारों की नई कृतियां होंगी प्रदर्शित",
-      excerpt: "इस वर्ष के फिल्म महोत्सव में देश-विदेश के जाने-माने निर्देशकों की नई फिल्मों का प्रीमियर होगा, जिसमें कई उभरते फिल्मकारों की कृतियां भी शामिल हैं।",
+      title: "Upcoming Film Festival to Showcase New Works by Renowned Filmmakers",
+      excerpt: "This year's film festival will premiere new films from acclaimed directors from India and abroad, alongside works by several emerging filmmakers.",
       body: [
-        "आयोजकों ने बताया कि इस वर्ष महोत्सव में सौ से अधिक फिल्मों का प्रदर्शन किया जाएगा, जिसमें फीचर फिल्मों के साथ-साथ लघु फिल्में और वृत्तचित्र भी शामिल हैं।",
-        "उद्घाटन समारोह में एक प्रसिद्ध निर्देशक की नई फिल्म का विश्व प्रीमियर होगा, जिसे लेकर दर्शकों और आलोचकों दोनों में उत्सुकता है। फिल्म की कहानी सामाजिक मुद्दों पर आधारित बताई जा रही है।",
-        "महोत्सव के दौरान कई कार्यशालाएं और पैनल चर्चाएं भी आयोजित की जाएंगी, जिसमें नए फिल्मकारों को उद्योग विशेषज्ञों से सीधे संवाद का अवसर मिलेगा।",
+        "Organizers say more than a hundred films will be screened at this year's festival, including feature films as well as short films and documentaries.",
+        "A new film by a celebrated director will have its world premiere at the opening ceremony, generating anticipation among both audiences and critics. The film is said to be based on social issues.",
+        "Several workshops and panel discussions will also be held during the festival, giving emerging filmmakers a chance to engage directly with industry experts.",
       ],
       category: "Entertainment",
-      tags: ["बॉलीवुड"],
+      tags: ["Bollywood"],
       author: "reporter2@hindinews.test",
       flags: {},
       hours: 7,
       type: "news",
     },
     {
-      title: "कृत्रिम बुद्धिमत्ता आधारित नए उपकरण से छोटे व्यवसायों को मिलेगी मदद",
-      excerpt: "एक तकनीकी स्टार्टअप ने ऐसा एआई उपकरण लॉन्च किया है जो छोटे व्यवसायों को उनके रोज़मर्रा के कामकाज को स्वचालित करने में मदद करेगा।",
+      title: "New AI-Powered Tool Launched to Help Small Businesses",
+      excerpt: "A tech startup has launched an AI tool designed to help small businesses automate their everyday operations.",
       body: [
-        "स्टार्टअप का दावा है कि यह उपकरण छोटे दुकानदारों और व्यापारियों को बहीखाता प्रबंधन, ग्राहक सेवा और इन्वेंट्री ट्रैकिंग में मदद करेगा, वह भी बिना किसी तकनीकी जानकारी के।",
-        "कंपनी के संस्थापक के अनुसार यह उपकरण हिंदी सहित कई भारतीय भाषाओं में उपलब्ध होगा, जिससे छोटे शहरों और कस्बों के व्यापारी भी आसानी से इसका उपयोग कर सकेंगे।",
-        "उद्योग विशेषज्ञों का मानना है कि आने वाले वर्षों में एआई आधारित उपकरण भारत के असंगठित क्षेत्र के डिजिटलीकरण में महत्वपूर्ण भूमिका निभा सकते हैं।",
+        "The startup claims the tool will help small shopkeepers and traders with bookkeeping, customer service and inventory tracking — without requiring any technical expertise.",
+        "According to the company's founder, the tool will be available in several Indian languages, making it easier for traders in smaller towns to use.",
+        "Industry experts believe AI-based tools could play a significant role in digitizing India's unorganized sector in the coming years.",
       ],
       category: "Technology",
-      tags: ["AI", "स्टार्टअप"],
+      tags: ["AI", "Startup"],
       author: "reporter1@hindinews.test",
       flags: { isTrending: true },
       hours: 9,
       type: "news",
     },
     {
-      title: "स्कूली शिक्षा में नई मूल्यांकन प्रणाली लागू करने की तैयारी, जानिए क्या बदलेगा",
-      excerpt: "शिक्षा मंत्रालय नई मूल्यांकन प्रणाली पर काम कर रहा है, जिसमें रटने की बजाय समझ और व्यावहारिक ज्ञान पर अधिक जोर दिया जाएगा।",
+      title: "New Assessment System Planned for School Education — Here's What Will Change",
+      excerpt: "The Ministry of Education is working on a new assessment system that will place greater emphasis on understanding and practical knowledge over rote learning.",
       body: [
-        "शिक्षा विशेषज्ञों की एक समिति ने स्कूली मूल्यांकन प्रणाली में बदलाव का सुझाव दिया है, जिसके तहत वार्षिक परीक्षाओं के साथ-साथ निरंतर मूल्यांकन को भी महत्व दिया जाएगा।",
-        "नई प्रणाली के तहत विद्यार्थियों के व्यावहारिक कौशल, परियोजना कार्य और कक्षा में भागीदारी को भी अंकों में शामिल किया जा सकता है। इससे छात्रों पर परीक्षा का दबाव कम होने की उम्मीद है।",
-        "शिक्षकों के प्रशिक्षण के लिए भी विशेष कार्यक्रम तैयार किए जा रहे हैं, ताकि वे नई प्रणाली को प्रभावी ढंग से लागू कर सकें। अभिभावकों के एक वर्ग ने इस बदलाव का स्वागत किया है।",
+        "A committee of education experts has recommended changes to the school assessment system, under which continuous assessment would be given importance alongside annual exams.",
+        "Under the new system, students' practical skills, project work and classroom participation could also be factored into their scores, which is expected to reduce exam pressure on students.",
+        "Special training programs are also being prepared for teachers so they can implement the new system effectively. A section of parents has welcomed the change.",
       ],
       category: "Education",
       tags: [],
@@ -325,27 +329,27 @@ async function main() {
       type: "news",
     },
     {
-      title: "मानसून के बाद बढ़े मौसमी बीमारियों के मामले, डॉक्टरों ने दी सावधानी बरतने की सलाह",
-      excerpt: "मानसून के बाद कई शहरों में डेंगू और वायरल बुखार के मामलों में वृद्धि देखी गई है। स्वास्थ्य विभाग ने सावधानी बरतने की अपील की है।",
+      title: "Seasonal Illnesses Rise After Monsoon, Doctors Urge Caution",
+      excerpt: "Cases of dengue and viral fever have risen in several cities after the monsoon. The health department has urged people to take precautions.",
       body: [
-        "स्वास्थ्य विभाग के अनुसार बीते कुछ हफ्तों में अस्पतालों में वायरल बुखार और डेंगू के मरीजों की संख्या में इज़ाफा हुआ है। जलभराव वाले क्षेत्रों में मच्छरजनित बीमारियों का खतरा अधिक बताया जा रहा है।",
-        "डॉक्टरों ने सलाह दी है कि बुखार, जोड़ों में दर्द या लगातार थकान महसूस होने पर तुरंत जांच करवाएं और बिना चिकित्सकीय सलाह के दवाइयां न लें।",
-        "नगर निगम की टीमें प्रभावित इलाकों में फॉगिंग और सफाई अभियान चला रही हैं। निवासियों से अपील की गई है कि वे घरों के आसपास पानी जमा न होने दें।",
+        "According to the health department, hospitals have seen a rise in viral fever and dengue cases over the past few weeks. Areas with waterlogging are said to carry a higher risk of mosquito-borne illnesses.",
+        "Doctors advise anyone experiencing fever, joint pain or persistent fatigue to get tested immediately and avoid taking medication without medical advice.",
+        "Municipal teams are carrying out fogging and cleaning drives in affected areas. Residents have been urged not to let water collect around their homes.",
       ],
       category: "Health",
-      tags: ["मानसून"],
+      tags: ["Monsoon"],
       author: "reporter1@hindinews.test",
       flags: {},
       hours: 13,
       type: "news",
     },
     {
-      title: "सर्दियों में घर पर बनाएं ये पारंपरिक और पौष्टिक व्यंजन, सेहत के लिए हैं फायदेमंद",
-      excerpt: "सर्दियों के मौसम में शरीर को गर्म रखने और रोग प्रतिरोधक क्षमता बढ़ाने के लिए पारंपरिक भारतीय व्यंजन एक बेहतरीन विकल्प हैं।",
+      title: "Traditional, Nutritious Dishes to Make at Home This Winter",
+      excerpt: "Traditional Indian dishes are an excellent choice for keeping the body warm and boosting immunity during the winter months.",
       body: [
-        "सर्दी के मौसम में तिल, गुड़ और मूंगफली से बने व्यंजन शरीर को गर्माहट देने के साथ-साथ ऊर्जा भी प्रदान करते हैं। ये सामग्री आसानी से हर घर में उपलब्ध होती हैं।",
-        "पोषण विशेषज्ञों का कहना है कि हरी पत्तेदार सब्जियों और मौसमी फलों को आहार में शामिल करने से सर्दियों में होने वाली सामान्य बीमारियों से बचाव होता है।",
-        "हल्दी वाला दूध, अदरक की चाय और देसी घी से बने व्यंजन पीढ़ियों से भारतीय घरों में सर्दियों की पहचान रहे हैं, और आज भी ये उतने ही प्रासंगिक हैं।",
+        "Dishes made with sesame, jaggery and peanuts provide warmth as well as energy during the winter — ingredients that are easily available in every home.",
+        "Nutrition experts say including leafy greens and seasonal fruits in the diet helps protect against common winter illnesses.",
+        "Turmeric milk, ginger tea and dishes made with desi ghee have been a winter staple in Indian homes for generations — and remain just as relevant today.",
       ],
       category: "Lifestyle",
       tags: [],
@@ -355,12 +359,12 @@ async function main() {
       type: "news",
     },
     {
-      title: "संपादकीय: डिजिटल नियमन और नागरिक स्वतंत्रता के बीच संतुलन जरूरी",
-      excerpt: "जैसे-जैसे डिजिटल दुनिया में सरकारी नियमन बढ़ रहा है, यह जरूरी हो गया है कि सुरक्षा और नागरिक स्वतंत्रता के बीच एक संतुलित दृष्टिकोण अपनाया जाए।",
+      title: "Editorial: The Need for a Balance Between Digital Regulation and Civil Liberties",
+      excerpt: "As government regulation of the digital world increases, it has become necessary to adopt a balanced approach between security and civil liberties.",
       body: [
-        "हाल के वर्षों में डिजिटल क्षेत्र में नियमन को लेकर दुनियाभर की सरकारों ने कई कदम उठाए हैं। भारत भी इस दिशा में नई नीतियां बना रहा है, जो स्वाभाविक और आवश्यक भी है।",
-        "लेकिन किसी भी नियमन को लागू करते समय यह ध्यान रखना जरूरी है कि वह नागरिकों की निजता और अभिव्यक्ति की स्वतंत्रता पर अनुचित प्रतिबंध न लगाए। सुरक्षा और स्वतंत्रता के बीच संतुलन बनाना किसी भी लोकतांत्रिक समाज की पहचान होती है।",
-        "नीति-निर्माताओं को चाहिए कि वे उद्योग जगत, नागरिक समाज और तकनीकी विशेषज्ञों सहित सभी हितधारकों से व्यापक विचार-विमर्श के बाद ही कोई अंतिम निर्णय लें, ताकि नियम व्यावहारिक और प्रभावी दोनों हों।",
+        "In recent years, governments around the world have taken several steps to regulate the digital space. India, too, is formulating new policies in this direction — a natural and necessary move.",
+        "But in implementing any such regulation, it is important to ensure that it does not place undue restrictions on citizens' privacy and freedom of expression. Striking a balance between security and liberty is the hallmark of any democratic society.",
+        "Policymakers should reach any final decision only after broad consultation with all stakeholders, including industry, civil society and technical experts, so that the resulting rules are both practical and effective.",
       ],
       category: "National",
       tags: [],
@@ -370,11 +374,11 @@ async function main() {
       type: "editorial",
     },
     {
-      title: "अंतरराष्ट्रीय व्यापार सम्मेलन में भारत ने रखा आत्मनिर्भर विनिर्माण का एजेंडा",
-      excerpt: "विदेश में आयोजित एक प्रमुख व्यापार सम्मेलन में भारतीय प्रतिनिधिमंडल ने घरेलू विनिर्माण क्षेत्र को बढ़ावा देने और निर्यात बढ़ाने पर जोर दिया।",
+      title: "India Pushes Self-Reliant Manufacturing Agenda at International Trade Conference",
+      excerpt: "At a major trade conference held abroad, the Indian delegation emphasized boosting domestic manufacturing and increasing exports.",
       body: [
-        "सम्मेलन में भाग ले रहे भारतीय अधिकारियों ने कहा कि देश विनिर्माण क्षेत्र में निवेश आकर्षित करने के लिए कई नई नीतिगत पहल कर रहा है, जिनका लक्ष्य वैश्विक आपूर्ति श्रृंखला में भारत की भूमिका बढ़ाना है।",
-        "कई देशों के प्रतिनिधियों ने भारत के साथ द्विपक्षीय व्यापार समझौतों को लेकर भी बातचीत में रुचि दिखाई। विशेषज्ञों के अनुसार आने वाले महीनों में इस दिशा में ठोस प्रगति देखने को मिल सकती है।",
+        "Indian officials attending the conference said the country is launching several new policy initiatives to attract investment in manufacturing, aimed at expanding India's role in the global supply chain.",
+        "Representatives from several countries also expressed interest in discussing bilateral trade agreements with India. Experts say concrete progress in this direction could be seen in the coming months.",
       ],
       category: "World",
       tags: [],
@@ -414,7 +418,7 @@ async function main() {
       publishedAt: hoursAgo(s.hours),
       seoTitle: s.title,
       seoDescription: s.excerpt,
-      language: "hi",
+      language: "en",
     });
 
     const articleId = (result as unknown as { insertId: number }).insertId;
