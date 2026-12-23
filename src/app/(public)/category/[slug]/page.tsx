@@ -4,7 +4,9 @@ import { db } from "@/lib/db";
 import { categories } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { decodeSlug } from "@/lib/utils/slug";
+import { getArticlesByCategorySlug } from "@/lib/data/articles";
 import { getExternalEnglishNewsByKeywords } from "@/lib/external-news";
+import { ArticleCard } from "@/components/public/article-card";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { AdSlot } from "@/components/public/ad-slot";
 
@@ -15,7 +17,8 @@ type Props = { params: Promise<{ slug: string }> };
 // Best-effort keyword mapping from each category to the real, live external
 // feed (see src/lib/external-news.ts) — the feed is generic, not
 // pre-categorized by us, so this is a filter over real headlines rather than
-// a guarantee every category always has matches.
+// a guarantee every category always has matches. Used only to supplement
+// our own published articles below, never in place of them.
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
   politics: ["politics", "government", "election", "parliament", "minister", "party", "lok sabha", "rajya sabha"],
   business: ["business", "market", "shares", "economy", "company", "rupee", "trade", "stock"],
@@ -44,8 +47,13 @@ export default async function CategoryPage({ params }: Props) {
   const [cat] = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
   if (!cat) notFound();
 
-  const keywords = CATEGORY_KEYWORDS[slug] ?? [cat.nameEn];
-  const items = await getExternalEnglishNewsByKeywords(keywords, 12);
+  // Our own published articles in this category come first and always —
+  // this is the primary content of a category page. The external feed
+  // (keyword-filtered, not reliably categorized) only supplements it.
+  const [nativeArticles, externalItems] = await Promise.all([
+    getArticlesByCategorySlug(slug, 24),
+    getExternalEnglishNewsByKeywords(CATEGORY_KEYWORDS[slug] ?? [cat.nameEn], 12),
+  ]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
@@ -59,12 +67,24 @@ export default async function CategoryPage({ params }: Props) {
 
       <AdSlot slot="category_top" className="mb-8" />
 
-      {items.length === 0 ? (
+      {nativeArticles.length === 0 && externalItems.length === 0 ? (
         <p className="text-ink-400 py-20 text-center">
           No fresh news is available for this category right now. Please check back shortly.
         </p>
       ) : (
-        <ExternalNewsSection items={items} title="Latest News" />
+        <div className="space-y-10">
+          {nativeArticles.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {nativeArticles.map((a) => (
+                <ArticleCard key={a.slug} article={a} />
+              ))}
+            </div>
+          )}
+
+          {externalItems.length > 0 && (
+            <ExternalNewsSection items={externalItems} title={nativeArticles.length > 0 ? "More Headlines" : "Latest News"} />
+          )}
+        </div>
       )}
     </div>
   );

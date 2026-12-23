@@ -63,13 +63,15 @@ export default async function HomePage() {
 
   // The homepage blends our own published articles with real, live English
   // headlines pulled from public RSS feeds (see src/lib/external-news.ts).
-  // Native articles still get a guaranteed slot via the ticker and the
-  // category blocks below — they are never hidden just because the
-  // external feed also has content. The external feed fills out the rest
-  // of the page so it never looks thin while the team is still building up
-  // its own catalog.
+  // Native articles always take the hero banner the moment any exist —
+  // featured ones first, falling back to the most recently published —
+  // and they also get a guaranteed slot via the ticker, the "Latest News"
+  // grid below and the category blocks further down. The external feed
+  // only fills the hero, and the rest of the page, when there's no native
+  // content yet so the site never looks thin while the catalog builds up.
   const hasNativeContent = latest.length > 0 || featured.length > 0 || breaking.length > 0;
   const useExternalFeed = externalNews.length >= 5;
+  const nativeHeroArticles = featured.length > 0 ? featured : latest.slice(0, 5);
   const heroItems = externalNews.slice(0, 5);
   const latestItems = externalNews.slice(5, 13);
   const sidebarItems = externalNews.slice(13, 19);
@@ -86,9 +88,13 @@ export default async function HomePage() {
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-14">
         <AdSlot slot="homepage_top" />
 
-        {/* Hero */}
+        {/* Hero — our own articles always win this slot when any exist. */}
         <ScrollReveal>
-          {useExternalFeed ? <ExternalHeroSlider items={heroItems} /> : <HeroSlider articles={featured} />}
+          {nativeHeroArticles.length > 0 ? (
+            <HeroSlider articles={nativeHeroArticles} />
+          ) : useExternalFeed ? (
+            <ExternalHeroSlider items={heroItems} />
+          ) : null}
         </ScrollReveal>
 
         {/* Our own latest published articles — shown for every category,
