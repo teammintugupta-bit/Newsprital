@@ -8,7 +8,18 @@
   <rect width="1200" height="630" fill="url(#ogbg)"/>
   <circle cx="1020" cy="120" r="260" fill="#ffffff" opacity="0.06"/>
   <circle cx="120" cy="560" r="220" fill="#000000" opacity="0.15"/>
-  <text x="80" y="330" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="110" font-weight="700" fill="#ffffff">हिंदी</text>
-  <text x="80" y="430" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="110" font-weight="700" fill="#FCA5A5">समाचार</text>
-  <text x="82" y="480" font-family="Arial, sans-serif" font-size="28" fill="#E5E7EB">सच्ची खबर, सही समय पर</text>
+
+  <g transform="translate(80,205)">
+    <circle cx="80" cy="80" r="64" fill="#ffffff" />
+    <line x1="16" y1="80" x2="144" y2="80" stroke="#121215" stroke-width="3.5" />
+    <line x1="80" y1="16" x2="80" y2="144" stroke="#121215" stroke-width="3.5" />
+    <ellipse cx="80" cy="80" rx="27" ry="64" fill="none" stroke="#121215" stroke-width="3.5" />
+    <ellipse cx="80" cy="80" rx="64" ry="27" fill="none" stroke="#121215" stroke-width="3.5" />
+    <path d="M 80 16 A 64 64 0 0 1 141 55" fill="none" stroke="#FCA5A5" stroke-width="8" stroke-linecap="round" />
+  </g>
+
+  <text x="272" y="300" font-family="'Baloo 2', Arial, Helvetica, sans-serif" font-weight="800" font-size="92" letter-spacing="-0.5">
+    <tspan fill="#ffffff">Inglobe</tspan><tspan fill="#FCA5A5">News</tspan>
+  </text>
+  <text x="275" y="355" font-family="Arial, sans-serif" font-size="30" fill="#E5E7EB">The news that matters, when it matters</text>
 </svg>

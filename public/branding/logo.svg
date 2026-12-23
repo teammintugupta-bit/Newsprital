@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 90">
-  <text x="0" y="65" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="58" font-weight="800" fill="#B91C1C">हिंदी</text>
-  <text x="145" y="65" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="58" font-weight="800" fill="#121215">समाचार</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 160" role="img" aria-label="Inglobe News">
+  <g>
+    <circle cx="80" cy="80" r="64" fill="#121215" />
+    <line x1="16" y1="80" x2="144" y2="80" stroke="#ffffff" stroke-width="3.5" />
+    <line x1="80" y1="16" x2="80" y2="144" stroke="#ffffff" stroke-width="3.5" />
+    <ellipse cx="80" cy="80" rx="27" ry="64" fill="none" stroke="#ffffff" stroke-width="3.5" />
+    <ellipse cx="80" cy="80" rx="64" ry="27" fill="none" stroke="#ffffff" stroke-width="3.5" />
+    <path d="M 80 16 A 64 64 0 0 1 141 55" fill="none" stroke="#b91c1c" stroke-width="8" stroke-linecap="round" />
+  </g>
+  <text x="172" y="103" font-family="'Baloo 2', Arial, Helvetica, sans-serif" font-weight="800" font-size="68" letter-spacing="-0.5">
+    <tspan fill="#b91c1c">Inglobe</tspan><tspan fill="#121215">News</tspan>
+  </text>
 </svg>
