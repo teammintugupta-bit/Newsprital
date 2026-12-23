@@ -82,10 +82,7 @@ function extractImage(item: Record<string, unknown>): string | null {
   return null;
 }
 
-// Exported only for the temporary /debug-headline24x7 diagnostic route, to
-// exercise the real extraction pipeline directly instead of guessing at it
-// from outside. Remove this export when that route is removed.
-export async function fetchFeed(feed: { url: string; sourceName: string }): Promise<ExternalNewsItem[]> {
+async function fetchFeed(feed: { url: string; sourceName: string }): Promise<ExternalNewsItem[]> {
   try {
     const res = await fetch(feed.url, {
       // A UA that identifies itself as a "bot" gets silently blocked by the
@@ -187,7 +184,36 @@ export async function getExternalEnglishNews(limit = 8): Promise<ExternalNewsIte
   // filtering here is enough to cover all of them.
   const withImage = deduped.filter((item) => item.imageUrl !== null);
 
-  return withImage.slice(0, limit);
+  // A source that only posts a handful of times a day (e.g. Headline24x7)
+  // would otherwise be crowded out entirely once everything is sorted
+  // purely by recency and cut to a small `limit` — high-frequency wire
+  // services (BBC/NDTV/Times of India) would fill every slot. Guarantee
+  // each configured source at least one slot (its own most recent usable
+  // item) when it has one, then fill the rest by recency as before.
+  const bySource = new Map<string, ExternalNewsItem[]>();
+  for (const item of withImage) {
+    const list = bySource.get(item.sourceName);
+    if (list) list.push(item);
+    else bySource.set(item.sourceName, [item]);
+  }
+  const guaranteed: ExternalNewsItem[] = [];
+  for (const feed of FEEDS) {
+    const top = bySource.get(feed.sourceName)?.[0];
+    if (top && guaranteed.length < limit) guaranteed.push(top);
+  }
+  const guaranteedLinks = new Set(guaranteed.map((item) => item.link));
+  const rest = withImage.filter((item) => !guaranteedLinks.has(item.link));
+  const combined = [...guaranteed, ...rest].slice(0, limit);
+
+  // Re-sort so the guaranteed slot(s) land in their natural recency
+  // position rather than always appearing first.
+  combined.sort((a, b) => {
+    const da = a.pubDate ? new Date(a.pubDate).getTime() : 0;
+    const db = b.pubDate ? new Date(b.pubDate).getTime() : 0;
+    return db - da;
+  });
+
+  return combined;
 }
 
 /**
