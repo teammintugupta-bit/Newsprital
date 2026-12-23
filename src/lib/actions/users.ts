@@ -1,7 +1,7 @@
 "use server";
 import { db } from "@/lib/db";
-import { users } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { users, roles, articles } from "@/lib/db/schema";
+import { eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
@@ -80,5 +80,62 @@ export async function toggleUserActive(userId: number, isActive: boolean) {
     return { ok: true as const };
   } catch {
     return { ok: false as const, error: "Not authorized or failed" };
+  }
+}
+
+const CONSOLIDATE_KEEP_EMAIL = "admin@hindinews.test";
+const CONSOLIDATE_RETIRE_EMAILS = [
+  "superadmin@hindinews.test",
+  "editor@hindinews.test",
+  "reporter1@hindinews.test",
+  "reporter2@hindinews.test",
+];
+
+// One-time cleanup, triggered by a button in Admin > Users rather than run
+// directly against the database: this site is a single-person operation
+// now, but the original demo seed created five separate staff logins with
+// placeholder names (Anita Sharma, Rajesh Verma, Priya Singh, Vikram Nair,
+// plus a super-admin). This renames the account actually used day to day
+// (admin@hindinews.test) to "Ram Gupta", upgrades it to full
+// super-administrator access, reassigns every article's author/editor
+// byline from the other four accounts onto it, and deactivates those four
+// so they can no longer sign in. Nothing is deleted — deactivated accounts
+// and their activity history stay intact.
+export async function consolidateAdminIdentity() {
+  try {
+    const session = await auth();
+    const role = (session?.user as { role?: RoleSlug } | undefined)?.role;
+    if (role !== "super-administrator") {
+      return { ok: false as const, error: "Only a super-administrator can run this" };
+    }
+
+    const [keepUser] = await db.select().from(users).where(eq(users.email, CONSOLIDATE_KEEP_EMAIL)).limit(1);
+    if (!keepUser) {
+      return { ok: false as const, error: `No account found for ${CONSOLIDATE_KEEP_EMAIL}` };
+    }
+
+    const [superAdminRole] = await db.select().from(roles).where(eq(roles.slug, "super-administrator")).limit(1);
+    if (!superAdminRole) {
+      return { ok: false as const, error: "Super-administrator role not found" };
+    }
+
+    const retireUsers = await db.select().from(users).where(inArray(users.email, CONSOLIDATE_RETIRE_EMAILS));
+    const retireIds = retireUsers.map((u) => u.id);
+
+    await db.update(users).set({ name: "Ram Gupta", roleId: superAdminRole.id }).where(eq(users.id, keepUser.id));
+
+    if (retireIds.length > 0) {
+      await db.update(articles).set({ authorId: keepUser.id }).where(inArray(articles.authorId, retireIds));
+      await db.update(articles).set({ editorId: keepUser.id }).where(inArray(articles.editorId, retireIds));
+      await db.update(users).set({ isActive: false }).where(inArray(users.id, retireIds));
+    }
+
+    revalidatePath("/admin/users");
+    revalidatePath("/admin/articles");
+    revalidatePath("/");
+    return { ok: true as const, retiredCount: retireIds.length };
+  } catch (e) {
+    console.error(e);
+    return { ok: false as const, error: "Failed to consolidate admin identity" };
   }
 }

@@ -1,8 +1,9 @@
+"use client";
+import { useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 import { formatRelativeHindi, formatViews, readingTimeLabel } from "@/lib/utils/format";
 import { Eye, Clock, Flame } from "lucide-react";
-import { ImageFallbackCover } from "./image-fallback";
 
 export type ArticleCardData = {
   slug: string;
@@ -29,6 +30,13 @@ export function ArticleCard({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  // Readers should never see a generic placeholder tile standing in for a
+  // missing or broken photo — a card with no real, loadable image is
+  // dropped from the listing entirely rather than shown with a fallback.
+  if (!article.featuredImageUrl || imageFailed) return null;
+
   return (
     <article
       className={cn(
@@ -45,21 +53,13 @@ export function ArticleCard({
             size === "lg" ? "aspect-[16/9]" : size === "sm" ? "aspect-[4/3]" : "aspect-[16/10]"
           )}
         >
-          {article.featuredImageUrl ? (
-            <img
-              src={article.featuredImageUrl}
-              alt={article.title}
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-            />
-          ) : (
-            <ImageFallbackCover
-              iconName={article.categoryIcon}
-              color={article.categoryColor}
-              className="absolute inset-0 flex items-center justify-center transition-transform duration-500 group-hover:scale-110"
-              iconClassName={size === "sm" ? "w-8 h-8" : "w-12 h-12"}
-            />
-          )}
+          <img
+            src={article.featuredImageUrl}
+            alt={article.title}
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            onError={() => setImageFailed(true)}
+          />
           {article.isBreaking && (
             <span className="absolute top-2 right-2 bg-brand-600 text-white text-xs font-bold px-2 py-0.5 rounded">
               BREAKING

@@ -71,7 +71,10 @@ export default async function HomePage() {
   // content yet so the site never looks thin while the catalog builds up.
   const hasNativeContent = latest.length > 0 || featured.length > 0 || breaking.length > 0;
   const useExternalFeed = externalNews.length >= 5;
-  const nativeHeroArticles = featured.length > 0 ? featured : latest.slice(0, 5);
+  // A slide with no real photo would otherwise show a generic placeholder
+  // in a prominent hero banner — exclude those rather than display one.
+  const withImage = (rows: typeof latest) => rows.filter((a) => a.featuredImageUrl);
+  const nativeHeroArticles = withImage(featured.length > 0 ? featured : latest).slice(0, 5);
   const heroItems = externalNews.slice(0, 5);
   const latestItems = externalNews.slice(5, 13);
   const sidebarItems = externalNews.slice(13, 19);
