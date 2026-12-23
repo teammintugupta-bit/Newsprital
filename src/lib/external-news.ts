@@ -187,9 +187,13 @@ export async function getExternalEnglishNews(limit = 8): Promise<ExternalNewsIte
   // A source that only posts a handful of times a day (e.g. Headline24x7)
   // would otherwise be crowded out entirely once everything is sorted
   // purely by recency and cut to a small `limit` — high-frequency wire
-  // services (BBC/NDTV/Times of India) would fill every slot. Guarantee
-  // each configured source at least one slot (its own most recent usable
-  // item) when it has one, then fill the rest by recency as before.
+  // services (BBC/NDTV/Times of India) would fill every slot, and simply
+  // re-sorting a guaranteed pick back in by its real (much older) pubDate
+  // just pushes it to the very end of the pool again, past where any
+  // caller's slice() actually renders. Instead, space each source's
+  // guaranteed pick evenly through the first `limit` slots, so it lands
+  // somewhere a caller's slice will actually show rather than only
+  // "somewhere in the pool".
   const bySource = new Map<string, ExternalNewsItem[]>();
   for (const item of withImage) {
     const list = bySource.get(item.sourceName);
@@ -202,16 +206,22 @@ export async function getExternalEnglishNews(limit = 8): Promise<ExternalNewsIte
     if (top && guaranteed.length < limit) guaranteed.push(top);
   }
   const guaranteedLinks = new Set(guaranteed.map((item) => item.link));
-  const rest = withImage.filter((item) => !guaranteedLinks.has(item.link));
-  const combined = [...guaranteed, ...rest].slice(0, limit);
+  const rest = withImage.filter((item) => !guaranteedLinks.has(item.link)); // still recency-sorted
 
-  // Re-sort so the guaranteed slot(s) land in their natural recency
-  // position rather than always appearing first.
-  combined.sort((a, b) => {
-    const da = a.pubDate ? new Date(a.pubDate).getTime() : 0;
-    const db = b.pubDate ? new Date(b.pubDate).getTime() : 0;
-    return db - da;
-  });
+  const totalSlots = Math.min(limit, rest.length + guaranteed.length);
+  const interval = guaranteed.length > 0 ? Math.max(1, Math.floor(totalSlots / (guaranteed.length + 1))) : Infinity;
+  const combined: ExternalNewsItem[] = [];
+  let gi = 0;
+  let ri = 0;
+  for (let i = 0; i < totalSlots; i++) {
+    if (gi < guaranteed.length && (i + 1) % interval === 0) {
+      combined.push(guaranteed[gi++]);
+    } else if (ri < rest.length) {
+      combined.push(rest[ri++]);
+    } else if (gi < guaranteed.length) {
+      combined.push(guaranteed[gi++]);
+    }
+  }
 
   return combined;
 }
