@@ -63,18 +63,21 @@ export default async function HomePage() {
 
   // The homepage blends our own published articles with real, live English
   // headlines pulled from public RSS feeds (see src/lib/external-news.ts).
-  // Native articles always take the hero banner the moment any exist —
-  // featured ones first, falling back to the most recently published —
-  // and they also get a guaranteed slot via the ticker, the "Latest News"
-  // grid below and the category blocks further down. The external feed
-  // only fills the hero, and the rest of the page, when there's no native
-  // content yet so the site never looks thin while the catalog builds up.
+  // Native articles always take the hero banner the moment any exist, led
+  // by whatever was published most recently (not just whichever happens to
+  // be flagged "featured") — so the moment an admin publishes something new
+  // it leads the hero, and it keeps its place there for as long as it
+  // remains among the 5 most recently published articles. They also get a
+  // guaranteed slot via the ticker, the "Latest News" grid below and the
+  // category blocks further down. The external feed only fills the hero,
+  // and the rest of the page, when there's no native content yet so the
+  // site never looks thin while the catalog builds up.
   const hasNativeContent = latest.length > 0 || featured.length > 0 || breaking.length > 0;
   const useExternalFeed = externalNews.length >= 5;
   // A slide with no real photo would otherwise show a generic placeholder
   // in a prominent hero banner — exclude those rather than display one.
   const withImage = (rows: typeof latest) => rows.filter((a) => a.featuredImageUrl);
-  const nativeHeroArticles = withImage(featured.length > 0 ? featured : latest).slice(0, 5);
+  const nativeHeroArticles = withImage(latest).slice(0, 5);
   const heroItems = externalNews.slice(0, 5);
   const latestItems = externalNews.slice(5, 13);
   const sidebarItems = externalNews.slice(13, 19);

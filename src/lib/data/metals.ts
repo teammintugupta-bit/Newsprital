@@ -14,8 +14,12 @@ import "server-only";
 // (K/24) — the same method visibly used by major Indian gold-rate portals
 // (Groww, BankBazaar, Niftytrader) when they're not quoting a paid IBJA feed.
 // This is a reasonable, India-recognisable approximation, but it is still a
-// computed estimate, not a live scrape of IBJA's bulletin, and it excludes
-// GST (3%) and making charges — so the UI must label it as such.
+// computed estimate, not a live scrape of IBJA's bulletin. Each karat's
+// perGram/per10g is the bare metal-only estimate; perGramWithCharges/
+// per10gWithCharges additionally layers on flat 8% making charges + 3% GST
+// (see withGoldCharges below) to approximate what a buyer would actually
+// pay at a jeweller — the UI displays the latter. Silver is shown at its
+// spot-only rate with no such markup.
 const TROY_OUNCE_IN_GRAMS = 31.1034768;
 
 const KARAT_FINENESS: Record<24 | 22 | 18 | 16, number> = {
@@ -25,7 +29,23 @@ const KARAT_FINENESS: Record<24 | 22 | 18 | 16, number> = {
   16: 16 / 24,
 };
 
-export type GoldByKarat = Record<24 | 22 | 18 | 16, { perGram: number; per10g: number }>;
+// Standard Indian jewellery-retail add-ons: making charges applied to the
+// metal cost, then GST applied on top of that subtotal. Both are flat,
+// typical-average rates for display purposes — an individual jeweller's
+// actual making charge varies by design and is not something a spot-price
+// feed can know.
+const GOLD_MAKING_CHARGE_RATE = 0.08;
+const GOLD_GST_RATE = 0.03;
+
+function withGoldCharges(basePrice: number) {
+  const withMaking = basePrice * (1 + GOLD_MAKING_CHARGE_RATE);
+  return withMaking * (1 + GOLD_GST_RATE);
+}
+
+export type GoldByKarat = Record<
+  24 | 22 | 18 | 16,
+  { perGram: number; per10g: number; perGramWithCharges: number; per10gWithCharges: number }
+>;
 
 export type MetalPrices = {
   gold: GoldByKarat;
@@ -57,7 +77,11 @@ export async function getMetalPrices(): Promise<MetalPrices | null> {
     const gold = Object.fromEntries(
       (Object.entries(KARAT_FINENESS) as [string, number][]).map(([karat, fineness]) => {
         const perGram = gold24kPerGram * fineness;
-        return [karat, { perGram, per10g: perGram * 10 }];
+        const perGramWithCharges = withGoldCharges(perGram);
+        return [
+          karat,
+          { perGram, per10g: perGram * 10, perGramWithCharges, per10gWithCharges: perGramWithCharges * 10 },
+        ];
       })
     ) as GoldByKarat;
 

@@ -12,10 +12,10 @@ export function MetalTicker({ prices }: { prices: MetalPrices | null }) {
 
   const items = prices
     ? [
-        `24K Gold: ₹${formatInr(prices.gold[24].per10g)} / 10g`,
-        `22K Gold: ₹${formatInr(prices.gold[22].per10g)} / 10g`,
-        `18K Gold: ₹${formatInr(prices.gold[18].per10g)} / 10g`,
-        `16K Gold: ₹${formatInr(prices.gold[16].per10g)} / 10g`,
+        `24K Gold: ₹${formatInr(prices.gold[24].per10gWithCharges)} / 10g`,
+        `22K Gold: ₹${formatInr(prices.gold[22].per10gWithCharges)} / 10g`,
+        `18K Gold: ₹${formatInr(prices.gold[18].per10gWithCharges)} / 10g`,
+        `16K Gold: ₹${formatInr(prices.gold[16].per10gWithCharges)} / 10g`,
         `Silver: ₹${formatInr(prices.silverPerKg)} / kg`,
       ]
     : [];
@@ -62,7 +62,7 @@ export function MetalTicker({ prices }: { prices: MetalPrices | null }) {
           </div>
         </div>
         <div className="hidden md:flex shrink-0 items-center px-3 text-[11px] text-ink-500 whitespace-nowrap">
-          Estimate based on international spot rate · excludes GST &amp; making charges
+          Gold rate includes 8% making charges + 3% GST · Silver rate is spot-only, excludes GST &amp; making charges
         </div>
       </div>
     </div>
