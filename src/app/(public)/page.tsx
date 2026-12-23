@@ -91,12 +91,28 @@ export default async function HomePage() {
           {useExternalFeed ? <ExternalHeroSlider items={heroItems} /> : <HeroSlider articles={featured} />}
         </ScrollReveal>
 
+        {/* Our own latest published articles — shown for every category,
+            not just the four with a dedicated homepage block below, and
+            never hidden just because the external feed is also running.
+            This is the one guaranteed homepage slot for any newly
+            published native article regardless of its category. */}
+        {latest.length > 0 && (
+          <ScrollReveal>
+            <SectionHeading title="Latest News" accent="#B91C1C" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {latest.map((a) => (
+                <ArticleCard key={a.slug} article={a} />
+              ))}
+            </div>
+          </ScrollReveal>
+        )}
+
         {/* External feed grid — supplements the native section above. When
             the feed is unavailable and we already showed native articles
             there, there's nothing additional to show here. */}
         {(useExternalFeed || !hasNativeContent) && (
           <ScrollReveal>
-            <ExternalNewsSection items={latestItems} title="Latest News" accent="#B91C1C" />
+            <ExternalNewsSection items={latestItems} title="More Headlines" accent="#0E7490" />
           </ScrollReveal>
         )}
 
