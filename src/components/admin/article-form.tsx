@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RichTextEditor } from "./rich-text-editor";
 import { AiStyleRewriter } from "./ai-style-rewriter";
+import { AiWritingAssistant } from "./ai-writing-assistant";
 import { ImageUploadField } from "./image-upload-field";
 import { createArticle, updateArticle, type ArticleInput } from "@/lib/actions/articles";
 import { cn } from "@/lib/utils/cn";
@@ -276,6 +277,19 @@ export function ArticleForm({
           </div>
         </div>
       </div>
+
+      <AiWritingAssistant
+        aiConfigured={aiConfigured}
+        getContext={() => ({
+          title,
+          excerpt,
+          contentText: contentHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
+          categoryName: categories.find((c) => c.id === categoryId)?.nameEn ?? null,
+          tagNames: tags.filter((t) => tagIds.includes(t.id)).map((t) => t.name),
+          status,
+          hasFeaturedImage: !!featuredImageUrl,
+        })}
+      />
     </div>
   );
 }
