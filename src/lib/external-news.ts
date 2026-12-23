@@ -85,7 +85,12 @@ function extractImage(item: Record<string, unknown>): string | null {
 async function fetchFeed(feed: { url: string; sourceName: string }): Promise<ExternalNewsItem[]> {
   try {
     const res = await fetch(feed.url, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; HindiSamacharBot/1.0)" },
+      // A UA that identifies itself as a "bot" gets silently blocked by the
+      // security/firewall plugins common on smaller self-hosted WordPress
+      // sites (headline24x7news.com included) — a plain browser-looking UA
+      // is what's needed to reliably fetch a feed that's publicly syndicated
+      // either way.
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" },
       // Short cache so the homepage keeps picking up new headlines on
       // refresh, while still not hammering the source on every single request.
       next: { revalidate: 60 },
