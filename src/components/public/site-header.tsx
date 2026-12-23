@@ -72,14 +72,14 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
             {menuOpen ? <X className="w-6 h-6 shrink-0" /> : <Menu className="w-6 h-6 shrink-0" />}
           </button>
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <span className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full overflow-hidden ring-2 ring-brand-600/30">
-              <Image src="/icon.png" alt="Inglobe News" fill sizes="40px" className="object-cover" priority />
+            <span className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0">
+              <Image src="/icon.png" alt="Inglobe News" fill sizes="36px" className="object-contain" priority />
             </span>
             <span
               ref={logoRef}
-              className="font-display font-extrabold text-base sm:text-xl md:text-2xl text-brand-600 tracking-tight whitespace-nowrap"
+              className="font-brand font-bold text-base sm:text-xl md:text-2xl text-ink-900 dark:text-white tracking-tight whitespace-nowrap"
             >
-              Inglobe<span className="text-ink-900 dark:text-white">News</span>
+              inglobe news
             </span>
           </Link>
         </div>

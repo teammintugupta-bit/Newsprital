@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { FacebookIcon, TwitterIcon, YoutubeIcon, LinkedinIcon } from "./social-icons";
 import { VisitorCount } from "./visitor-count";
 
@@ -27,8 +28,9 @@ export function SiteFooter({
     <footer className="mt-16 bg-ink-950 text-ink-300">
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-2 md:grid-cols-5 gap-8">
         <div className="col-span-2">
-          <div className="font-display font-extrabold text-2xl text-white mb-3">
-            Inglobe<span className="text-brand-500">News</span>
+          <div className="flex items-center gap-2 font-brand font-bold text-2xl text-white mb-3 tracking-tight">
+            <Image src="/icon.png" alt="" width={28} height={28} className="shrink-0" />
+            inglobe news
           </div>
           <p className="text-sm text-ink-400 max-w-xs">
             True news, on time. Every major story from India and the world, with trustworthy journalism.

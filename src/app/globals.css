@@ -17,6 +17,8 @@
 @import "@fontsource/baloo-2/600.css";
 @import "@fontsource/baloo-2/700.css";
 @import "@fontsource/baloo-2/800.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
 @import "@fontsource-variable/inter";
 
 :root {
@@ -54,6 +56,10 @@
   --font-serif-hi: "Tiro Devanagari Hindi", "Noto Sans Devanagari", serif;
   --font-body: "Noto Sans Devanagari", "Inter Variable", sans-serif;
   --font-admin: "Inter Variable", -apple-system, sans-serif;
+  /* Brand wordmark only (header/footer/auth logo lockup) — kept separate from
+     --font-display, which is Baloo 2 and used for every editorial headline
+     sitewide; the logo redesign shouldn't change those. */
+  --font-brand: "Space Grotesk", "Inter Variable", sans-serif;
 }
 
 html.dark {
@@ -96,6 +102,7 @@ html.dark {
   --font-serif-hi: var(--font-serif-hi);
   --font-body: var(--font-body);
   --font-admin: var(--font-admin);
+  --font-brand: var(--font-brand);
 }
 
 * {
