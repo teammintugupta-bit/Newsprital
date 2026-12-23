@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, X, Images } from "lucide-react";
 import { AUTHOR_GALLERY_PHOTOS } from "@/lib/data/author-gallery";
 
@@ -11,7 +12,7 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export function AuthorPhotoGallery() {
+export function AuthorPhotoGallery({ fullGalleryHref }: { fullGalleryHref?: string } = {}) {
   const photos = AUTHOR_GALLERY_PHOTOS;
 
   const trackRef = useRef<HTMLDivElement>(null);
@@ -161,18 +162,32 @@ export function AuthorPhotoGallery() {
         <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white dark:from-ink-950 to-transparent" />
       </div>
 
-      <a
-        href="#author-gallery"
-        onClick={(e) => {
-          e.preventDefault();
-          sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-          if (photos.length) open(0);
-        }}
-        className="inline-flex items-center gap-2 mt-2 text-sm font-semibold text-brand-600 hover:text-brand-700"
-      >
-        <Images className="w-4 h-4" />
-        {"View full photo gallery"}
-      </a>
+      {fullGalleryHref ? (
+        // This strip only ever shows the same fixed set of photos, so a
+        // "view full gallery" link here must actually take the reader
+        // somewhere with more (the real gallery page) rather than just
+        // reopening the identical photos they're already looking at.
+        <Link
+          href={fullGalleryHref}
+          className="inline-flex items-center gap-2 mt-2 text-sm font-semibold text-brand-600 hover:text-brand-700"
+        >
+          <Images className="w-4 h-4" />
+          {"View full photo gallery"}
+        </Link>
+      ) : (
+        <a
+          href="#author-gallery"
+          onClick={(e) => {
+            e.preventDefault();
+            sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (photos.length) open(0);
+          }}
+          className="inline-flex items-center gap-2 mt-2 text-sm font-semibold text-brand-600 hover:text-brand-700"
+        >
+          <Images className="w-4 h-4" />
+          {"View all photos"}
+        </a>
+      )}
 
       {openIndex !== null && (
         <Lightbox

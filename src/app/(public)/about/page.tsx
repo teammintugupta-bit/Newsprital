@@ -76,7 +76,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="mt-14">
-        <AuthorPhotoGallery />
+        <AuthorPhotoGallery fullGalleryHref="/gallery" />
       </section>
 
       <section className="mt-14 text-sm text-ink-500 dark:text-ink-400">
