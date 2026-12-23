@@ -19,6 +19,7 @@ import {
   getArticlesByCategorySlug,
 } from "@/lib/data/articles";
 import { getHomepageSections } from "@/lib/data/site";
+import { hasRealPhoto } from "@/lib/utils/image";
 import { getMostVisitedExternal, getMostViralExternal } from "@/lib/data/metrics";
 import { Flame } from "lucide-react";
 
@@ -75,8 +76,10 @@ export default async function HomePage() {
   const hasNativeContent = latest.length > 0 || featured.length > 0 || breaking.length > 0;
   const useExternalFeed = externalNews.length >= 5;
   // A slide with no real photo would otherwise show a generic placeholder
-  // in a prominent hero banner — exclude those rather than display one.
-  const withImage = (rows: typeof latest) => rows.filter((a) => a.featuredImageUrl);
+  // in a prominent hero banner — exclude those (and the shared per-category
+  // "no photo available" cover graphics some older posts fall back to)
+  // rather than display one.
+  const withImage = (rows: typeof latest) => rows.filter((a) => hasRealPhoto(a.featuredImageUrl));
   const nativeHeroArticles = withImage(latest).slice(0, 5);
   const heroItems = externalNews.slice(0, 5);
   const latestItems = externalNews.slice(5, 13);

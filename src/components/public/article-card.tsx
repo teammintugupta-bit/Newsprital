@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 import { formatRelativeHindi, formatViews, readingTimeLabel } from "@/lib/utils/format";
+import { hasRealPhoto } from "@/lib/utils/image";
 import { Eye, Clock, Flame } from "lucide-react";
 
 export type ArticleCardData = {
@@ -35,7 +36,7 @@ export function ArticleCard({
   // Readers should never see a generic placeholder tile standing in for a
   // missing or broken photo — a card with no real, loadable image is
   // dropped from the listing entirely rather than shown with a fallback.
-  if (!article.featuredImageUrl || imageFailed) return null;
+  if (!hasRealPhoto(article.featuredImageUrl) || imageFailed) return null;
 
   return (
     <article
