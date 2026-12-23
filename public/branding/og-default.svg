@@ -10,16 +10,9 @@
   <circle cx="120" cy="560" r="220" fill="#000000" opacity="0.15"/>
 
   <g transform="translate(80,205)">
-    <circle cx="80" cy="80" r="64" fill="#ffffff" />
-    <line x1="16" y1="80" x2="144" y2="80" stroke="#121215" stroke-width="3.5" />
-    <line x1="80" y1="16" x2="80" y2="144" stroke="#121215" stroke-width="3.5" />
-    <ellipse cx="80" cy="80" rx="27" ry="64" fill="none" stroke="#121215" stroke-width="3.5" />
-    <ellipse cx="80" cy="80" rx="64" ry="27" fill="none" stroke="#121215" stroke-width="3.5" />
-    <path d="M 80 16 A 64 64 0 0 1 141 55" fill="none" stroke="#FCA5A5" stroke-width="8" stroke-linecap="round" />
+    <path d="M 80.000 13.571 C 84.286 54.286, 105.714 75.714, 146.429 80.000 C 105.714 84.286, 84.286 105.714, 80.000 146.429 C 75.714 105.714, 54.286 84.286, 13.571 80.000 C 54.286 75.714, 75.714 54.286, 80.000 13.571 Z" fill="#ffffff" />
   </g>
 
-  <text x="272" y="300" font-family="'Baloo 2', Arial, Helvetica, sans-serif" font-weight="800" font-size="92" letter-spacing="-0.5">
-    <tspan fill="#ffffff">Inglobe</tspan><tspan fill="#FCA5A5">News</tspan>
-  </text>
+  <text x="272" y="300" font-family="'Space Grotesk', Arial, Helvetica, sans-serif" font-weight="700" font-size="92" letter-spacing="-1" fill="#ffffff">inglobe news</text>
   <text x="275" y="355" font-family="Arial, sans-serif" font-size="30" fill="#E5E7EB">The news that matters, when it matters</text>
 </svg>
