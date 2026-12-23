@@ -10,6 +10,11 @@
 // feed itself provides. RSS feeds are published by their outlets precisely
 // for this kind of redistribution with attribution.
 import { XMLParser } from "fast-xml-parser";
+import {
+  containsDevanagari,
+  getCachedExternalTitleTranslation,
+  getCachedExternalDescriptionTranslation,
+} from "@/lib/translate";
 
 export type ExternalNewsItem = {
   id: string;
@@ -25,6 +30,11 @@ const FEEDS: { url: string; sourceName: string }[] = [
   { url: "https://feeds.bbci.co.uk/news/world/rss.xml", sourceName: "BBC News" },
   { url: "https://feeds.feedburner.com/ndtvnews-top-stories", sourceName: "NDTV" },
   { url: "https://timesofindia.indiatimes.com/rssfeedstopstories.cms", sourceName: "Times of India" },
+  // Hindi-language source — its title/description get machine-translated to
+  // English below (see containsDevanagari / getCachedExternal*Translation)
+  // so it reads consistently with every other section of this English-only
+  // site, the same way native Hindi articles are translated.
+  { url: "https://headline24x7news.com/feed/", sourceName: "Headline24x7" },
 ];
 
 const parser = new XMLParser({
@@ -59,6 +69,16 @@ function extractImage(item: Record<string, unknown>): string | null {
   if (mediaThumbnail?.["@_url"]) return toHighRes(mediaThumbnail["@_url"]);
   const mediaContent = item["media:content"] as { "@_url"?: string } | undefined;
   if (mediaContent?.["@_url"]) return toHighRes(mediaContent["@_url"]);
+  // Some WordPress-style feeds (e.g. headline24x7news.com) don't populate
+  // enclosure/media tags at all — the only image is a plain <img> inside the
+  // full HTML content. Fall back to the first one there rather than
+  // dropping the item's photo (and the item itself — see the image filter
+  // in getExternalEnglishNews below) entirely.
+  const encoded = item["content:encoded"];
+  if (typeof encoded === "string") {
+    const match = encoded.match(/<img[^>]+src=["']([^"']+)["']/i);
+    if (match) return match[1];
+  }
   return null;
 }
 
@@ -83,7 +103,7 @@ async function fetchFeed(feed: { url: string; sourceName: string }): Promise<Ext
         ? [rawItems]
         : [];
 
-    return items
+    const extracted = items
       .map((item): ExternalNewsItem | null => {
         const title = typeof item.title === "string" ? item.title.trim() : null;
         const link = typeof item.link === "string" ? item.link.trim() : null;
@@ -103,6 +123,24 @@ async function fetchFeed(feed: { url: string; sourceName: string }): Promise<Ext
         };
       })
       .filter((x): x is ExternalNewsItem => x !== null);
+
+    // This site is otherwise English-only — a Hindi-language source (like
+    // headline24x7news.com) gets its title/description machine-translated
+    // here, the same way native Hindi articles are, so it reads consistently
+    // with everything else. Already-English feeds (BBC, NDTV, Times of
+    // India) skip this entirely: zero added latency or translation-API calls.
+    return Promise.all(
+      extracted.map(async (item) => {
+        if (!containsDevanagari(item.title)) return item;
+        const [title, description] = await Promise.all([
+          getCachedExternalTitleTranslation(item.link, item.title),
+          item.description
+            ? getCachedExternalDescriptionTranslation(item.link, item.description)
+            : Promise.resolve(null),
+        ]);
+        return { ...item, title, description };
+      })
+    );
   } catch (err) {
     console.error("[external-news] Failed to fetch/parse feed:", feed.url, err);
     return [];

@@ -165,3 +165,14 @@ export const getCachedExternalTitleTranslation = unstable_cache(
   ["external-title-translation-v1"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
+
+/**
+ * Same as getCachedExternalTitleTranslation, for an external item's
+ * description/summary — kept separate since not every item has one and the
+ * two are fetched independently.
+ */
+export const getCachedExternalDescriptionTranslation = unstable_cache(
+  async (_link: string, description: string): Promise<string> => translateHiToEn(description, false),
+  ["external-description-translation-v1"],
+  { revalidate: 60 * 60 * 24 * 30 }
+);
