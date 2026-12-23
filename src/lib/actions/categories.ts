@@ -42,7 +42,13 @@ export async function upsertCategory(id: number | null, input: z.infer<typeof ca
       await db.insert(categories).values({ ...row, slug });
     }
     revalidatePath("/admin/categories");
-    revalidatePath("/");
+    // The nav/footer category list is rendered once in the shared public
+    // layout and reused on every route beneath it (/, /category/*, /videos,
+    // /gallery, /horoscope, ...). Revalidating just "/" only refreshes the
+    // homepage's own cache entry — every other cached route keeps showing
+    // the old category list until it separately expires. Revalidating the
+    // layout invalidates all of them at once.
+    revalidatePath("/", "layout");
     return { ok: true as const };
   } catch {
     return { ok: false as const, error: "Failed to save category" };
@@ -73,6 +79,11 @@ export async function deleteCategory(id: number) {
 
     await db.delete(categories).where(eq(categories.id, id));
     revalidatePath("/admin/categories");
+    // Same reasoning as upsertCategory: without this, a deleted category
+    // keeps showing in the header/footer nav on every public page except
+    // /admin/categories itself, since those pages' cached output is never
+    // told the data changed.
+    revalidatePath("/", "layout");
     return { ok: true as const };
   } catch {
     return { ok: false as const, error: "Failed to delete category" };
