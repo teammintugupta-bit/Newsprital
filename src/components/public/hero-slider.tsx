@@ -48,7 +48,7 @@ export function HeroSlider({ articles }: { articles: (ArticleCardData & { slug: 
   if (articles.length === 0) return null;
 
   return (
-    <div className="relative w-full aspect-[16/8] md:aspect-[21/9] rounded-2xl overflow-hidden bg-ink-900">
+    <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/9] rounded-2xl overflow-hidden bg-ink-900">
       {articles.map((a, i) => (
         <div
           key={a.slug}
@@ -84,7 +84,7 @@ export function HeroSlider({ articles }: { articles: (ArticleCardData & { slug: 
             {articles[active].categoryNameEn}
           </span>
           <Link href={`/article/${articles[active].slug}`}>
-            <h2 className="font-display font-bold text-white text-2xl md:text-4xl leading-tight max-w-3xl hover:underline decoration-brand-400">
+            <h2 className="font-display font-bold text-white text-xl sm:text-2xl md:text-4xl leading-tight max-w-3xl line-clamp-2 sm:line-clamp-3 hover:underline decoration-brand-400">
               {articles[active].title}
             </h2>
           </Link>
