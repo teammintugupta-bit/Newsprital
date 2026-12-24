@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "node scripts/ensure-db-and-migrate.mjs && npm run db:update-contact-email && next build",
+    "vercel-build": "node scripts/ensure-db-and-migrate.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
