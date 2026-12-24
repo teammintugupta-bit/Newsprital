@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Ingloble News">
-  <circle cx="80" cy="80" r="71" fill="#121215" />
+  <circle cx="80" cy="80" r="71" fill="#121215" stroke="#ffffff" stroke-opacity="0.38" stroke-width="3.4" />
   <ellipse cx="80" cy="80" rx="43" ry="17" fill="none" stroke="#ffffff" stroke-width="7" transform="rotate(-25 80 80)" />
   <ellipse cx="80" cy="80" rx="43" ry="17" fill="none" stroke="#ffffff" stroke-width="7" transform="rotate(25 80 80)" />
   <circle cx="80" cy="80" r="12.5" fill="#b91c1c" />

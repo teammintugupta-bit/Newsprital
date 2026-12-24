@@ -29,7 +29,7 @@ export function SiteFooter({
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-2 md:grid-cols-5 gap-8">
         <div className="col-span-2">
           <div className="flex items-center gap-2 font-brand font-bold text-2xl mb-3 tracking-tight">
-            <Image src="/icon.png?v=2" alt="" width={28} height={28} className="shrink-0" />
+            <Image src="/icon.png?v=3" alt="" width={28} height={28} className="shrink-0" />
             <span>
               <span className="text-brand-500">Ingloble</span>
               <span className="text-white"> News</span>

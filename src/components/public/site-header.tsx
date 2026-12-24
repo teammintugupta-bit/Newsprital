@@ -76,7 +76,7 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
               {/* ?v=2 busts Next's image-optimizer cache after the logo
                   change — same URL, different content, got served stale
                   at some resized widths without a distinct query string. */}
-              <Image src="/icon.png?v=2" alt="Ingloble News" fill sizes="36px" className="object-contain" priority />
+              <Image src="/icon.png?v=3" alt="Ingloble News" fill sizes="36px" className="object-contain" priority />
             </span>
             <span
               ref={logoRef}

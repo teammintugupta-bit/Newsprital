@@ -7,7 +7,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-ink-950 via-brand-900 to-ink-950 px-4 py-12">
       <div className="w-full max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2 text-center mb-8">
-          <Image src="/icon.png?v=2" alt="" width={32} height={32} />
+          <Image src="/icon.png?v=3" alt="" width={32} height={32} />
           <span className="font-brand font-bold text-3xl tracking-tight">
             <span className="text-brand-400">Ingloble</span>
             <span className="text-white"> News</span>
