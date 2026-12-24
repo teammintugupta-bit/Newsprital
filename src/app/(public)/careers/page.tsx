@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Careers" };
 
 export default async function CareersPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
-  const email = settings.contact_email || "contact@hindisamachar.xyz";
+  const email = settings.contact_email || "contact@ingloble.com";
 
   return (
     <DocPage title="Careers" subtitle="Join our team.">

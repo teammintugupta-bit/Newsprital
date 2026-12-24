@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Corrections Policy" };
 
 export default async function CorrectionsPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
-  const email = settings.contact_email || "contact@hindisamachar.xyz";
+  const email = settings.contact_email || "contact@ingloble.com";
 
   return (
     <DocPage title="Corrections Policy" subtitle="Accuracy is our highest priority.">

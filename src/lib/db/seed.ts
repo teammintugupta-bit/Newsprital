@@ -203,7 +203,7 @@ async function main() {
     { key: "site_tagline", value: "The news that matters, when it matters", type: "string", group: "general" },
     { key: "site_logo", value: "/branding/logo.svg", type: "string", group: "general" },
     { key: "default_og_image", value: "/branding/og-default.jpg", type: "string", group: "seo" },
-    { key: "contact_email", value: "contact@hindisamachar.xyz", type: "string", group: "general" },
+    { key: "contact_email", value: "contact@ingloble.com", type: "string", group: "general" },
     { key: "social_facebook", value: "https://www.facebook.com/share/1AP5tZhCt1/", type: "string", group: "social" },
     { key: "social_twitter", value: "https://x.com/Headline24x7", type: "string", group: "social" },
     { key: "social_youtube", value: "https://youtube.com/@headline24x7news?si=gykyMTmkT1xALQdl", type: "string", group: "social" },

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Contact Us" };
 
 export default async function ContactPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
-  const email = settings.contact_email || "contact@hindisamachar.xyz";
+  const email = settings.contact_email || "contact@ingloble.com";
 
   const links = [
     { key: "social_facebook", label: "Facebook", Icon: FacebookIcon },

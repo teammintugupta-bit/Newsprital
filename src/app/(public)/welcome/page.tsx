@@ -66,7 +66,7 @@ export default async function WelcomePage() {
     getSiteStats().catch(() => ({ publishedArticles: 0, categories: 0, states: 0 })),
     getNavCategories().catch(() => []),
   ]);
-  const email = settings.contact_email || "contact@hindisamachar.xyz";
+  const email = settings.contact_email || "contact@ingloble.com";
 
   const statItems = [
     { target: stats.publishedArticles, suffix: "+", label: "Published Stories" },

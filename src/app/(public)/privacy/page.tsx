@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default async function PrivacyPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
-  const email = settings.contact_email || "contact@hindisamachar.xyz";
+  const email = settings.contact_email || "contact@ingloble.com";
 
   return (
     <DocPage title="Privacy Policy" subtitle={`Last updated: ${new Date().toLocaleDateString("en-IN", { year: "numeric", month: "long" })}`}>

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Advertise With Us" };
 
 export default async function AdvertisePage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
-  const email = settings.contact_email || "contact@hindisamachar.xyz";
+  const email = settings.contact_email || "contact@ingloble.com";
 
   return (
     <DocPage title="Advertise With Us" subtitle="Grow your reach with our readers.">

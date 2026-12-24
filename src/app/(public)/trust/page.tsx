@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Trust & Standards" };
 
 export default async function TrustPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
-  const email = settings.contact_email || "contact@hindisamachar.xyz";
+  const email = settings.contact_email || "contact@ingloble.com";
   const authorName = settings.author_name || "Ramkumar Gupta";
 
   const badges = [

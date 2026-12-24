@@ -21,7 +21,7 @@ const pool = mysql.createPool({
 const db = drizzle(pool, { schema, mode: "default" });
 
 const updates: Array<{ key: string; value: string; type: (typeof schema.settings.$inferInsert)["type"]; group: string }> = [
-  { key: "contact_email", value: "contact@hindisamachar.xyz", type: "string", group: "general" },
+  { key: "contact_email", value: "contact@ingloble.com", type: "string", group: "general" },
   { key: "social_facebook", value: "https://www.facebook.com/share/1AP5tZhCt1/", type: "string", group: "social" },
   { key: "social_twitter", value: "https://x.com/Headline24x7", type: "string", group: "social" },
   { key: "social_youtube", value: "https://youtube.com/@headline24x7news?si=gykyMTmkT1xALQdl", type: "string", group: "social" },
