@@ -25,6 +25,7 @@
     "@fontsource/space-grotesk": "^5.3.1",
     "@fontsource/tiro-devanagari-hindi": "^5.3.1",
     "@hookform/resolvers": "^7.0.14",
+    "@next/third-parties": "16.5.1",
     "@tiptap/extension-image": "^3.35.2",
     "@tiptap/extension-link": "^3.35.2",
     "@tiptap/react": "^3.35.2",

@@ -4,6 +4,12 @@ import { AppSessionProvider } from "@/components/providers/session-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { getSiteSettings } from "@/lib/data/site";
 import { ServiceWorkerRegistrar } from "@/components/public/service-worker-registrar";
+import { GoogleTagManager } from "@next/third-parties/google";
+
+// Public GTM container ID — not a secret (it's meant to be embedded in every
+// page's HTML, same as any other client-side analytics tag), so it's fine
+// to commit as a plain constant in this public repo.
+const GTM_ID = "GTM-T5RQ3X2T";
 
 const DEFAULT_TITLE = "Ingloble News — True News, On Time";
 const DEFAULT_DESCRIPTION = "Fresh, trustworthy news — politics, business, sports, entertainment, technology and more.";
@@ -78,7 +84,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
+      <GoogleTagManager gtmId={GTM_ID} />
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        {/* @next/third-parties' GoogleTagManager only injects the loader
+            script, not the <noscript> fallback Google's own install
+            instructions call for — added here so GTM still fires (via its
+            no-JS pageview) for visitors with JavaScript disabled. */}
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         <AppSessionProvider>
           <ThemeProvider>{children}</ThemeProvider>
         </AppSessionProvider>
