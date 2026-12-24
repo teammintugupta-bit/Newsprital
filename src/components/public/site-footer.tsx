@@ -28,9 +28,12 @@ export function SiteFooter({
     <footer className="mt-16 bg-ink-950 text-ink-300">
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-2 md:grid-cols-5 gap-8">
         <div className="col-span-2">
-          <div className="flex items-center gap-2 font-brand font-bold text-2xl text-white mb-3 tracking-tight">
-            <Image src="/icon.png" alt="" width={28} height={28} className="shrink-0" />
-            ingloble news
+          <div className="flex items-center gap-2 font-brand font-bold text-2xl mb-3 tracking-tight">
+            <Image src="/icon.png?v=2" alt="" width={28} height={28} className="shrink-0" />
+            <span>
+              <span className="text-brand-500">Ingloble</span>
+              <span className="text-white"> News</span>
+            </span>
           </div>
           <p className="text-sm text-ink-400 max-w-xs">
             True news, on time. Every major story from India and the world, with trustworthy journalism.

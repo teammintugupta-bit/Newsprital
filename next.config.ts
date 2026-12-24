@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "localhost" },
       { protocol: "https", hostname: "**" },
     ],
+    // Next 16 requires any local image URL with a query string to be
+    // allow-listed explicitly. "?v=2" (and future "?v=N" bumps) is the
+    // cache-busting suffix used on the header/footer/auth-shell logo icon
+    // whenever its pixels change at the same /icon.png path.
+    localPatterns: [{ pathname: "/icon.png", search: "?v=2" }],
   },
   turbopack: {
     rules: {

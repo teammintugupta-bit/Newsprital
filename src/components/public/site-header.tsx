@@ -73,13 +73,17 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
           </button>
           <Link href="/" className="flex items-center gap-2 shrink-0">
             <span className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0">
-              <Image src="/icon.png" alt="Ingloble News" fill sizes="36px" className="object-contain" priority />
+              {/* ?v=2 busts Next's image-optimizer cache after the logo
+                  change — same URL, different content, got served stale
+                  at some resized widths without a distinct query string. */}
+              <Image src="/icon.png?v=2" alt="Ingloble News" fill sizes="36px" className="object-contain" priority />
             </span>
             <span
               ref={logoRef}
-              className="font-brand font-bold text-base sm:text-xl md:text-2xl text-ink-900 dark:text-white tracking-tight whitespace-nowrap"
+              className="font-brand font-bold text-base sm:text-xl md:text-2xl tracking-tight whitespace-nowrap"
             >
-              ingloble news
+              <span className="text-brand-600">Ingloble</span>
+              <span className="text-ink-900 dark:text-white"> News</span>
             </span>
           </Link>
         </div>

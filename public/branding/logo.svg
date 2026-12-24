@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 160" role="img" aria-label="Ingloble News">
-  <path d="M 79.000 31.286 C 82.143 61.143, 97.857 76.857, 127.714 80.000 C 97.857 83.143, 82.143 98.857, 79.000 128.714 C 75.857 98.857, 60.143 83.143, 30.286 80.000 C 60.143 76.857, 75.857 61.143, 79.000 31.286 Z" fill="#b91c1c"/>
-  <text x="158" y="103" font-family="'Space Grotesk', Arial, Helvetica, sans-serif" font-weight="700" font-size="68" letter-spacing="-1" fill="#121215">ingloble news</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Ingloble News">
+  <circle cx="80" cy="80" r="71" fill="#121215" />
+  <ellipse cx="80" cy="80" rx="43" ry="17" fill="none" stroke="#ffffff" stroke-width="7" transform="rotate(-25 80 80)" />
+  <ellipse cx="80" cy="80" rx="43" ry="17" fill="none" stroke="#ffffff" stroke-width="7" transform="rotate(25 80 80)" />
+  <circle cx="80" cy="80" r="12.5" fill="#b91c1c" />
+  <text x="172" y="103" xml:space="preserve" font-family="'Baloo 2', 'Arial Rounded MT Bold', Arial, Helvetica, sans-serif" font-weight="800" font-size="68" letter-spacing="-1">
+    <tspan fill="#b91c1c">Ingloble</tspan><tspan fill="#121215"> News</tspan>
+  </text>
 </svg>

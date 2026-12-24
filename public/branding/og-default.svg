@@ -10,9 +10,12 @@
   <circle cx="120" cy="560" r="220" fill="#000000" opacity="0.15"/>
 
   <g transform="translate(80,205)">
-    <path d="M 80.000 13.571 C 84.286 54.286, 105.714 75.714, 146.429 80.000 C 105.714 84.286, 84.286 105.714, 80.000 146.429 C 75.714 105.714, 54.286 84.286, 13.571 80.000 C 54.286 75.714, 75.714 54.286, 80.000 13.571 Z" fill="#ffffff" />
+    <circle cx="80" cy="80" r="80" fill="#121215" stroke="#ffffff" stroke-width="2" stroke-opacity="0.25" />
+    <ellipse cx="80" cy="80" rx="48" ry="19" fill="none" stroke="#ffffff" stroke-width="8" transform="rotate(-25 80 80)" />
+    <ellipse cx="80" cy="80" rx="48" ry="19" fill="none" stroke="#ffffff" stroke-width="8" transform="rotate(25 80 80)" />
+    <circle cx="80" cy="80" r="14" fill="#b91c1c" />
   </g>
 
-  <text x="272" y="300" font-family="'Space Grotesk', Arial, Helvetica, sans-serif" font-weight="700" font-size="92" letter-spacing="-1" fill="#ffffff">ingloble news</text>
-  <text x="275" y="355" font-family="Arial, sans-serif" font-size="30" fill="#E5E7EB">The news that matters, when it matters</text>
+  <text x="300" y="300" font-family="'Baloo 2', 'Arial Rounded MT Bold', Arial, Helvetica, sans-serif" font-weight="800" font-size="92" letter-spacing="-1" xml:space="preserve"><tspan fill="#ffffff">Ingloble News</tspan></text>
+  <text x="303" y="355" font-family="Arial, sans-serif" font-size="30" fill="#E5E7EB">The news that matters, when it matters</text>
 </svg>

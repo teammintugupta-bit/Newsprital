@@ -57,9 +57,10 @@
   --font-body: "Noto Sans Devanagari", "Inter Variable", sans-serif;
   --font-admin: "Inter Variable", -apple-system, sans-serif;
   /* Brand wordmark only (header/footer/auth logo lockup) — kept separate from
-     --font-display, which is Baloo 2 and used for every editorial headline
-     sitewide; the logo redesign shouldn't change those. */
-  --font-brand: "Space Grotesk", "Inter Variable", sans-serif;
+     --font-display so the two can diverge, but both are Baloo 2 right now:
+     the "Circle Globe" logo's wordmark is set in Baloo 2, same as every
+     editorial headline sitewide. */
+  --font-brand: "Baloo 2", "Noto Sans Devanagari", sans-serif;
 }
 
 html.dark {
