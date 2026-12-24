@@ -24,7 +24,18 @@ export type HeroAreaProps = {
   heroItems: ExternalNewsItem[];
 };
 
-export type HomepageLayoutStyle = "classic" | "magazine" | "visual" | "minimal" | "split" | "ranked";
+export type HomepageLayoutStyle =
+  | "classic"
+  | "magazine"
+  | "visual"
+  | "minimal"
+  | "split"
+  | "ranked"
+  | "dense"
+  | "video"
+  | "zones"
+  | "columns"
+  | "bulletin";
 
 export const HOMEPAGE_LAYOUT_STYLES: { value: HomepageLayoutStyle; label: string; description: string }[] = [
   { value: "classic", label: "Classic Grid", description: "Hero slider + a plain grid of latest stories (closest to today)." },
@@ -33,4 +44,9 @@ export const HOMEPAGE_LAYOUT_STYLES: { value: HomepageLayoutStyle; label: string
   { value: "minimal", label: "Minimal Clean", description: "Mostly whitespace, a text-first headline list — calmer, newspaper-like." },
   { value: "split", label: "Split Spotlight", description: "Two co-equal lead stories side by side, then a row of smaller cards below." },
   { value: "ranked", label: "Ranked List", description: "A numbered \"Top Stories\" countdown with small thumbnails — no big hero image, scans fast." },
+  { value: "dense", label: "Dense Digest", description: "A lead story, quick-pick headlines beside it, then a packed wall of small link tiles — fits in the most stories at once." },
+  { value: "video", label: "Watch & Read", description: "A video-style lead with a play button, then a scrollable reel of smaller play-button tiles." },
+  { value: "zones", label: "Category Zones", description: "The top split into a few category-labelled zones, each with its own small grid — no single dominant photo." },
+  { value: "columns", label: "Broadsheet Columns", description: "A ruled, serif, text-first front page — a lead story then headlines flowing through newspaper-style columns." },
+  { value: "bulletin", label: "Live Bulletin", description: "A bold lead with a pulsing \"Live\" badge next to a tight, bar-accented Top Headlines rail — urgent and punchy." },
 ];
