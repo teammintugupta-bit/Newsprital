@@ -10,12 +10,14 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "localhost" },
       { protocol: "https", hostname: "**" },
     ],
-    // Next 16 requires any local image URL with a query string to be
-    // allow-listed explicitly. "?v=N" is a cache-busting suffix bumped on
-    // the header/footer/auth-shell logo icon whenever its pixels change at
-    // the same /icon.png path (the image optimizer's cache is keyed on the
-    // full URL, so an unchanged query string can keep serving old pixels).
-    localPatterns: [{ pathname: "/icon.png", search: "?v=3" }],
+    // IMPORTANT: Next 16's `localPatterns` doesn't just gate query strings —
+    // once ANY entry is present, it allow-lists local images and blocks
+    // every path that doesn't match (this broke every other next/image on
+    // the site, including article and gallery photos, the first time this
+    // was scoped to just "/icon.png"). Keep this as "allow every local path,
+    // any query string" — equivalent to the pre-existing default — rather
+    // than narrowing it again.
+    localPatterns: [{ pathname: "/**" }],
   },
   turbopack: {
     rules: {
