@@ -22,7 +22,7 @@ export function HeroAreaMinimal(props: HeroAreaProps) {
           <span className="text-xs font-bold uppercase tracking-wide" style={{ color: lead.categoryColor ?? "#B91C1C" }}>
             {lead.categoryNameEn}
           </span>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl leading-tight mt-2 mb-3 text-ink-900 dark:text-white group-hover:text-brand-600 transition-colors">
+          <h2 className="font-display font-bold text-2xl sm:text-3xl leading-tight mt-2 mb-3 text-ink-900 dark:text-white group-hover:text-brand-600 transition-colors line-clamp-3">
             {lead.title}
           </h2>
           {lead.excerpt && (

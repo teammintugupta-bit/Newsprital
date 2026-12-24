@@ -3,6 +3,8 @@ import { HeroAreaClassic } from "./hero-area-classic";
 import { HeroAreaMagazine } from "./hero-area-magazine";
 import { HeroAreaVisual } from "./hero-area-visual";
 import { HeroAreaMinimal } from "./hero-area-minimal";
+import { HeroAreaSplit } from "./hero-area-split";
+import { HeroAreaRanked } from "./hero-area-ranked";
 
 /** Picks which homepage "layout style" renders the hero/latest-news area,
  * based on the value saved from /admin/homepage. Every style receives
@@ -18,6 +20,10 @@ export function HeroArea({ style, ...props }: HeroAreaProps & { style: HomepageL
       return <HeroAreaVisual {...props} />;
     case "minimal":
       return <HeroAreaMinimal {...props} />;
+    case "split":
+      return <HeroAreaSplit {...props} />;
+    case "ranked":
+      return <HeroAreaRanked {...props} />;
     case "classic":
     default:
       return <HeroAreaClassic {...props} />;

@@ -27,7 +27,7 @@ export async function getSiteSettings() {
   return map;
 }
 
-/** Which of the 4 homepage hero-area styles is live, set from
+/** Which of the homepage hero-area styles is live, set from
  * /admin/homepage. Defaults to "classic" (today's layout) for a missing or
  * unrecognized value, so a bad/old setting value can never break the page. */
 export async function getHomepageLayoutStyle(): Promise<HomepageLayoutStyle> {

@@ -24,11 +24,13 @@ export type HeroAreaProps = {
   heroItems: ExternalNewsItem[];
 };
 
-export type HomepageLayoutStyle = "classic" | "magazine" | "visual" | "minimal";
+export type HomepageLayoutStyle = "classic" | "magazine" | "visual" | "minimal" | "split" | "ranked";
 
 export const HOMEPAGE_LAYOUT_STYLES: { value: HomepageLayoutStyle; label: string; description: string }[] = [
   { value: "classic", label: "Classic Grid", description: "Hero slider + a plain grid of latest stories (closest to today)." },
   { value: "magazine", label: "Magazine Editorial", description: "One dominant lead story, a \"More Stories\" list beside it, and a row of smaller cards below." },
   { value: "visual", label: "Visual-Heavy Masonry", description: "A dark, image-forward tiled grid — punchier and more scannable." },
   { value: "minimal", label: "Minimal Clean", description: "Mostly whitespace, a text-first headline list — calmer, newspaper-like." },
+  { value: "split", label: "Split Spotlight", description: "Two co-equal lead stories side by side, then a row of smaller cards below." },
+  { value: "ranked", label: "Ranked List", description: "A numbered \"Top Stories\" countdown with small thumbnails — no big hero image, scans fast." },
 ];

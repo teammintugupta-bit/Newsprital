@@ -39,6 +39,26 @@ function LayoutPreview({ style }: { style: HomepageLayoutStyle }) {
       </div>
     );
   }
+  if (style === "split") {
+    return (
+      <div className="grid grid-cols-2 gap-1 h-16">
+        <div className="rounded bg-ink-300 dark:bg-ink-600" />
+        <div className="rounded bg-ink-300 dark:bg-ink-600" />
+      </div>
+    );
+  }
+  if (style === "ranked") {
+    return (
+      <div className="h-16 flex flex-col gap-1.5 justify-center px-1">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center gap-1.5">
+            <div className="h-2 w-2 rounded-sm bg-ink-200 dark:bg-ink-700 shrink-0" />
+            <div className="h-1.5 rounded-sm bg-ink-100 dark:bg-ink-700" style={{ width: `${80 - i * 15}%` }} />
+          </div>
+        ))}
+      </div>
+    );
+  }
   // classic
   return (
     <div className="grid grid-cols-3 gap-1 h-16">
