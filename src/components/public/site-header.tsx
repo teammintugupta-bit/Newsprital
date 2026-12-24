@@ -73,13 +73,13 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
           </button>
           <Link href="/" className="flex items-center gap-2 shrink-0">
             <span className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0">
-              <Image src="/icon.png" alt="Inglobe News" fill sizes="36px" className="object-contain" priority />
+              <Image src="/icon.png" alt="Ingloble News" fill sizes="36px" className="object-contain" priority />
             </span>
             <span
               ref={logoRef}
               className="font-brand font-bold text-base sm:text-xl md:text-2xl text-ink-900 dark:text-white tracking-tight whitespace-nowrap"
             >
-              inglobe news
+              ingloble news
             </span>
           </Link>
         </div>

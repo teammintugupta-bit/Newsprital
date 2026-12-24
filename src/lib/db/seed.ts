@@ -199,7 +199,7 @@ async function main() {
   /* Settings                                                           */
   /* ---------------------------------------------------------------- */
   const settingDefs: Array<{ key: string; value: string; type: (typeof schema.settings.$inferInsert)["type"]; group: string }> = [
-    { key: "site_name", value: "Inglobe News", type: "string", group: "general" },
+    { key: "site_name", value: "Ingloble News", type: "string", group: "general" },
     { key: "site_tagline", value: "The news that matters, when it matters", type: "string", group: "general" },
     { key: "site_logo", value: "/branding/logo.svg", type: "string", group: "general" },
     { key: "default_og_image", value: "/branding/og-default.jpg", type: "string", group: "seo" },

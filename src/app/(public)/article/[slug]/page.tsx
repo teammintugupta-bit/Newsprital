@@ -95,7 +95,7 @@ export default async function ArticlePage({ params }: Props) {
     image: data.featuredImageUrl ? [data.featuredImageUrl] : undefined,
     publisher: {
       "@type": "Organization",
-      name: "Inglobe News",
+      name: "Ingloble News",
       logo: { "@type": "ImageObject", url: "/branding/logo.svg" },
     },
   };

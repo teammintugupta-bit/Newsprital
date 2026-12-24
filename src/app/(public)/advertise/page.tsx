@@ -11,7 +11,7 @@ export default async function AdvertisePage() {
   return (
     <DocPage title="Advertise With Us" subtitle="Grow your reach with our readers.">
       <p>
-        Inglobe News offers ad placements on the homepage, category pages and article pages. Our
+        Ingloble News offers ad placements on the homepage, category pages and article pages. Our
         readers take an active interest in politics, business, sports, entertainment, technology and
         lifestyle.
       </p>

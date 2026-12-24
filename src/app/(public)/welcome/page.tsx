@@ -15,7 +15,7 @@ import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { StatCounter } from "@/components/public/stat-counter";
 
 export const metadata: Metadata = {
-  title: "Inglobe News — A Trustworthy News Platform",
+  title: "Ingloble News — A Trustworthy News Platform",
   description:
     "Politics, business, sports, entertainment, technology and lifestyle — the freshest, most trustworthy news, all in one place.",
 };
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 // A standalone promotional/pitch page for the brand itself — distinct from
 // the live news homepage (which is article-listing-first). This is meant
 // to be shared on its own (social bios, partner outreach, etc.) to
-// introduce Inglobe News as a platform, with real, live counts rather than
+// introduce Ingloble News as a platform, with real, live counts rather than
 // invented numbers.
 export const revalidate = 300;
 
@@ -56,7 +56,7 @@ const FEATURES = [
   {
     icon: Newspaper,
     title: "Free and Open",
-    desc: "No paywall — Inglobe News is available completely free to every reader.",
+    desc: "No paywall — Ingloble News is available completely free to every reader.",
   },
 ];
 
@@ -134,7 +134,7 @@ export default async function WelcomePage() {
       <section className="max-w-6xl mx-auto px-4 py-16 sm:py-20">
         <ScrollReveal>
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-ink-900 dark:text-white text-center mb-3">
-            Why Inglobe News?
+            Why Ingloble News?
           </h2>
           <p className="text-ink-500 dark:text-ink-400 text-center max-w-xl mx-auto mb-12">
             A platform that brings speed, trust and broad coverage together.

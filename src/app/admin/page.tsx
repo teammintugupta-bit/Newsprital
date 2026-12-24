@@ -28,7 +28,7 @@ export default async function AdminDashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-ink-900">Dashboard</h1>
-        <p className="text-sm text-ink-500">Real-time overview of Inglobe News operations</p>
+        <p className="text-sm text-ink-500">Real-time overview of Ingloble News operations</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">

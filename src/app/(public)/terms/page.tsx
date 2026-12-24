@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Terms & Conditions" };
 export default function TermsPage() {
   return (
     <DocPage title="Terms & Conditions">
-      <p>By using Inglobe News, you agree to the following terms.</p>
+      <p>By using Ingloble News, you agree to the following terms.</p>
       <h2>Use of Content</h2>
       <p>
         Original articles published on this website are for personal, non-commercial use only. Do

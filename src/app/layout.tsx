@@ -5,7 +5,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { getSiteSettings } from "@/lib/data/site";
 import { ServiceWorkerRegistrar } from "@/components/public/service-worker-registrar";
 
-const DEFAULT_TITLE = "Inglobe News — True News, On Time";
+const DEFAULT_TITLE = "Ingloble News — True News, On Time";
 const DEFAULT_DESCRIPTION = "Fresh, trustworthy news — politics, business, sports, entertainment, technology and more.";
 
 // Static (doesn't need request/DB data), so a plain `viewport` export is
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
     title: {
       default: DEFAULT_TITLE,
-      template: "%s | Inglobe News",
+      template: "%s | Ingloble News",
     },
     description: DEFAULT_DESCRIPTION,
     // favicon.ico / icon.png / apple-icon.png in src/app/ are picked up
@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: {
       capable: true,
       statusBarStyle: "black-translucent",
-      title: "Inglobe News",
+      title: "Ingloble News",
     },
     openGraph: {
       title: DEFAULT_TITLE,

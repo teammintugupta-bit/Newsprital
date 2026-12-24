@@ -6,7 +6,7 @@ import { AuthorPhotoGallery } from "@/components/public/author-photo-gallery";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "About Inglobe News and its founder, Ramkumar Gupta.",
+  description: "About Ingloble News and its founder, Ramkumar Gupta.",
 };
 
 export default async function AboutPage() {
@@ -27,7 +27,7 @@ export default async function AboutPage() {
 
       <section className="prose prose-ink dark:prose-invert max-w-none mb-14">
         <p className="text-ink-700 dark:text-ink-300 leading-relaxed">
-          Inglobe News is an independent digital news platform dedicated to bringing readers trustworthy,
+          Ingloble News is an independent digital news platform dedicated to bringing readers trustworthy,
           up-to-the-minute coverage of politics, business, sports, entertainment, technology, health and
           lifestyle. We hold accuracy, transparency and our readers&apos; trust above everything else.
         </p>
@@ -43,7 +43,7 @@ export default async function AboutPage() {
           />
           <div className="flex-1">
             <h3 className="font-display font-bold text-lg text-ink-900 dark:text-white">{authorName}</h3>
-            <p className="text-sm text-brand-600 font-medium mt-0.5">Founder &amp; Owner, Inglobe News</p>
+            <p className="text-sm text-brand-600 font-medium mt-0.5">Founder &amp; Owner, Ingloble News</p>
             <p className="text-ink-600 dark:text-ink-300 text-sm mt-3 leading-relaxed">
               This website was founded by, and is owned by, {authorName}. You can connect and follow
               our latest news through the official social media profiles and channels listed below.

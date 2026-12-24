@@ -11,7 +11,7 @@ export default async function PrivacyPage() {
   return (
     <DocPage title="Privacy Policy" subtitle={`Last updated: ${new Date().toLocaleDateString("en-IN", { year: "numeric", month: "long" })}`}>
       <p>
-        Inglobe News (&quot;we&quot;, &quot;our&quot;) respects your privacy. This policy explains what
+        Ingloble News (&quot;we&quot;, &quot;our&quot;) respects your privacy. This policy explains what
         information we collect when you use our website and how we use it.
       </p>
       <h2>What We Collect</h2>

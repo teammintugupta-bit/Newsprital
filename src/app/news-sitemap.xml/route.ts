@@ -36,7 +36,7 @@ export async function GET() {
   <loc>${base}/article/${encodeURIComponent(a.slug)}</loc>
   <news:news>
     <news:publication>
-      <news:name>Inglobe News</news:name>
+      <news:name>Ingloble News</news:name>
       <news:language>en</news:language>
     </news:publication>
     <news:publication_date>${(a.publishedAt ?? new Date()).toISOString()}</news:publication_date>

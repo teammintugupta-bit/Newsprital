@@ -11,7 +11,7 @@ export default async function CareersPage() {
   return (
     <DocPage title="Careers" subtitle="Join our team.">
       <p>
-        Inglobe News is a growing digital news platform. We don&apos;t have any specific openings
+        Ingloble News is a growing digital news platform. We don&apos;t have any specific openings
         listed right now, but we&apos;re always keen to connect with talented reporters, editors and
         content creators.
       </p>

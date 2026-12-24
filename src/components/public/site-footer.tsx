@@ -30,7 +30,7 @@ export function SiteFooter({
         <div className="col-span-2">
           <div className="flex items-center gap-2 font-brand font-bold text-2xl text-white mb-3 tracking-tight">
             <Image src="/icon.png" alt="" width={28} height={28} className="shrink-0" />
-            inglobe news
+            ingloble news
           </div>
           <p className="text-sm text-ink-400 max-w-xs">
             True news, on time. Every major story from India and the world, with trustworthy journalism.
@@ -86,7 +86,7 @@ export function SiteFooter({
       {adSlot && <div className="max-w-7xl mx-auto px-4 pb-6">{adSlot}</div>}
       <div className="border-t border-ink-900 py-4 text-center text-xs text-ink-500 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3">
         <span>
-          © {new Date().getFullYear()} Inglobe News. All rights reserved.
+          © {new Date().getFullYear()} Ingloble News. All rights reserved.
         </span>
         <span className="hidden sm:inline text-ink-700">•</span>
         <VisitorCount />

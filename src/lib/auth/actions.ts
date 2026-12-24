@@ -41,7 +41,7 @@ export async function requestPasswordReset(email: string): Promise<ActionResult>
     const link = `${process.env.APP_URL}/reset-password?token=${token}&email=${encodeURIComponent(normalizedEmail)}`;
     await sendMail({
       to: normalizedEmail,
-      subject: "Reset your password — Inglobe News",
+      subject: "Reset your password — Ingloble News",
       html: resetPasswordEmailHtml(user.name, link),
     });
   }
