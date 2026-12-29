@@ -158,6 +158,14 @@ export default async function ArticlePage({ params }: Props) {
 
       <AuthorBioCard name={data.authorName} bio={data.authorBio} avatarUrl={data.authorAvatar} />
 
+      {/* "article_sidebar" has been a selectable placement in Admin →
+          Advertisements since the ad system was built, but no page ever
+          rendered it, so any ad configured there silently never showed.
+          Rendered here as a second inline block rather than a true side
+          rail, to wire it up without restructuring this single-column
+          article layout. */}
+      <AdSlot slot="article_sidebar" className="my-8" />
+
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-8">
           {tags.map((t) => (

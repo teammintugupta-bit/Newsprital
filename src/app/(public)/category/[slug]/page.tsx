@@ -6,9 +6,9 @@ import { eq } from "drizzle-orm";
 import { decodeSlug } from "@/lib/utils/slug";
 import { getArticlesByCategorySlug } from "@/lib/data/articles";
 import { getExternalEnglishNewsByKeywords } from "@/lib/external-news";
-import { ArticleCard } from "@/components/public/article-card";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { AdSlot } from "@/components/public/ad-slot";
+import { CategoryArticleFeed } from "@/components/public/category-article-feed";
 
 export const revalidate = 60;
 
@@ -50,8 +50,11 @@ export default async function CategoryPage({ params }: Props) {
   // Our own published articles in this category come first and always —
   // this is the primary content of a category page. The external feed
   // (keyword-filtered, not reliably categorized) only supplements it.
+  // First page only — CategoryArticleFeed below fetches further pages
+  // itself via "Load More" as the reader asks for them.
+  const PAGE_SIZE = 12;
   const [nativeArticles, externalItems] = await Promise.all([
-    getArticlesByCategorySlug(slug, 24),
+    getArticlesByCategorySlug(slug, PAGE_SIZE),
     getExternalEnglishNewsByKeywords(CATEGORY_KEYWORDS[slug] ?? [cat.nameEn], 12),
   ]);
 
@@ -74,11 +77,11 @@ export default async function CategoryPage({ params }: Props) {
       ) : (
         <div className="space-y-10">
           {nativeArticles.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {nativeArticles.map((a) => (
-                <ArticleCard key={a.slug} article={a} />
-              ))}
-            </div>
+            <CategoryArticleFeed
+              slug={slug}
+              initialArticles={nativeArticles}
+              initialHasMore={nativeArticles.length === PAGE_SIZE}
+            />
           )}
 
           {externalItems.length > 0 && (

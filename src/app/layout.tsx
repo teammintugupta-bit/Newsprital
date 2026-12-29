@@ -4,6 +4,8 @@ import { AppSessionProvider } from "@/components/providers/session-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { getSiteSettings } from "@/lib/data/site";
 import { ServiceWorkerRegistrar } from "@/components/public/service-worker-registrar";
+import { ConsentBanner } from "@/components/public/consent-banner";
+import { CONSENT_STORAGE_KEY } from "@/lib/consent";
 import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
 
 // Public GTM container ID — not a secret (it's meant to be embedded in every
@@ -86,11 +88,40 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
+// Google Consent Mode v2 — must run before GTM/gtag load at all (which is
+// why it's a plain synchronous <script> in <head>, not a next/script
+// component: those only fire after hydration, by which point GTM/GA may
+// have already fired without a consent signal). Defaults every ad- and
+// analytics-related storage category to "denied" so nothing is granted
+// until the reader actually chooses in the ConsentBanner — unless a prior
+// visit already recorded a choice, in which case that choice is honored
+// immediately instead of flashing "denied" first. gtag() just queues
+// commands onto dataLayer; GTM/gtag.js (loaded after this) read the queue
+// once they initialize, which is exactly how Consent Mode is designed to
+// be wired up.
+const CONSENT_DEFAULT_SCRIPT = `
+(function () {
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  var stored = null;
+  try { stored = localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)}); } catch (e) {}
+  var state = stored === "granted" ? "granted" : "denied";
+  gtag('consent', 'default', {
+    ad_storage: state,
+    ad_user_data: state,
+    ad_personalization: state,
+    analytics_storage: state,
+  });
+})();
+`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
       </head>
       <GoogleTagManager gtmId={GTM_ID} />
       <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
@@ -111,6 +142,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeProvider>{children}</ThemeProvider>
         </AppSessionProvider>
         <ServiceWorkerRegistrar />
+        <ConsentBanner />
       </body>
     </html>
   );
