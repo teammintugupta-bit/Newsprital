@@ -208,7 +208,7 @@ async function main() {
     { key: "social_twitter", value: "https://x.com/Headline24x7", type: "string", group: "social" },
     { key: "social_youtube", value: "https://youtube.com/@headline24x7news?si=gykyMTmkT1xALQdl", type: "string", group: "social" },
     { key: "social_linkedin", value: "https://www.linkedin.com/in/ramkumar-gupta-a779451bb", type: "string", group: "social" },
-    { key: "author_name", value: "Ramkumar Gupta", type: "string", group: "general" },
+    { key: "author_name", value: "Ram Kumar Gupta", type: "string", group: "general" },
     { key: "articles_per_page", value: "12", type: "number", group: "general" },
     { key: "comments_enabled", value: "true", type: "boolean", group: "general" },
     { key: "maintenance_mode", value: "false", type: "boolean", group: "general" },

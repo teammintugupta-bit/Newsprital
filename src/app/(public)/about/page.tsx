@@ -6,12 +6,12 @@ import { AuthorPhotoGallery } from "@/components/public/author-photo-gallery";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "About Ingloble News and its founder, Ramkumar Gupta.",
+  description: "About Ingloble News and its founder, Ram Kumar Gupta.",
 };
 
 export default async function AboutPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
-  const authorName = settings.author_name || "Ramkumar Gupta";
+  const authorName = settings.author_name || "Ram Kumar Gupta";
 
   const links = [
     { key: "social_facebook", label: "Facebook", Icon: FacebookIcon, bg: "bg-[#1877F2]" },
