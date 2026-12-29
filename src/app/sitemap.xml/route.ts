@@ -19,6 +19,7 @@ export async function GET() {
 
   const urls = [
     `<url><loc>${base}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
+    `<url><loc>${base}/markets</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>`,
     ...cats.map(
       (c) => `<url><loc>${base}/category/${encodeURIComponent(c.slug)}</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>`
     ),
