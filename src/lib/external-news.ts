@@ -260,3 +260,17 @@ export async function getExternalEnglishNewsByKeywords(keywords: string[], limit
     })
     .slice(0, limit);
 }
+
+const MARKET_FEEDS: { url: string; sourceName: string }[] = [
+  { url: "https://feeds.feedburner.com/ndtvprofit-latest", sourceName: "NDTV Profit" },
+  { url: "https://feeds.bbci.co.uk/news/business/rss.xml", sourceName: "BBC Business" },
+];
+
+/** Business and market headlines for the Markets page, newest first. */
+export async function getMarketNews(limit = 16): Promise<ExternalNewsItem[]> {
+  const items = (await Promise.all(MARKET_FEEDS.map(fetchFeed))).flat();
+  return items
+    .filter((item) => item.imageUrl !== null)
+    .sort((a, b) => Date.parse(b.pubDate ?? "") - Date.parse(a.pubDate ?? ""))
+    .slice(0, limit);
+}

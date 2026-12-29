@@ -42,6 +42,7 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
   }, []);
 
   const navItems = [
+    { href: "/markets", label: "Markets" },
     ...categories.map((c) => ({ href: `/category/${c.slug}`, label: c.nameEn })),
     { href: "/videos", label: "Videos" },
     { href: "/gallery", label: "Photo Gallery" },
