@@ -10,6 +10,7 @@ import {
   isArticleBookmarked,
 } from "@/lib/data/articles";
 import { auth } from "@/lib/auth/config";
+import { canAccessAdmin, type RoleSlug } from "@/lib/auth/permissions";
 import { ArticleCard } from "@/components/public/article-card";
 import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
@@ -34,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getArticleBySlug(decodeSlug(rawSlug));
   if (!data) return {};
   const { article } = data;
+  if (article.status !== "published") return { robots: { index: false, follow: false } };
   const translated = await getCachedArticleTranslation(
     article.id,
     article.updatedAt?.getTime() ?? 0,
@@ -68,9 +70,13 @@ export default async function ArticlePage({ params }: Props) {
   if (!data) notFound();
 
   const { article } = data;
+  const session = await auth();
+  // Unpublished articles open only for newsroom staff (the admin list links
+  // here to preview them).
+  const role = (session?.user as { role?: RoleSlug } | undefined)?.role;
+  if (article.status !== "published" && !canAccessAdmin(role)) notFound();
   incrementViewCount(article.id).catch(() => {});
 
-  const session = await auth();
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const articlePath = `/article/${article.slug}`;
   const articleUrl = new URL(articlePath, process.env.APP_URL ?? "http://localhost:3000").toString();
@@ -93,12 +99,6 @@ export default async function ArticlePage({ params }: Props) {
   const sponsored = tags.some((t) => t.slug === SPONSORED_TAG);
   const site = process.env.APP_URL ?? "http://localhost:3000";
   const absolute = (path: string) => new URL(path, site).toString();
-  const updated =
-    article.updatedAt && article.publishedAt &&
-    formatHindiDate(article.updatedAt) !== formatHindiDate(article.publishedAt)
-      ? formatHindiDate(article.updatedAt)
-      : null;
-
   const breadcrumbs = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -163,7 +163,6 @@ export default async function ArticlePage({ params }: Props) {
             <div className="flex flex-wrap items-center gap-4 text-sm text-ink-500 border-y border-ink-100 dark:border-ink-800 py-3 mb-8">
               <span className="font-semibold text-ink-800 dark:text-ink-200">{data.authorName}</span>
               <span>{formatHindiDate(article.publishedAt)}</span>
-              {updated && <span>Updated {updated}</span>}
               <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {readingTimeLabel(article.readingTimeMinutes)}</span>
               <span className="flex items-center gap-1"><Eye className="w-4 h-4" /> {formatViews(article.viewsCount)}</span>
               <div className="ml-auto flex items-center gap-4 text-brand-600">

@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug: rawSlug } = await params;
   const tag = await getTagBySlug(decodeSlug(rawSlug));
   if (!tag) return {};
-  const found = await getArticlesByTagSlug(tag.slug, 1);
+  const found = await getArticlesByTagSlug(tag.slug, 24);
   return {
     title: `#${tag.name}`,
     alternates: { canonical: `/tag/${tag.slug}` },
