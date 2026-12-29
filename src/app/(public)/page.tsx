@@ -25,7 +25,7 @@ import { Flame } from "lucide-react";
 export const revalidate = 60;
 
 function statsToFeedItems(stats: Awaited<ReturnType<typeof getMostVisitedExternal>>) {
-  return stats.map((s) => ({
+  return stats.filter((s) => s.imageUrl).map((s) => ({
     id: s.link,
     title: s.title,
     description: null,
@@ -125,7 +125,7 @@ export default async function HomePage() {
             <div className="lg:col-span-2">
               {useExternalFeed ? (
                 <ExternalNewsSection items={sidebarItems} title="Trending" accent="#D4A017" />
-              ) : (
+              ) : trending.length === 0 ? null : (
                 <>
                   <SectionHeading title="Trending" accent="#D4A017" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">

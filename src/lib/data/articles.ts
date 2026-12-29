@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { articles, categories, users, media, articleTags, tags, bookmarks } from "@/lib/db/schema";
-import { and, desc, eq, like, or, sql } from "drizzle-orm";
+import { and, desc, eq, like, notLike, or, sql } from "drizzle-orm";
 import { getCachedCardTranslation } from "@/lib/translate";
 
 export const articleCardSelect = {
@@ -38,7 +38,13 @@ function baseQuery() {
     .from(articles)
     .innerJoin(categories, eq(articles.categoryId, categories.id))
     .innerJoin(users, eq(articles.authorId, users.id))
-    .innerJoin(media, eq(articles.featuredImageId, media.id));
+    // Listings also skip the generic "no photo" cover graphics (see
+    // hasRealPhoto): cards hide those anyway, so filtering here keeps limits,
+    // section headings and "Load More" in step with what readers can see.
+    .innerJoin(
+      media,
+      and(eq(articles.featuredImageId, media.id), notLike(media.url, "/images/articles/%.svg"))
+    );
 }
 
 type CardRow = { id: number; title: string; excerpt: string | null; language: string | null };

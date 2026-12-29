@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { SectionHeading } from "@/components/public/section-heading";
 import { TrackedExternalLink } from "@/components/public/tracked-link";
-import { ImageFallbackCover } from "@/components/public/image-fallback";
 import type { ExternalNewsItem } from "@/lib/external-news";
 
 function timeAgo(pubDate: string | null) {
@@ -49,7 +48,8 @@ export function ExternalNewsSection({
 
 function ExternalNewsCard({ item }: { item: ExternalNewsItem }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const showImage = item.imageUrl && !imgFailed;
+  // No visible photo, no card — a publisher's image can be missing or blocked.
+  if (!item.imageUrl || imgFailed) return null;
 
   return (
     <TrackedExternalLink
@@ -60,19 +60,15 @@ function ExternalNewsCard({ item }: { item: ExternalNewsItem }) {
       className="group block rounded-xl overflow-hidden border border-ink-100 dark:border-ink-800 bg-white dark:bg-ink-900 hover:shadow-lg transition-shadow"
     >
       <div className="relative aspect-video bg-ink-100 dark:bg-ink-800 overflow-hidden">
-        {showImage ? (
-          // External, third-party image — rendered directly from the
-          // source's own URL (not copied into our repo/site).
-          <img
-            src={item.imageUrl!}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-            onError={() => setImgFailed(true)}
-          />
-        ) : (
-          <ImageFallbackCover color="#0E7490" />
-        )}
+        {/* External, third-party image — rendered directly from the
+            source's own URL (not copied into our repo/site). */}
+        <img
+          src={item.imageUrl}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          onError={() => setImgFailed(true)}
+        />
       </div>
       <div className="p-4">
         <div className="flex items-center justify-between text-xs text-brand-600 font-semibold mb-2">
