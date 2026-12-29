@@ -193,7 +193,7 @@ html.theme-transition * {
     inset: 0;
     z-index: 100;
     background: #09090b;
-    animation: splash-out 0.4s ease 1.9s forwards;
+    animation: splash-out 0.8s ease-in-out 2.8s forwards;
   }
 }
 .app-splash-icon {
@@ -203,11 +203,18 @@ html.theme-transition * {
   width: min(61vw, 240px);
   height: min(61vw, 240px);
   transform: translate(-50%, -50%);
+  animation: splash-icon 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.app-splash-ring-a, .app-splash-ring-b, .app-splash-dot { transform-origin: 80px 80px; }
-.app-splash-ring-a { animation: splash-ring-a 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both; }
-.app-splash-ring-b { animation: splash-ring-b 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both; }
-.app-splash-dot { animation: splash-dot 0.7s ease-in-out 0.2s 2; }
+/* Rings draw themselves, one after the other. */
+.app-splash-ring {
+  stroke-dasharray: 1;
+  animation: splash-draw 1.6s ease-in-out 0.3s both;
+}
+.app-splash-ring-second { animation-delay: 0.6s; }
+.app-splash-dot {
+  transform-origin: 80px 80px;
+  animation: splash-dot 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.5s both;
+}
 .app-splash-name {
   position: absolute;
   top: calc(50% + min(30.5vw, 120px) + 20px);
@@ -216,11 +223,18 @@ html.theme-transition * {
   font-size: 30px;
   font-weight: 800;
   color: #fff;
-  animation: splash-name 0.6s ease 0.8s both;
+  animation: splash-name 1.2s ease-out 1.4s both;
 }
 .app-splash-name span { color: #dc2626; }
-@keyframes splash-ring-a { from { transform: rotate(-25deg); } to { transform: rotate(-205deg); } }
-@keyframes splash-ring-b { from { transform: rotate(25deg); } to { transform: rotate(205deg); } }
-@keyframes splash-dot { 50% { transform: scale(1.35); } }
-@keyframes splash-name { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+@keyframes splash-icon {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes splash-draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  15% { opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes splash-dot { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes splash-name { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes splash-out { to { opacity: 0; transform: scale(1.06); visibility: hidden; } }
