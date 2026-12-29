@@ -1,3 +1,4 @@
+import { containsDevanagari } from "@/lib/translate";
 import type { Metadata } from "next";
 import { Images } from "lucide-react";
 import { getSiteSettings } from "@/lib/data/site";
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 
 export default async function AboutPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
-  const authorName = settings.author_name || "Ram Kumar Gupta";
+  // English-only site: ignore a saved name that is still in Hindi.
+  const authorName =
+    settings.author_name && !containsDevanagari(settings.author_name) ? settings.author_name : "Ram Kumar Gupta";
 
   const links = [
     { key: "social_facebook", label: "Facebook", Icon: FacebookIcon, bg: "bg-[#1877F2]" },

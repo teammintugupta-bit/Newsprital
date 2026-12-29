@@ -1,3 +1,4 @@
+import { containsDevanagari } from "@/lib/translate";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/data/site";
@@ -9,7 +10,9 @@ export const metadata: Metadata = { title: "Trust & Standards" };
 export default async function TrustPage() {
   const settings = await getSiteSettings().catch(() => ({}) as Record<string, string>);
   const email = settings.contact_email || "contact@ingloble.com";
-  const authorName = settings.author_name || "Ram Kumar Gupta";
+  // English-only site: ignore a saved name that is still in Hindi.
+  const authorName =
+    settings.author_name && !containsDevanagari(settings.author_name) ? settings.author_name : "Ram Kumar Gupta";
 
   const badges = [
     {
