@@ -15,7 +15,7 @@ const STOCKS: [string, string][] = [
 ];
 
 /** Embeds one of TradingView's free widgets (their branding must stay). */
-function Widget({ name, config, height }: { name: string; config: object; height: number }) {
+export function Widget({ name, config, height }: { name: string; config: object; height: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const json = JSON.stringify(config);
 

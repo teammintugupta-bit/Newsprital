@@ -39,7 +39,7 @@ export default async function PrivacyPage() {
         <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-brand-600 font-semibold hover:underline">Google Ads Settings</a>, and read{" "}
         <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-brand-600 font-semibold hover:underline">how Google uses data from sites that use its services</a>.
       </p>
-      <p>The Markets page shows charts from TradingView, which may collect technical data such as your IP address.</p>
+      <p>The Markets and Crypto pages show charts from TradingView, which may collect technical data such as your IP address.</p>
       <h2>External News Sources</h2>
       <p>
         Some of the news shown on the homepage and category pages is syndicated from other news

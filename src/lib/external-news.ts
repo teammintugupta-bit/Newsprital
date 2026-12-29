@@ -268,7 +268,21 @@ const MARKET_FEEDS: { url: string; sourceName: string }[] = [
 
 /** Business and market headlines for the Markets page, newest first. */
 export async function getMarketNews(limit = 16): Promise<ExternalNewsItem[]> {
-  const items = (await Promise.all(MARKET_FEEDS.map(fetchFeed))).flat();
+  return latestWithImages(MARKET_FEEDS, limit);
+}
+
+const CRYPTO_FEEDS: { url: string; sourceName: string }[] = [
+  { url: "https://decrypt.co/feed", sourceName: "Decrypt" },
+  { url: "https://cointelegraph.com/rss", sourceName: "Cointelegraph" },
+];
+
+/** Crypto headlines for the Crypto page, newest first. */
+export async function getCryptoNews(limit = 16): Promise<ExternalNewsItem[]> {
+  return latestWithImages(CRYPTO_FEEDS, limit);
+}
+
+async function latestWithImages(feeds: { url: string; sourceName: string }[], limit: number) {
+  const items = (await Promise.all(feeds.map(fetchFeed))).flat();
   return items
     .filter((item) => item.imageUrl !== null)
     .sort((a, b) => Date.parse(b.pubDate ?? "") - Date.parse(a.pubDate ?? ""))
