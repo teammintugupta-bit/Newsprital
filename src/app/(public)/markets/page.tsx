@@ -8,6 +8,8 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Markets: Share Prices and Business News",
   description: "Sensex, leading Indian shares, the rupee and the latest market and business headlines.",
+  // Holds only third-party charts and headlines, so it is kept out of search.
+  robots: { index: false, follow: true },
 };
 
 export default async function MarketsPage() {

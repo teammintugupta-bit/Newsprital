@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { articles, media } from "@/lib/db/schema";
 import { and, eq, gte } from "drizzle-orm";
 import { getCachedCardTranslation } from "@/lib/translate";
+import { notSponsored } from "@/lib/data/articles";
 
 /**
  * Google News sitemap — must only include articles published within the
@@ -26,7 +27,7 @@ export async function GET() {
     })
     .from(articles)
     .innerJoin(media, eq(articles.featuredImageId, media.id))
-    .where(and(eq(articles.status, "published"), gte(articles.publishedAt, twoDaysAgo)));
+    .where(and(eq(articles.status, "published"), gte(articles.publishedAt, twoDaysAgo), notSponsored()));
 
   const urls = (
     await Promise.all(

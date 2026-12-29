@@ -32,6 +32,15 @@ export const articleCardSelect = {
 // articles that have a real uploaded featured image — an article with no
 // image (or one still pointing at a since-deleted media row) simply never
 // appears on the public site, on any listing, until one is attached.
+// Every listing adds notSponsored() to its WHERE clause (TiDB does not allow a
+// subquery in JOIN ... ON).
+// Sponsored posts (tag slug "sponsored") stay reachable by their own link but
+// never appear in listings, feeds or the news sitemap, so paid content can't be
+// mistaken for reporting.
+export const SPONSORED_TAG = "sponsored";
+export const notSponsored = () =>
+  sql`not exists (select 1 from ${articleTags} inner join ${tags} on ${articleTags.tagId} = ${tags.id} where ${articleTags.articleId} = ${articles.id} and ${tags.slug} = ${SPONSORED_TAG})`;
+
 function baseQuery() {
   return db
     .select(articleCardSelect)
@@ -73,7 +82,7 @@ async function translateCardRows<T extends CardRow>(rows: T[]): Promise<T[]> {
 
 export async function getBreakingNews(limit = 8) {
   const rows = await baseQuery()
-    .where(and(eq(articles.status, "published"), eq(articles.isBreaking, true)))
+    .where(and(notSponsored(), eq(articles.status, "published"), eq(articles.isBreaking, true)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
   return translateCardRows(rows);
@@ -81,7 +90,7 @@ export async function getBreakingNews(limit = 8) {
 
 export async function getFeaturedArticles(limit = 5) {
   const rows = await baseQuery()
-    .where(and(eq(articles.status, "published"), eq(articles.isFeatured, true)))
+    .where(and(notSponsored(), eq(articles.status, "published"), eq(articles.isFeatured, true)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
   return translateCardRows(rows);
@@ -89,7 +98,7 @@ export async function getFeaturedArticles(limit = 5) {
 
 export async function getLatestArticles(limit = 12, offset = 0) {
   const rows = await baseQuery()
-    .where(eq(articles.status, "published"))
+    .where(and(notSponsored(), eq(articles.status, "published")))
     .orderBy(desc(articles.publishedAt))
     .limit(limit)
     .offset(offset);
@@ -98,7 +107,7 @@ export async function getLatestArticles(limit = 12, offset = 0) {
 
 export async function getTrendingArticles(limit = 6) {
   const rows = await baseQuery()
-    .where(and(eq(articles.status, "published"), eq(articles.isTrending, true)))
+    .where(and(notSponsored(), eq(articles.status, "published"), eq(articles.isTrending, true)))
     .orderBy(desc(articles.viewsCount))
     .limit(limit);
   return translateCardRows(rows);
@@ -106,7 +115,7 @@ export async function getTrendingArticles(limit = 6) {
 
 export async function getEditorials(limit = 3) {
   const rows = await baseQuery()
-    .where(and(eq(articles.status, "published"), eq(articles.isEditorial, true)))
+    .where(and(notSponsored(), eq(articles.status, "published"), eq(articles.isEditorial, true)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
   return translateCardRows(rows);
@@ -114,7 +123,7 @@ export async function getEditorials(limit = 3) {
 
 export async function getCategoryPage(slug: string, limit = 8, offset = 0) {
   const rows = await baseQuery()
-    .where(and(eq(articles.status, "published"), eq(categories.slug, slug)))
+    .where(and(notSponsored(), eq(articles.status, "published"), eq(categories.slug, slug)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit)
     .offset(offset);
@@ -162,7 +171,7 @@ export async function getArticlesByTagSlug(slug: string, limit = 12, offset = 0)
   const rows = await baseQuery()
     .innerJoin(articleTags, eq(articleTags.articleId, articles.id))
     .innerJoin(tags, eq(articleTags.tagId, tags.id))
-    .where(and(eq(articles.status, "published"), eq(tags.slug, slug)))
+    .where(and(notSponsored(), eq(articles.status, "published"), eq(tags.slug, slug)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit)
     .offset(offset);
@@ -181,7 +190,7 @@ export async function isArticleBookmarked(userId: number, articleId: number) {
 export async function getBookmarkedArticles(userId: number, limit = 24, offset = 0) {
   const rows = await baseQuery()
     .innerJoin(bookmarks, eq(bookmarks.articleId, articles.id))
-    .where(and(eq(articles.status, "published"), eq(bookmarks.userId, userId)))
+    .where(and(notSponsored(), eq(articles.status, "published"), eq(bookmarks.userId, userId)))
     .orderBy(desc(bookmarks.createdAt))
     .limit(limit)
     .offset(offset);
@@ -198,13 +207,11 @@ export async function getArticleTags(articleId: number) {
 
 export async function getRelatedArticles(categoryId: number, excludeId: number, limit = 4) {
   const rows = await baseQuery()
-    .where(
-      and(
+    .where(and(notSponsored(), 
         eq(articles.status, "published"),
         eq(articles.categoryId, categoryId),
         sql`${articles.id} != ${excludeId}`
-      )
-    )
+      ))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
   return translateCardRows(rows);
@@ -213,19 +220,18 @@ export async function getRelatedArticles(categoryId: number, excludeId: number, 
 export async function incrementViewCount(articleId: number) {
   await db
     .update(articles)
-    .set({ viewsCount: sql`${articles.viewsCount} + 1` })
+    // A page view is not an edit, so updatedAt stays as it was.
+    .set({ viewsCount: sql`${articles.viewsCount} + 1`, updatedAt: sql`${articles.updatedAt}` })
     .where(eq(articles.id, articleId));
 }
 
 export async function searchArticles(query: string, limit = 20) {
   const like_ = `%${query}%`;
   const rows = await baseQuery()
-    .where(
-      and(
+    .where(and(notSponsored(), 
         eq(articles.status, "published"),
         or(like(articles.title, like_), like(articles.excerpt, like_))
-      )
-    )
+      ))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
   return translateCardRows(rows);
@@ -233,7 +239,7 @@ export async function searchArticles(query: string, limit = 20) {
 
 export async function getVideoArticles(limit = 8) {
   const rows = await baseQuery()
-    .where(and(eq(articles.status, "published"), eq(articles.articleType, "video")))
+    .where(and(notSponsored(), eq(articles.status, "published"), eq(articles.articleType, "video")))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
   return translateCardRows(rows);
@@ -241,7 +247,7 @@ export async function getVideoArticles(limit = 8) {
 
 export async function getGalleryArticles(limit = 8) {
   const rows = await baseQuery()
-    .where(and(eq(articles.status, "published"), eq(articles.articleType, "gallery")))
+    .where(and(notSponsored(), eq(articles.status, "published"), eq(articles.articleType, "gallery")))
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
   return translateCardRows(rows);

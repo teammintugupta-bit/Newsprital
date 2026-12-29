@@ -1,8 +1,8 @@
 "use server";
 import { db } from "@/lib/db";
-import { articles, articleTags, articleRevisions, activityLogs } from "@/lib/db/schema";
+import { articles, articleTags, articleRevisions, activityLogs, tags } from "@/lib/db/schema";
 import { auth } from "@/lib/auth/config";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import slugify from "slugify";
@@ -23,6 +23,15 @@ import { translateHiToEn } from "@/lib/translate";
 async function notifyIfBreaking(opts: { isBreaking: boolean; becamePublished: boolean; title: string; slug: string; excerpt?: string | null; language?: string }) {
   if (!opts.isBreaking || !opts.becamePublished) return;
   try {
+    // Paid posts never go out as breaking-news alerts.
+    const paid = await db
+      .select({ id: tags.id })
+      .from(articles)
+      .innerJoin(articleTags, eq(articleTags.articleId, articles.id))
+      .innerJoin(tags, eq(tags.id, articleTags.tagId))
+      .where(and(eq(articles.slug, opts.slug), eq(tags.slug, "sponsored")))
+      .limit(1);
+    if (paid.length) return;
     const isEnglish = opts.language === "en";
     const title = isEnglish ? opts.title : await translateHiToEn(opts.title, false);
     const excerpt = opts.excerpt ? (isEnglish ? opts.excerpt : await translateHiToEn(opts.excerpt, false)) : null;

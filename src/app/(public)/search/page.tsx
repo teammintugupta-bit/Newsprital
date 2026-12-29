@@ -3,8 +3,11 @@ import { searchArticles } from "@/lib/data/articles";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { ArticleCard } from "@/components/public/article-card";
 import { Search } from "lucide-react";
+import type { Metadata } from "next";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = { title: "Search", robots: { index: false, follow: true } };
 
 export default async function SearchPage({
   searchParams,
