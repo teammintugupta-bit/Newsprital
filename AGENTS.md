@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Owner's standing rules
+
+1. **Compliance first.** Never break government rules, CERT-In directions or any other compliance duty. If unsure whether something is allowed, check the official source or tell the owner before going ahead.
+2. **Show changes in an artifact.** When the owner asks for a change, make it and show the result to them in an artifact.
