@@ -1,3 +1,4 @@
+import { CryptoTicker } from "@/components/public/crypto-ticker";
 import { SiteHeader } from "@/components/public/site-header";
 import { SiteFooter } from "@/components/public/site-footer";
 import { VisitTracker } from "@/components/public/visit-tracker";
@@ -21,6 +22,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <VisitTracker />
       <SiteHeader categories={navCategories} />
       <MetalTicker prices={metalPrices} />
+      <CryptoTicker />
       <main className="flex-1">{children}</main>
       <SiteFooter categories={navCategories} settings={settings} adSlot={<AdSlot slot="footer" />} />
       <PushPrompt />
