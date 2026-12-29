@@ -23,7 +23,21 @@ export default async function PrivacyPage() {
       <h2>Cookies</h2>
       <p>
         The website uses your browser&apos;s local storage to remember settings such as your theme
-        preference (light/dark mode). We do not use any third-party advertising-tracking cookies.
+        preference (light/dark mode) and your cookie choice.
+      </p>
+      <h2>Analytics and Advertising</h2>
+      <p>
+        We use Google Analytics and Google Tag Manager to understand how the site is used, and
+        Google AdSense to show ads. Third-party vendors, including Google, use cookies to serve ads
+        based on your earlier visits to this website or other websites. Google&apos;s advertising
+        cookies enable it and its partners to serve ads to you based on your visits to this site
+        and/or other sites on the internet. Cookie-based storage for analytics and ads stays off
+        unless you choose &quot;Accept&quot; in the cookie banner.
+      </p>
+      <p>
+        You can opt out of personalised advertising in{" "}
+        <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-brand-600 font-semibold hover:underline">Google Ads Settings</a>, and read{" "}
+        <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-brand-600 font-semibold hover:underline">how Google uses data from sites that use its services</a>.
       </p>
       <h2>External News Sources</h2>
       <p>

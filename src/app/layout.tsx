@@ -21,6 +21,10 @@ const GTM_ID = "GTM-TGT892CT";
 // as GTM_ID above.
 const GA_MEASUREMENT_ID = "G-3NN6YXLVGV";
 
+// AdSense publisher ID — public by design (it appears in page HTML and in
+// public/ads.txt, which must carry the same number).
+const ADSENSE_CLIENT_ID = "ca-pub-9898956287477555";
+
 const DEFAULT_TITLE = "Ingloble News — True News, On Time";
 const DEFAULT_DESCRIPTION = "Fresh, trustworthy news — politics, business, sports, entertainment, technology and more.";
 
@@ -122,6 +126,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
+        {/* Plain tag (not next/script) so it is in the server-rendered HTML,
+            where AdSense's site check looks for it. */}
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
+          crossOrigin="anonymous"
+        />
       </head>
       <GoogleTagManager gtmId={GTM_ID} />
       <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
