@@ -9,7 +9,7 @@ import { GoogleTagManager } from "@next/third-parties/google";
 // Public GTM container ID — not a secret (it's meant to be embedded in every
 // page's HTML, same as any other client-side analytics tag), so it's fine
 // to commit as a plain constant in this public repo.
-const GTM_ID = "GTM-T5RQ3X2T";
+const GTM_ID = "GTM-P8TSLBZV";
 
 const DEFAULT_TITLE = "Ingloble News — True News, On Time";
 const DEFAULT_DESCRIPTION = "Fresh, trustworthy news — politics, business, sports, entertainment, technology and more.";
