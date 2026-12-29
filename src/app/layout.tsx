@@ -11,7 +11,7 @@ import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
 // Public GTM container ID — not a secret (it's meant to be embedded in every
 // page's HTML, same as any other client-side analytics tag), so it's fine
 // to commit as a plain constant in this public repo.
-const GTM_ID = "GTM-P8TSLBZV";
+const GTM_ID = "GTM-TGT892CT";
 
 // GA4 wired in directly (loads gtag.js and fires `gtag('config', ...)` on
 // its own), independent of whatever tags are or aren't configured inside
