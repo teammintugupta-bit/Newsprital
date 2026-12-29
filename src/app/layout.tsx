@@ -4,6 +4,7 @@ import { AppSessionProvider } from "@/components/providers/session-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { getSiteSettings } from "@/lib/data/site";
 import { ServiceWorkerRegistrar } from "@/components/public/service-worker-registrar";
+import { AppSplash } from "@/components/public/app-splash";
 import { ConsentBanner } from "@/components/public/consent-banner";
 import { CONSENT_STORAGE_KEY } from "@/lib/consent";
 import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
@@ -94,6 +95,14 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
+// Plays the launch animation only on the first page of an app session.
+const SPLASH_ONCE_SCRIPT = `
+try {
+  if (sessionStorage.getItem("splash")) document.documentElement.classList.add("splash-seen");
+  else sessionStorage.setItem("splash", "1");
+} catch (e) {}
+`;
+
 // Google Consent Mode v2 — must run before GTM/gtag load at all (which is
 // why it's a plain synchronous <script> in <head>, not a next/script
 // component: those only fire after hydration, by which point GTM/GA may
@@ -127,6 +136,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_ONCE_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
         {/* Plain tag (not next/script) so it is in the server-rendered HTML,
             where AdSense's site check looks for it. */}
@@ -151,6 +161,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
+        <AppSplash />
         <AppSessionProvider>
           <ThemeProvider>{children}</ThemeProvider>
         </AppSessionProvider>

@@ -183,3 +183,44 @@ html.theme-transition,
 html.theme-transition * {
   transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease !important;
 }
+
+/* Launch animation — installed app only, once per app session. */
+.app-splash { display: none; }
+@media (display-mode: standalone) and (prefers-reduced-motion: no-preference) {
+  html:not(.splash-seen) .app-splash {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #09090b;
+    animation: splash-out 0.4s ease 1.9s forwards;
+  }
+}
+.app-splash-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(61vw, 240px);
+  height: min(61vw, 240px);
+  transform: translate(-50%, -50%);
+}
+.app-splash-ring-a, .app-splash-ring-b, .app-splash-dot { transform-origin: 80px 80px; }
+.app-splash-ring-a { animation: splash-ring-a 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both; }
+.app-splash-ring-b { animation: splash-ring-b 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both; }
+.app-splash-dot { animation: splash-dot 0.7s ease-in-out 0.2s 2; }
+.app-splash-name {
+  position: absolute;
+  top: calc(50% + min(30.5vw, 120px) + 20px);
+  width: 100%;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 800;
+  color: #fff;
+  animation: splash-name 0.6s ease 0.8s both;
+}
+.app-splash-name span { color: #dc2626; }
+@keyframes splash-ring-a { from { transform: rotate(-25deg); } to { transform: rotate(-205deg); } }
+@keyframes splash-ring-b { from { transform: rotate(25deg); } to { transform: rotate(205deg); } }
+@keyframes splash-dot { 50% { transform: scale(1.35); } }
+@keyframes splash-name { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
