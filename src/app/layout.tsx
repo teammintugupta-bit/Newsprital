@@ -54,6 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // favicon.ico / icon.png / apple-icon.png in src/app/ are picked up
     // automatically by Next's file-convention icons — no explicit `icons`
     // entry needed (and one would just duplicate/compete with them).
+    // AdSense account verification tag.
+    other: { "google-adsense-account": ADSENSE_CLIENT_ID },
     manifest: "/manifest.json",
     appleWebApp: {
       capable: true,
