@@ -4,12 +4,20 @@ import { AppSessionProvider } from "@/components/providers/session-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { getSiteSettings } from "@/lib/data/site";
 import { ServiceWorkerRegistrar } from "@/components/public/service-worker-registrar";
-import { GoogleTagManager } from "@next/third-parties/google";
+import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
 
 // Public GTM container ID — not a secret (it's meant to be embedded in every
 // page's HTML, same as any other client-side analytics tag), so it's fine
 // to commit as a plain constant in this public repo.
 const GTM_ID = "GTM-P8TSLBZV";
+
+// GA4 wired in directly (loads gtag.js and fires `gtag('config', ...)` on
+// its own), independent of whatever tags are or aren't configured inside
+// the GTM container above — GA4's own dashboard showed "no data received"
+// with no GTM-side GA4 tag live, so this guarantees GA4 gets pageviews
+// regardless of GTM's internal setup. Also not a secret, same reasoning
+// as GTM_ID above.
+const GA_MEASUREMENT_ID = "G-3NN6YXLVGV";
 
 const DEFAULT_TITLE = "Ingloble News — True News, On Time";
 const DEFAULT_DESCRIPTION = "Fresh, trustworthy news — politics, business, sports, entertainment, technology and more.";
@@ -85,6 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <GoogleTagManager gtmId={GTM_ID} />
+      <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {/* @next/third-parties' GoogleTagManager only injects the loader
             script, not the <noscript> fallback Google's own install
