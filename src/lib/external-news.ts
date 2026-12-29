@@ -268,7 +268,12 @@ const MARKET_FEEDS: { url: string; sourceName: string }[] = [
 
 /** Business and market headlines for the Markets page, newest first. */
 export async function getMarketNews(limit = 16): Promise<ExternalNewsItem[]> {
-  return latestWithImages(MARKET_FEEDS, limit);
+  return latestWithImages(MARKET_FEEDS, limit, isBusinessStory);
+}
+
+// NDTV Profit's feed covers every topic, so only its money sections are kept.
+function isBusinessStory(item: ExternalNewsItem) {
+  return item.sourceName !== "NDTV Profit" || /ndtvprofit\.com\/(markets|business|economy)\//.test(item.link);
 }
 
 const CRYPTO_FEEDS: { url: string; sourceName: string }[] = [
@@ -281,10 +286,14 @@ export async function getCryptoNews(limit = 16): Promise<ExternalNewsItem[]> {
   return latestWithImages(CRYPTO_FEEDS, limit);
 }
 
-async function latestWithImages(feeds: { url: string; sourceName: string }[], limit: number) {
+async function latestWithImages(
+  feeds: { url: string; sourceName: string }[],
+  limit: number,
+  keep: (item: ExternalNewsItem) => boolean = () => true,
+) {
   const items = (await Promise.all(feeds.map(fetchFeed))).flat();
   return items
-    .filter((item) => item.imageUrl !== null)
+    .filter((item) => item.imageUrl !== null && keep(item))
     .sort((a, b) => Date.parse(b.pubDate ?? "") - Date.parse(a.pubDate ?? ""))
     .slice(0, limit);
 }
