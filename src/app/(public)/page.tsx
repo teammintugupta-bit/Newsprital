@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { NewsletterCta } from "@/components/public/newsletter-cta";
 import { HoroscopeTeaser } from "@/components/public/horoscope-teaser";
+import { AdSenseScript } from "@/components/public/adsense-script";
 import { AdSlot } from "@/components/public/ad-slot";
 import { TrackedExternalLink } from "@/components/public/tracked-link";
 import { HeroArea } from "@/components/public/homepage/hero-area";
@@ -21,8 +22,11 @@ import { getHomepageSections, getHomepageLayoutStyle } from "@/lib/data/site";
 import { hasRealPhoto } from "@/lib/utils/image";
 import { getMostVisitedExternal, getMostViralExternal } from "@/lib/data/metrics";
 import { Flame } from "lucide-react";
+import type { Metadata } from "next";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 function statsToFeedItems(stats: Awaited<ReturnType<typeof getMostVisitedExternal>>) {
   return stats.filter((s) => s.imageUrl).map((s) => ({
@@ -95,7 +99,12 @@ export default async function HomePage() {
       <BreakingTicker items={tickerItems} />
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-14">
-        <AdSlot slot="homepage_top" />
+        {hasNativeContent && (
+          <>
+            <AdSenseScript />
+            <AdSlot slot="homepage_top" />
+          </>
+        )}
 
         {/* Hero + "Latest News" treatment — our own articles always win this
             slot when any exist. The exact arrangement (Classic Grid,
@@ -142,7 +151,7 @@ export default async function HomePage() {
               )}
             </div>
             <div className="flex flex-col gap-4">
-              <AdSlot slot="homepage_sidebar" />
+              {hasNativeContent && <AdSlot slot="homepage_sidebar" />}
               <div className="rounded-xl bg-ink-900 text-white p-5">
                 <div className="flex items-center gap-2 font-display font-bold mb-3">
                   <Flame className="w-5 h-5 text-brand-500" /> In the News Now

@@ -7,6 +7,7 @@ import { decodeSlug } from "@/lib/utils/slug";
 import { getCategoryPage } from "@/lib/data/articles";
 import { getExternalEnglishNewsByKeywords } from "@/lib/external-news";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
+import { AdSenseScript } from "@/components/public/adsense-script";
 import { AdSlot } from "@/components/public/ad-slot";
 import { CategoryArticleFeed } from "@/components/public/category-article-feed";
 
@@ -37,7 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = decodeSlug(rawSlug);
   const [cat] = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
   if (!cat) return {};
-  return { title: cat.nameEn, description: cat.description ?? undefined };
+  // A category holding only other outlets' headlines is kept out of search.
+  const { rawCount } = await getCategoryPage(slug, 1);
+  return {
+    title: cat.nameEn,
+    description: cat.description ?? `${cat.nameEn} news from Ingloble News.`,
+    alternates: { canonical: `/category/${cat.slug}` },
+    robots: rawCount === 0 ? { index: false, follow: true } : undefined,
+  };
 }
 
 export default async function CategoryPage({ params }: Props) {
@@ -68,7 +76,12 @@ export default async function CategoryPage({ params }: Props) {
         </div>
       </div>
 
-      <AdSlot slot="category_top" className="mb-8" />
+      {nativeArticles.length > 0 && (
+        <>
+          <AdSenseScript />
+          <AdSlot slot="category_top" className="mb-8" />
+        </>
+      )}
 
       {nativeArticles.length === 0 && externalItems.length === 0 ? (
         <p className="text-ink-400 py-20 text-center">

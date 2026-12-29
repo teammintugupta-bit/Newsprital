@@ -55,7 +55,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // favicon.ico / icon.png / apple-icon.png in src/app/ are picked up
     // automatically by Next's file-convention icons — no explicit `icons`
     // entry needed (and one would just duplicate/compete with them).
-    // AdSense account verification tag.
+    // AdSense account verification tag. The ad script itself is added per page
+    // (see AdSenseScript), only where we show our own content.
     other: { "google-adsense-account": ADSENSE_CLIENT_ID },
     manifest: "/manifest.json",
     appleWebApp: {
@@ -138,13 +139,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SPLASH_ONCE_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
-        {/* Plain tag (not next/script) so it is in the server-rendered HTML,
-            where AdSense's site check looks for it. */}
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
-          crossOrigin="anonymous"
-        />
       </head>
       <GoogleTagManager gtmId={GTM_ID} />
       <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />

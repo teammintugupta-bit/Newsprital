@@ -32,11 +32,18 @@ export const articleCardSelect = {
 // articles that have a real uploaded featured image — an article with no
 // image (or one still pointing at a since-deleted media row) simply never
 // appears on the public site, on any listing, until one is attached.
+// Sponsored posts (tag slug "sponsored") stay reachable by their own link but
+// never appear in listings, feeds or the news sitemap, so paid content can't be
+// mistaken for reporting.
+export const SPONSORED_TAG = "sponsored";
+export const notSponsored = () =>
+  sql`not exists (select 1 from ${articleTags} inner join ${tags} on ${articleTags.tagId} = ${tags.id} where ${articleTags.articleId} = ${articles.id} and ${tags.slug} = ${SPONSORED_TAG})`;
+
 function baseQuery() {
   return db
     .select(articleCardSelect)
     .from(articles)
-    .innerJoin(categories, eq(articles.categoryId, categories.id))
+    .innerJoin(categories, and(eq(articles.categoryId, categories.id), notSponsored()))
     .innerJoin(users, eq(articles.authorId, users.id))
     // Listings also skip the generic "no photo" cover graphics (see
     // hasRealPhoto): cards hide those anyway, so filtering here keeps limits,

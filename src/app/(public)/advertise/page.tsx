@@ -16,7 +16,12 @@ export default async function AdvertisePage() {
         lifestyle.
       </p>
       <h2>Ad Options</h2>
-      <p>Several formats are available, including homepage banners, sidebar ads and category-specific sponsorships.</p>
+      <ul>
+        <li>Homepage: top banner and sidebar</li>
+        <li>Category pages: top banner</li>
+        <li>Article pages: two positions below the story</li>
+        <li>Sponsored articles, clearly labelled as paid content</li>
+      </ul>
       <h2>Get in Touch</h2>
       <p>
         Write to{" "}
