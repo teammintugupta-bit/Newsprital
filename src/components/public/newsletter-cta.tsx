@@ -34,12 +34,12 @@ export function NewsletterCta() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Your email address"
-          className="flex-1 md:w-64 px-4 py-2.5 rounded-full text-ink-900 focus:outline-none focus:ring-2 focus:ring-white"
+          placeholder="Your email"
+          className="flex-1 min-w-0 md:w-64 px-4 py-2.5 rounded-full bg-white text-ink-900 placeholder:text-ink-500 focus:outline-none focus:ring-2 focus:ring-white"
         />
         <button
           disabled={isPending}
-          className="px-5 py-2.5 bg-ink-900 hover:bg-ink-800 rounded-full font-semibold whitespace-nowrap disabled:opacity-60"
+          className="shrink-0 px-5 py-2.5 bg-ink-900 hover:bg-ink-800 rounded-full font-semibold whitespace-nowrap disabled:opacity-60"
         >
           {isPending ? "..." : "Subscribe"}
         </button>
