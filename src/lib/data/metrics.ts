@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { siteCounters, externalArticleStats } from "@/lib/db/schema";
 import { and, eq, desc, gt, isNotNull, sql } from "drizzle-orm";
 import { containsDevanagari, getCachedExternalTitleTranslation } from "@/lib/translate";
+import { decodeEntities } from "@/lib/utils/entities";
 
 const TOTAL_VISITS_KEY = "total_visits";
 
@@ -76,14 +77,15 @@ const LEGACY_SOURCE_NAMES: Record<string, string> = {
  * site is English-only. Rows from the current English feeds already have
  * an English title and pass through untouched. */
 async function translateExternalStatTitles(rows: ExternalStatItem[]): Promise<ExternalStatItem[]> {
-  return Promise.all(
+  const translated = await Promise.all(
     rows.map(async (row) => {
       const sourceName = row.sourceName && LEGACY_SOURCE_NAMES[row.sourceName] ? LEGACY_SOURCE_NAMES[row.sourceName] : row.sourceName;
-      if (!containsDevanagari(row.title)) return { ...row, sourceName };
+      if (!containsDevanagari(row.title)) return { ...row, title: decodeEntities(row.title), sourceName };
       const title = await getCachedExternalTitleTranslation(row.link, row.title);
       return { ...row, title, sourceName };
     })
   );
+  return translated.filter((row) => !containsDevanagari(row.title));
 }
 
 /** All-time leaderboard by clicks ("Most Visited"). */
@@ -102,8 +104,8 @@ export async function getMostVisitedExternal(limit = 8): Promise<ExternalStatIte
     // leaderboard limited to items that actually have a photo to show.
     .where(and(isNotNull(externalArticleStats.imageUrl), sql`${externalArticleStats.imageUrl} != ''`))
     .orderBy(desc(externalArticleStats.clickCount))
-    .limit(limit);
-  return translateExternalStatTitles(rows);
+    .limit(limit * 3);
+  return (await translateExternalStatTitles(rows)).slice(0, limit);
 }
 
 /** Clicked recently AND ranked by clicks ("Most Viral"): a
@@ -128,6 +130,6 @@ export async function getMostViralExternal(limit = 8, windowHours = 48): Promise
       )
     )
     .orderBy(desc(externalArticleStats.clickCount))
-    .limit(limit);
-  return translateExternalStatTitles(rows);
+    .limit(limit * 3);
+  return (await translateExternalStatTitles(rows)).slice(0, limit);
 }

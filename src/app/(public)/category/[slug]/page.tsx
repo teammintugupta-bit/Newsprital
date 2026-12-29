@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { categories } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { decodeSlug } from "@/lib/utils/slug";
-import { getArticlesByCategorySlug } from "@/lib/data/articles";
+import { getCategoryPage } from "@/lib/data/articles";
 import { getExternalEnglishNewsByKeywords } from "@/lib/external-news";
 import { ExternalNewsSection } from "@/components/public/external-news-section";
 import { AdSlot } from "@/components/public/ad-slot";
@@ -53,8 +53,8 @@ export default async function CategoryPage({ params }: Props) {
   // First page only — CategoryArticleFeed below fetches further pages
   // itself via "Load More" as the reader asks for them.
   const PAGE_SIZE = 12;
-  const [nativeArticles, externalItems] = await Promise.all([
-    getArticlesByCategorySlug(slug, PAGE_SIZE),
+  const [{ items: nativeArticles, rawCount }, externalItems] = await Promise.all([
+    getCategoryPage(slug, PAGE_SIZE),
     getExternalEnglishNewsByKeywords(CATEGORY_KEYWORDS[slug] ?? [cat.nameEn], 12),
   ]);
 
@@ -76,11 +76,11 @@ export default async function CategoryPage({ params }: Props) {
         </p>
       ) : (
         <div className="space-y-10">
-          {nativeArticles.length > 0 && (
+          {rawCount > 0 && (
             <CategoryArticleFeed
               slug={slug}
               initialArticles={nativeArticles}
-              initialHasMore={nativeArticles.length === PAGE_SIZE}
+              initialHasMore={rawCount === PAGE_SIZE}
             />
           )}
 

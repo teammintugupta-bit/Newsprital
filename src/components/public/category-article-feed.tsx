@@ -22,13 +22,15 @@ export function CategoryArticleFeed({
 }) {
   const [articles, setArticles] = useState(initialArticles);
   const [hasMore, setHasMore] = useState(initialHasMore);
+  const [offset, setOffset] = useState(PAGE_SIZE);
   const [isPending, startTransition] = useTransition();
 
   const handleLoadMore = () => {
     startTransition(async () => {
-      const next = await loadMoreCategoryArticles(slug, articles.length, PAGE_SIZE);
-      setArticles((prev) => [...prev, ...next]);
-      if (next.length < PAGE_SIZE) setHasMore(false);
+      const next = await loadMoreCategoryArticles(slug, offset, PAGE_SIZE);
+      setArticles((prev) => [...prev, ...next.items]);
+      setOffset(offset + PAGE_SIZE);
+      if (next.rawCount < PAGE_SIZE) setHasMore(false);
     });
   };
 

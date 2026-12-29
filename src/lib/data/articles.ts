@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { articles, categories, users, media, articleTags, tags, bookmarks } from "@/lib/db/schema";
 import { and, desc, eq, like, notLike, or, sql } from "drizzle-orm";
-import { getCachedCardTranslation } from "@/lib/translate";
+import { containsDevanagari, getCachedCardTranslation } from "@/lib/translate";
 
 export const articleCardSelect = {
   id: articles.id,
@@ -60,13 +60,15 @@ type CardRow = { id: number; title: string; excerpt: string | null; language: st
  * untouched.
  */
 async function translateCardRows<T extends CardRow>(rows: T[]): Promise<T[]> {
-  return Promise.all(
+  const translated = await Promise.all(
     rows.map(async (row) => {
       if (row.language === "en") return row;
       const translated = await getCachedCardTranslation(row.id, row.title, row.excerpt);
       return { ...row, title: translated.title, excerpt: translated.excerpt };
     })
   );
+  // Still Hindi means translation failed: leave it out until it succeeds.
+  return translated.filter((row) => !containsDevanagari(row.title));
 }
 
 export async function getBreakingNews(limit = 8) {
@@ -110,13 +112,18 @@ export async function getEditorials(limit = 3) {
   return translateCardRows(rows);
 }
 
-export async function getArticlesByCategorySlug(slug: string, limit = 8, offset = 0) {
+export async function getCategoryPage(slug: string, limit = 8, offset = 0) {
   const rows = await baseQuery()
     .where(and(eq(articles.status, "published"), eq(categories.slug, slug)))
     .orderBy(desc(articles.publishedAt))
     .limit(limit)
     .offset(offset);
-  return translateCardRows(rows);
+  // rawCount is taken before hidden rows are removed, so paging stays correct.
+  return { items: await translateCardRows(rows), rawCount: rows.length };
+}
+
+export async function getArticlesByCategorySlug(slug: string, limit = 8, offset = 0) {
+  return (await getCategoryPage(slug, limit, offset)).items;
 }
 
 // Same image requirement as baseQuery(): a native article's own page is

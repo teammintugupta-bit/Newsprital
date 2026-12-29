@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { decodeEntities } from "@/lib/utils/entities";
 
 // Hindi → English translation for native (editor-written) article content.
 // Uses MyMemory (mymemory.translated.net) — a free, open, no-API-key
@@ -21,6 +22,8 @@ async function translateChunk(text: string): Promise<string> {
   const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`MyMemory HTTP ${res.status}`);
   const data = (await res.json()) as { responseData?: { translatedText?: string }; responseStatus?: number };
+  // Quota and error notices arrive as "translated" text with a non-200 status.
+  if (data.responseStatus && Number(data.responseStatus) !== 200) throw new Error(`MyMemory status ${data.responseStatus}`);
   if (!data.responseData?.translatedText) throw new Error("MyMemory: empty response");
   return data.responseData.translatedText;
 }
@@ -50,31 +53,26 @@ async function translatePlainText(text: string): Promise<string> {
 
 /** Translates an HTML string while preserving its tags: splits on tag
  * boundaries, sends only the text runs between tags to the translator, and
- * reassembles. Keeps links, headings, bold/italic etc. intact. Falls back to
- * the original (Hindi) text for any single run that fails to translate,
- * rather than failing the whole page. */
+ * reassembles. Keeps links, headings, bold/italic etc. intact. */
 async function translateHtml(html: string): Promise<string> {
   const parts = html.split(/(<[^>]+>)/g);
   const translatedParts = await Promise.all(
-    parts.map(async (part) => {
-      if (part.startsWith("<") || !part.trim()) return part;
-      try {
-        return await translatePlainText(part);
-      } catch {
-        return part;
-      }
-    })
+    parts.map(async (part) => (part.startsWith("<") || !part.trim() ? part : translatePlainText(part)))
   );
   return translatedParts.join("");
 }
 
-export async function translateHiToEn(text: string, isHtml: boolean): Promise<string> {
+// The two helpers below THROW on failure. They run inside unstable_cache, which
+// stores return values but not errors, so a failed translation is retried later
+// instead of being cached as Hindi for 30 days. Callers fall back outside it.
+async function strictHiToEn(text: string): Promise<string> {
   if (!text || !text.trim()) return text;
-  try {
-    return isHtml ? await translateHtml(text) : await translatePlainText(text);
-  } catch {
-    return text; // worst case: show the original Hindi for this field rather than erroring the page
-  }
+  return decodeEntities(await translatePlainText(text));
+}
+
+async function strictHtmlHiToEn(html: string): Promise<string> {
+  if (!html || !html.trim()) return html;
+  return translateHtml(html);
 }
 
 /** True if the text contains any Devanagari-script characters — used to
@@ -92,7 +90,7 @@ export function containsDevanagari(text: string): boolean {
  * the underlying translation API has a modest daily quota. An edit to the
  * article bumps `updatedAt`, which naturally busts this cache.
  */
-export const getCachedArticleTranslation = unstable_cache(
+const cachedArticleTranslation = unstable_cache(
   async (
     _articleId: number,
     _updatedAtMs: number,
@@ -109,20 +107,20 @@ export const getCachedArticleTranslation = unstable_cache(
     seoDescription: string | null;
   }> => {
     const [tTitle, tExcerpt, tContent, tSeoTitle, tSeoDescription] = await Promise.all([
-      translateHiToEn(title, false),
-      excerpt ? translateHiToEn(excerpt, false) : Promise.resolve(null),
-      translateHiToEn(contentHtml, true),
+      strictHiToEn(title),
+      excerpt ? strictHiToEn(excerpt) : Promise.resolve(null),
+      strictHtmlHiToEn(contentHtml),
       // seoTitle/seoDescription are admin-entered and may already be in
       // English (or empty) — only pay for a translation call when they
       // actually contain Hindi, same guard as the external-stats titles.
-      seoTitle && containsDevanagari(seoTitle) ? translateHiToEn(seoTitle, false) : Promise.resolve(seoTitle),
+      seoTitle && containsDevanagari(seoTitle) ? strictHiToEn(seoTitle) : Promise.resolve(seoTitle),
       seoDescription && containsDevanagari(seoDescription)
-        ? translateHiToEn(seoDescription, false)
+        ? strictHiToEn(seoDescription)
         : Promise.resolve(seoDescription),
     ]);
     return { title: tTitle, excerpt: tExcerpt, contentHtml: tContent, seoTitle: tSeoTitle, seoDescription: tSeoDescription };
   },
-  ["article-translation-v2"],
+  ["article-translation-v2-strict"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
 
@@ -135,19 +133,19 @@ export const getCachedArticleTranslation = unstable_cache(
  * a raw Hindi headline, cached per article so the translation API is
  * only ever hit once per article, not once per page view.
  */
-export const getCachedCardTranslation = unstable_cache(
+const cachedCardTranslation = unstable_cache(
   async (
     _articleId: number,
     title: string,
     excerpt: string | null
   ): Promise<{ title: string; excerpt: string | null }> => {
     const [tTitle, tExcerpt] = await Promise.all([
-      translateHiToEn(title, false),
-      excerpt ? translateHiToEn(excerpt, false) : Promise.resolve(null),
+      strictHiToEn(title),
+      excerpt ? strictHiToEn(excerpt) : Promise.resolve(null),
     ]);
     return { title: tTitle, excerpt: tExcerpt };
   },
-  ["article-card-translation-v1"],
+  ["article-card-translation-v1-strict"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
 
@@ -160,9 +158,9 @@ export const getCachedCardTranslation = unstable_cache(
  * recorded from the current English feeds are already in English and skip
  * this entirely (see containsDevanagari above).
  */
-export const getCachedExternalTitleTranslation = unstable_cache(
-  async (_link: string, title: string): Promise<string> => translateHiToEn(title, false),
-  ["external-title-translation-v1"],
+const cachedExternalTitle = unstable_cache(
+  async (_link: string, title: string): Promise<string> => strictHiToEn(title),
+  ["external-title-translation-v1-strict"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
 
@@ -171,8 +169,51 @@ export const getCachedExternalTitleTranslation = unstable_cache(
  * description/summary — kept separate since not every item has one and the
  * two are fetched independently.
  */
-export const getCachedExternalDescriptionTranslation = unstable_cache(
-  async (_link: string, description: string): Promise<string> => translateHiToEn(description, false),
-  ["external-description-translation-v1"],
+const cachedExternalDescription = unstable_cache(
+  async (_link: string, description: string): Promise<string> => strictHiToEn(description),
+  ["external-description-translation-v1-strict"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
+
+/** Uncached translation that falls back to the original text on failure. */
+export async function translateHiToEn(text: string, isHtml: boolean): Promise<string> {
+  try {
+    return await (isHtml ? strictHtmlHiToEn(text) : strictHiToEn(text));
+  } catch {
+    return text;
+  }
+}
+
+// Public versions: fall back to the original text when translation fails, so
+// pages never error. Headline listings hide anything still in Hindi.
+export async function getCachedArticleTranslation(
+  articleId: number,
+  updatedAtMs: number,
+  title: string,
+  excerpt: string | null,
+  contentHtml: string,
+  seoTitle: string | null = null,
+  seoDescription: string | null = null
+) {
+  try {
+    return await cachedArticleTranslation(articleId, updatedAtMs, title, excerpt, contentHtml, seoTitle, seoDescription);
+  } catch {
+    return { title, excerpt, contentHtml, seoTitle, seoDescription };
+  }
+}
+
+export async function getCachedCardTranslation(articleId: number, title: string, excerpt: string | null) {
+  try {
+    return await cachedCardTranslation(articleId, title, excerpt);
+  } catch {
+    return { title, excerpt };
+  }
+}
+
+export async function getCachedExternalTitleTranslation(link: string, title: string) {
+  return cachedExternalTitle(link, title).catch(() => title);
+}
+
+export async function getCachedExternalDescriptionTranslation(link: string, description: string) {
+  return cachedExternalDescription(link, description).catch(() => description);
+}

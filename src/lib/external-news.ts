@@ -15,6 +15,7 @@ import {
   getCachedExternalTitleTranslation,
   getCachedExternalDescriptionTranslation,
 } from "@/lib/translate";
+import { decodeEntities } from "@/lib/utils/entities";
 
 export type ExternalNewsItem = {
   id: string;
@@ -45,7 +46,7 @@ const parser = new XMLParser({
 function stripHtml(input: unknown): string | null {
   if (typeof input !== "string") return null;
   const text = input.replace(/<[^>]*>/g, "").trim();
-  return text.length > 0 ? text : null;
+  return text.length > 0 ? decodeEntities(text) : null;
 }
 
 // BBC's RSS feeds deliberately point at a tiny 240px-wide thumbnail, but
@@ -110,7 +111,7 @@ async function fetchFeed(feed: { url: string; sourceName: string }): Promise<Ext
 
     const extracted = items
       .map((item): ExternalNewsItem | null => {
-        const title = typeof item.title === "string" ? item.title.trim() : null;
+        const title = typeof item.title === "string" ? decodeEntities(item.title).trim() : null;
         const link = typeof item.link === "string" ? item.link.trim() : null;
         if (!title || !link) return null;
         const guid =
@@ -134,7 +135,7 @@ async function fetchFeed(feed: { url: string; sourceName: string }): Promise<Ext
     // here, the same way native Hindi articles are, so it reads consistently
     // with everything else. Already-English feeds (BBC, NDTV, Times of
     // India) skip this entirely: zero added latency or translation-API calls.
-    return Promise.all(
+    const translated = await Promise.all(
       extracted.map(async (item) => {
         if (!containsDevanagari(item.title)) return item;
         const [title, description] = await Promise.all([
@@ -143,9 +144,11 @@ async function fetchFeed(feed: { url: string; sourceName: string }): Promise<Ext
             ? getCachedExternalDescriptionTranslation(item.link, item.description)
             : Promise.resolve(null),
         ]);
-        return { ...item, title, description };
+        return { ...item, title, description: description && containsDevanagari(description) ? null : description };
       })
     );
+    // English-only site: drop any headline the translator could not convert.
+    return translated.filter((item) => !containsDevanagari(item.title));
   } catch (err) {
     console.error("[external-news] Failed to fetch/parse feed:", feed.url, err);
     return [];
