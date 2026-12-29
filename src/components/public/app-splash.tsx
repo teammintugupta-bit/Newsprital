@@ -19,7 +19,7 @@ export function AppSplash() {
       </p>
       <div className="app-splash-tag">
         <p>True News, On Time</p>
-        <p className="app-splash-by">by Ramkumar Gupta and Team</p>
+        <p className="app-splash-by">by Ram Kumar Gupta and Team</p>
       </div>
     </div>
   );
