@@ -6,15 +6,19 @@ import {
   getArticleTags,
   getRelatedArticles,
   incrementViewCount,
+  SPONSORED_TAG,
   isArticleBookmarked,
 } from "@/lib/data/articles";
 import { auth } from "@/lib/auth/config";
+import { canAccessAdmin, type RoleSlug } from "@/lib/auth/permissions";
 import { ArticleCard } from "@/components/public/article-card";
 import { SectionHeading } from "@/components/public/section-heading";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { BookmarkButton } from "@/components/public/bookmark-button";
 import { ShareButton } from "@/components/public/share-button";
 import { WhatsappShareButton } from "@/components/public/whatsapp-share-button";
+import { AdSenseScript } from "@/components/public/adsense-script";
+import { NewsletterCta } from "@/components/public/newsletter-cta";
 import { AdSlot } from "@/components/public/ad-slot";
 import { ArticleBody } from "@/components/public/article-body";
 import { AuthorBioCard } from "@/components/public/author-bio-card";
@@ -31,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getArticleBySlug(decodeSlug(rawSlug));
   if (!data) return {};
   const { article } = data;
+  if (article.status !== "published") return { robots: { index: false, follow: false } };
   const translated = await getCachedArticleTranslation(
     article.id,
     article.updatedAt?.getTime() ?? 0,
@@ -40,11 +45,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     article.seoTitle ?? null,
     article.seoDescription ?? null
   );
+  const sponsored = (await getArticleTags(article.id)).some((t) => t.slug === SPONSORED_TAG);
   const title = translated.seoTitle ?? translated.title;
   const description = translated.seoDescription ?? translated.excerpt ?? undefined;
   return {
     title,
     description,
+    robots: sponsored ? { index: false, follow: true } : undefined,
     alternates: { canonical: article.canonicalUrl ?? `/article/${article.slug}` },
     openGraph: {
       title,
@@ -63,9 +70,13 @@ export default async function ArticlePage({ params }: Props) {
   if (!data) notFound();
 
   const { article } = data;
+  const session = await auth();
+  // Unpublished articles open only for newsroom staff (the admin list links
+  // here to preview them).
+  const role = (session?.user as { role?: RoleSlug } | undefined)?.role;
+  if (article.status !== "published" && !canAccessAdmin(role)) notFound();
   incrementViewCount(article.id).catch(() => {});
 
-  const session = await auth();
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const articlePath = `/article/${article.slug}`;
   const articleUrl = new URL(articlePath, process.env.APP_URL ?? "http://localhost:3000").toString();
@@ -85,6 +96,19 @@ export default async function ArticlePage({ params }: Props) {
     ),
   ]);
 
+  const sponsored = tags.some((t) => t.slug === SPONSORED_TAG);
+  const site = process.env.APP_URL ?? "http://localhost:3000";
+  const absolute = (path: string) => new URL(path, site).toString();
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: absolute("/") },
+      { "@type": "ListItem", position: 2, name: data.categoryNameEn, item: absolute(`/category/${data.categorySlug}`) },
+      { "@type": "ListItem", position: 3, name: translated.title, item: articleUrl },
+    ],
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -92,17 +116,24 @@ export default async function ArticlePage({ params }: Props) {
     datePublished: article.publishedAt?.toISOString(),
     dateModified: article.updatedAt?.toISOString(),
     author: [{ "@type": "Person", name: data.authorName }],
-    image: data.featuredImageUrl ? [data.featuredImageUrl] : undefined,
+    image: data.featuredImageUrl ? [absolute(data.featuredImageUrl)] : undefined,
+    mainEntityOfPage: articleUrl,
     publisher: {
       "@type": "Organization",
       name: "Ingloble News",
-      logo: { "@type": "ImageObject", url: "/branding/logo.svg" },
+      logo: { "@type": "ImageObject", url: absolute("/branding/logo.svg") },
     },
   };
 
   return (
     <article className="max-w-3xl mx-auto px-4 py-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {/* Paid posts are not marked up as news. "<" is escaped so a headline
+          can't close the script tag. */}
+      {!sponsored && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs).replace(/</g, "\\u003c") }} />
+      {!sponsored && <AdSenseScript />}
 
       <nav className="text-xs text-ink-400 mb-4 flex gap-1.5">
         <Link href="/" className="hover:underline">Home</Link> /
@@ -117,10 +148,16 @@ export default async function ArticlePage({ params }: Props) {
         {data.categoryNameEn}
       </Link>
 
+      {sponsored && (
+        <p className="mb-4 rounded-lg border border-amber-500 px-4 py-2 text-sm font-semibold text-amber-700 dark:text-amber-300">
+          Sponsored content: this article was paid for.
+        </p>
+      )}
+
       <ArticleBody
         title={translated.title}
         excerpt={translated.excerpt}
-        contentHtml={translated.contentHtml}
+        contentHtml={sponsored ? translated.contentHtml.replace(/<a /g, '<a rel="sponsored nofollow" ') : translated.contentHtml}
         middle={
           <>
             <div className="flex flex-wrap items-center gap-4 text-sm text-ink-500 border-y border-ink-100 dark:border-ink-800 py-3 mb-8">
@@ -135,12 +172,11 @@ export default async function ArticlePage({ params }: Props) {
               </div>
             </div>
 
-            <AdSlot slot="article_inline" className="my-6" />
-
             {data.featuredImageUrl ? (
               <img
                 src={data.featuredImageUrl}
                 alt={data.featuredImageAlt ?? article.title}
+                fetchPriority="high"
                 className="w-full aspect-[16/9] object-cover rounded-xl mb-8"
               />
             ) : (
@@ -156,6 +192,8 @@ export default async function ArticlePage({ params }: Props) {
         }
       />
 
+      {!sponsored && <AdSlot slot="article_inline" className="my-6" />}
+
       <AuthorBioCard name={data.authorName} bio={data.authorBio} avatarUrl={data.authorAvatar} />
 
       {/* "article_sidebar" has been a selectable placement in Admin →
@@ -164,7 +202,7 @@ export default async function ArticlePage({ params }: Props) {
           Rendered here as a second inline block rather than a true side
           rail, to wire it up without restructuring this single-column
           article layout. */}
-      <AdSlot slot="article_sidebar" className="my-8" />
+      {!sponsored && <AdSlot slot="article_sidebar" className="my-8" />}
 
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-8">
@@ -180,6 +218,12 @@ export default async function ArticlePage({ params }: Props) {
         </div>
       )}
 
+      <p className="mt-6 text-sm">
+        <Link href={`/category/${data.categorySlug}`} className="font-semibold text-brand-600 hover:underline">
+          More {data.categoryNameEn} news →
+        </Link>
+      </p>
+
       {related.length > 0 && (
         <ScrollReveal className="mt-14">
           <SectionHeading title="Related News" />
@@ -190,6 +234,10 @@ export default async function ArticlePage({ params }: Props) {
           </div>
         </ScrollReveal>
       )}
+
+      <div className="mt-14">
+        <NewsletterCta />
+      </div>
     </article>
   );
 }
