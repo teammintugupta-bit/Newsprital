@@ -42,11 +42,6 @@ export function MarketWidgets() {
   return (
     <div className="space-y-6">
       <Widget
-        name="ticker-tape"
-        height={46}
-        config={{ ...common, displayMode: "adaptive", symbols: STOCKS.map(([title, proName]) => ({ title, proName })) }}
-      />
-      <Widget
         name="symbol-overview"
         height={460}
         config={{ ...common, height: 460, symbols: STOCKS.map(([title, s]) => [title, `${s}|12M`]) }}
