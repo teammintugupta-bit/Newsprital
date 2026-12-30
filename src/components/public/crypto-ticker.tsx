@@ -4,7 +4,7 @@ export function CryptoTicker() {
     <div className="bg-ink-950 border-b border-ink-800">
       <div className="max-w-7xl mx-auto">
         <iframe
-          src="https://coinbharat.xyz/widget-embed.html?style=ticker&count=20&theme=light&speed=10"
+          src="https://coinbharat.xyz/widget-embed.html?style=ticker&count=20&theme=dark&speed=10"
           title="Live crypto prices by CoinBharat"
           height={35}
           loading="lazy"
