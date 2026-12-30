@@ -25,7 +25,7 @@ export async function GET() {
   const withArticles = new Set(publishedArticles.map((a) => a.categoryId));
 
   const urls = [
-    ...["about", "contact", "trust", "corrections", "advertise"].map(
+    ...["about", "contact", "trust", "corrections", "advertise", "calculators"].map(
       (p) => `<url><loc>${base}/${p}</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>`
     ),
     `<url><loc>${base}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>`,

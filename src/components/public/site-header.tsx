@@ -46,6 +46,7 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
     { href: "/videos", label: "Videos" },
     { href: "/gallery", label: "Photo Gallery" },
     { href: "/horoscope", label: "Horoscope" },
+    { href: "/calculators", label: "Calculators" },
     { href: "/markets", label: "Markets" },
     { href: "/crypto", label: "Crypto" },
   ];
