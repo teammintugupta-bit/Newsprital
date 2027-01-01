@@ -183,7 +183,7 @@ export function SiteHeader({ categories }: { categories: NavCategory[] }) {
 
       {/* Category nav — desktop */}
       <nav className="hidden lg:block border-t border-ink-100 dark:border-ink-800">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-1 h-11 overflow-x-auto">
+        <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center gap-x-1 min-h-11 py-1">
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
