@@ -10,9 +10,6 @@ export function CryptoTicker() {
           loading="lazy"
           className="block w-full overflow-hidden border-0"
         />
-        <p className="px-3 py-1 text-[11px] text-ink-400">
-          Crypto products are unregulated and can be highly risky.
-        </p>
       </div>
     </div>
   );
